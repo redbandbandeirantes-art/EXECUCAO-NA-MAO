@@ -3119,6 +3119,17 @@ let SIMNUV={carregado:false,meu:null,pend:null,esp:null};
 // gerente: busca a nota online pelo robô 1 vez a cada 2 horas (a trava fica no Supabase)
 const simHoraBR=d=>{const x=new Date(d),h=new Date(),hm=x.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});return x.toDateString()===h.toDateString()?hm:x.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+hm};
 const simEspera=()=>{const e=SIMNUV.esp;return SIM_GER()&&e&&e.libera&&new Date(e.libera)>Date.now()?e:null};
+const RB_SVG='<span class="rb-ic" aria-hidden="true"><svg class="rb-anel" viewBox="0 0 42 42"><circle class="a0" cx="21" cy="21" r="19"/><circle class="a1" cx="21" cy="21" r="19"/></svg><svg class="rb-svg" viewBox="0 0 32 32"><line class="rb-ant" x1="16" y1="3.5" x2="16" y2="8"/><circle class="rb-luz" cx="16" cy="3" r="2.3"/><rect class="rb-orel" x="2" y="13" width="3" height="7" rx="1.5"/><rect class="rb-orel" x="27" y="13" width="3" height="7" rx="1.5"/><rect class="rb-cab" x="5" y="8" width="22" height="17" rx="6"/><g class="rb-olhos"><ellipse class="rb-olho" cx="12" cy="15.5" rx="2.3" ry="2.6"/><ellipse class="rb-olho" cx="20" cy="15.5" rx="2.3" ry="2.6"/></g><path class="rb-boca" d="M12 20.5q4 2.6 8 0"/></svg></span>';
+const RB_SUB='traz a nota online em 1 a 2 min';
+const simRbHTML=tit=>{const e=simEspera();return`<button type="button" class="btn sim-imp sim-robo" id="simBusca" data-st="${e?'wait':'idle'}"${e?' disabled':''} title="${tit}">${RB_SVG}<span class="rb-tx"><b>${e?'Robô descansando':'Buscar agora do iRED360'}</b><small>${e?'':RB_SUB}</small></span><i class="rb-fill" aria-hidden="true"></i></button>`};
+const RB_TIT={idle:'Buscar agora do iRED360',busy:'Robô buscando…',ok:'Nota atualizada!',err:'Não deu certo',wait:'Robô descansando'};
+const simRb=(st,sub,p)=>{const b=$('simBusca');if(!b)return;b.dataset.st=st;if(st==='busy')b.disabled=true;const lb=b.querySelector('.rb-tx b');if(lb)lb.textContent=RB_TIT[st]||RB_TIT.idle;
+  if(sub!=null){const x=b.querySelector('.rb-tx small');if(x)x.textContent=sub}if(p!=null)b.style.setProperty('--p',Math.max(0,Math.min(100,p))+'%')};
+const fmtHMS=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+let simRbT=null;const simRbTick=()=>{clearInterval(simRbT);const passo=()=>{const b=$('simBusca');if(!b){clearInterval(simRbT);return}const st=b.dataset.st;if(st==='busy'||st==='ok'||st==='err')return;const e=simEspera();
+    if(!e){if(st==='wait'){b.disabled=false;simRb('idle',RB_SUB,0);b.classList.remove('rb-acorda');void b.offsetWidth;b.classList.add('rb-acorda')}return}
+    const ms=new Date(e.libera)-Date.now(),a=b.querySelector('.rb-anel .a1');if(a)a.style.strokeDashoffset=(119.4*(1-Math.max(0,Math.min(1,ms/7200e3)))).toFixed(2);if(st!=='wait')b.disabled=true;simRb('wait','libera em '+fmtHMS(ms))};
+  passo();simRbT=setInterval(passo,1000)};
 let simEspT=null;const simEspAgenda=()=>{clearTimeout(simEspT);const e=simEspera();if(!e)return;const ms=new Date(e.libera)-Date.now()+1500;if(ms>0&&ms<3*3600e3)simEspT=setTimeout(()=>{if(S.simOpen)simRedraw()},ms)};
 // ao abrir o simulador, busca a nota online publicada para todos
 async function simSincroniza(){const N=window.r360Nuvem;if(!N)return;
@@ -3332,8 +3343,8 @@ function simPanel(){
   const fonte=(()=>{const on=simOnline(t),outroM=SIMON&&SIMON.m!==PARC;
     return`<div class="sim-fonte"><span class="small">Base</span>
       ${on&&pr?`<div class="seg" role="group" aria-label="Base da simulação"><button type="button" class="btn${R.B.fonte==='painel'?' on':''}" data-simf="painel">Painel (oficial)</button><button type="button" class="btn${R.B.fonte==='online'?' on':''}" data-simf="online" title="Usar a nota online">Nota online</button></div>`:''}
-      ${SIM_GER()?(()=>{const e=simEspera();return`<button type="button" class="btn sim-imp" id="simBusca"${e?' disabled':''} title="O robô baixa agora a pesquisa completa (GPS) do iRED360 e publica para todos. Gerente pode pedir 1 vez a cada 2 horas; o robô também busca sozinho todo dia às 14h e às 17h.">🤖 Buscar agora do iRED360</button><span class="small" id="simEsp">${e?`Você buscou às <b>${esc(simHoraBR(e.ultimo))}</b> · pode buscar de novo a partir das <b>${esc(simHoraBR(e.libera))}</b>`:'1 vez a cada 2 horas'}</span>`})():''}
-      ${SIM_ADM()?`<button type="button" class="btn sim-imp" id="simBusca" title="O robô baixa agora a pesquisa completa (GPS) do iRED360 e publica para todos. Ele também faz isso sozinho todo dia às 14h e às 17h.">🤖 Buscar agora do iRED360</button><label class="btn sim-imp">${SIMON?'Trocar arquivo da nota online':'Importar nota online'}<input type="file" id="simArq" accept=".xlsx,.xls" hidden></label>`:''}
+      ${SIM_GER()?(()=>{const e=simEspera();return`${simRbHTML('O robô baixa agora a pesquisa completa (GPS) do iRED360 e publica para todos. Gerente pode pedir 1 vez a cada 2 horas; o robô também busca sozinho todo dia às 14h e às 17h.')}<span class="small" id="simEsp">${e?`Você buscou às <b>${esc(simHoraBR(e.ultimo))}</b> · pode buscar de novo a partir das <b>${esc(simHoraBR(e.libera))}</b>`:'1 vez a cada 2 horas'}</span>`})():''}
+      ${SIM_ADM()?`${simRbHTML('O robô baixa agora a pesquisa completa (GPS) do iRED360 e publica para todos. Ele também faz isso sozinho todo dia às 14h e às 17h.')}<label class="btn sim-imp">${SIMON?'Trocar arquivo da nota online':'Importar nota online'}<input type="file" id="simArq" accept=".xlsx,.xls" hidden></label>`:''}
       ${SIMON&&SIM_ADM()?(()=>{const T0=SIMON.t||{},hj=new Date().toDateString()===new Date(SIMON.em).toDateString();
         return `<span class="updpor sim-onq">${SIMON.por?'🤖 <b>Robô iRED360</b> '+(SIMON.via==='agora'?'buscou agora (pedido no painel)':'buscou na rodada das '+(SIMON.turno||14)+'h'):'👤 <b>Importada à mão</b>'} · ${hj?'✅ hoje':'🕒'} ${esc(dmH(SIMON.em))}${T0[0]?` · ICE ${(+T0[0].n).toLocaleString('pt-BR')} PDVs até ${esc(dmH(T0[0].ate))}`:''}${T0[1]?` · RED ${(+T0[1].n).toLocaleString('pt-BR')} PDVs até ${esc(dmH(T0[1].ate))}`:''} · automático às 14h e 17h</span>`})():''}
       ${SIMON?`<span class="small">Nota online de <b>${dmH(SIMON.em)}</b>${SIMON.classes&&SIMON.classes.length?' · '+esc(SIMON.classes.join(', ')):''}${outroM?` · <span class="dn">é de outro mês (${MESN[SIMON.m]||'?'}), não entra na simulação</span>`:''}${SIM_ADM()?` · ${esc(SIMON.arq)} · <button type="button" class="linkb" id="simRem">remover para todos</button>`:''}</span>`
@@ -3664,23 +3675,24 @@ function simBind(){const c=S.sim[S.t];
   on('simPedir','click',async()=>{const b=$('simPedir'),m=$('simMsg');b.disabled=true;if(m)m.textContent='Enviando…';
     try{await window.r360Nuvem.pedir(($('simObs')||{}).value||'');SIMNUV.meu=await window.r360Nuvem.meuPedido();simRedraw();const mm=$('simMsg');if(mm)mm.innerHTML='<span class="up">Pedido enviado! O administrador recebe o aviso no Telegram.</span>'}
     catch(er){b.disabled=false;const t=String(er&&er.message||er);if(m)m.innerHTML='<span class="dn">'+esc(/ja pediu|já pediu/i.test(t)?'Você já pediu há pouco. Aguarde o administrador atualizar.':/relation|does not exist|not found/i.test(t)?'O pedido ainda não está ativado no Supabase. Avise o administrador.':'Não consegui enviar: '+t)+'</span>'}});
-  on('simBusca','click',async()=>{const b=$('simBusca'),N=window.r360Nuvem;if(!N||!N.buscarAgora)return;b.disabled=true;b.textContent='⏳ Pedindo ao robô…';
+  simRbTick();
+  on('simBusca','click',async()=>{const b=$('simBusca'),N=window.r360Nuvem;if(!N||!N.buscarAgora)return;b.disabled=true;simRb('busy','chamando o robô…',2);
     let t0=Date.now();const tV=Date.now();let alvo=3,mostra=0,txt='Ligando o robô no GitHub',tEtapa=Date.now(),vivo=true,tk=null;
     const fmtT=ms=>{const t=Math.round(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
-    const fim=msg=>{vivo=false;clearTimeout(tk);const mm=$('simMsg');if(mm)mm.innerHTML=msg;const bb=$('simBusca');if(bb){bb.disabled=!!simEspera();bb.textContent='🤖 Buscar agora do iRED360'}const se=$('simEsp'),e=simEspera();if(se&&e)se.innerHTML=`Você buscou às <b>${esc(simHoraBR(e.ultimo))}</b> · pode buscar de novo a partir das <b>${esc(simHoraBR(e.libera))}</b>`;simEspAgenda()};
+    const fim=msg=>{vivo=false;clearTimeout(tk);const mm=$('simMsg');if(mm)mm.innerHTML=msg;const bb=$('simBusca');if(bb){const okk=/class="up"/.test(msg);simRb(okk?'ok':'err',okk?'publicada para todos ✓':'veja o aviso ao lado',okk?100:0);setTimeout(()=>{const b2=$('simBusca');if(!b2)return;const e2=simEspera();b2.disabled=!!e2;b2.style.setProperty('--p','0%');simRb(e2?'wait':'idle',e2?null:RB_SUB);simRbTick()},okk?2600:900)}const se=$('simEsp'),e=simEspera();if(se&&e)se.innerHTML=`Você buscou às <b>${esc(simHoraBR(e.ultimo))}</b> · pode buscar de novo a partir das <b>${esc(simHoraBR(e.libera))}</b>`;simEspAgenda()};
     // barra estilo cópia do Windows (igual ao ATUALIZAR): anda até a etapa que o robô informou e segue devagar até a próxima
     const barra=()=>{const mm=$('simMsg');if(!mm||!vivo)return;const teto=Math.min(alvo+14,97),dt=(Date.now()-tEtapa)/1000;mostra=Math.max(mostra,Math.min(teto,alvo+dt*0.35));const p=Math.floor(mostra);
-      {const pb=mm.querySelector('.pbar:not(.ok)');if(pb){const q=mm.querySelector('.pb-top');q.firstElementChild.textContent=txt+'…';q.lastElementChild.textContent=p+'%';pb.firstElementChild.style.width=mostra.toFixed(2)+'%';pb.setAttribute('aria-valuenow',p);pb.setAttribute('aria-label',txt);mm.querySelector('.pb-pe').firstElementChild.textContent='Tempo: '+fmtT(Date.now()-tV);return}}
+      {const pb=mm.querySelector('.pbar:not(.ok)');if(pb){const q=mm.querySelector('.pb-top');q.firstElementChild.textContent=txt+'…';q.lastElementChild.textContent=p+'%';pb.firstElementChild.style.width=mostra.toFixed(2)+'%';simRb('busy',txt.toLowerCase()+' · '+p+'%',mostra);pb.setAttribute('aria-valuenow',p);pb.setAttribute('aria-label',txt);mm.querySelector('.pb-pe').firstElementChild.textContent='Tempo: '+fmtT(Date.now()-tV);return}}
       mm.innerHTML=`<div class="sim-pgb"><div class="pb-top"><b>${esc(txt)}…</b><span>${p}%</span></div><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="${esc(txt)}"><i style="width:${p}%"></i></div><div class="pb-pe"><span>Tempo: ${fmtT(Date.now()-tV)}</span><span>costuma levar de 1 a 2 minutos</span></div></div>`};
     const tick=()=>{if(!vivo)return;barra();tk=setTimeout(tick,1000)};
     try{await N.buscarAgora();if(SIM_GER()){const ag=Date.now();SIMNUV.esp={espera:true,ultimo:new Date(ag).toISOString(),libera:new Date(ag+2*3600e3).toISOString()}}}catch(er){const t=String(er&&er.message||er);const esp=t.match(/ESPERA\|(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\|(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)/);
       if(esp){SIMNUV.esp={espera:true,ultimo:new Date(esp[1]+'-03:00').toISOString(),libera:new Date(esp[2]+'-03:00').toISOString()};return fim('<span class="dn">Você já buscou há menos de 2 horas. Pode buscar de novo a partir das '+esc(simHoraBR(SIMNUV.esp.libera))+'.</span>')}
       if(/ja esta buscando|já está buscando/i.test(t)){t0=Date.now()-130000;txt='O robô já estava buscando (pedido de agora há pouco)';alvo=20}else return fim('<span class="dn">'+esc(/r360_painel_nota_online|function|schema cache/i.test(t)?'Falta rodar no Supabase o arquivo supabase_nota_online.sql.':t)+'</span>')}
-    b.textContent='⏳ Buscando no iRED360…';tick();
+    simRb('busy','buscando no iRED360…',3);tick();
     for(let i=0;i<80&&vivo;i++){await new Promise(r=>setTimeout(r,3000));
       const st=await N.status();
       if(st&&st.em>t0){if(st.ok===false)return fim('<span class="dn">Não consegui: '+esc(st.msg||'erro')+'. Nada foi trocado.</span>');if(st.pct!=null&&st.pct>alvo){alvo=st.pct;txt=st.txt||txt;tEtapa=Date.now()}}
-      if(st&&st.em>t0&&st.ok===true||i%2===1){const x=await N.baixar();if(x&&x.v===1&&x.em>t0&&x.t&&(x.t[0]||x.t[1])){vivo=false;clearTimeout(tk);const mm=$('simMsg');if(mm)mm.innerHTML=`<div class="sim-pgb"><div class="pb-top"><b>Pronto</b><span>100%</span></div><div class="pbar ok"><i style="width:100%"></i></div></div>`;
+      if(st&&st.em>t0&&st.ok===true||i%2===1){const x=await N.baixar();if(x&&x.v===1&&x.em>t0&&x.t&&(x.t[0]||x.t[1])){vivo=false;clearTimeout(tk);const mm=$('simMsg');if(mm)mm.innerHTML=`<div class="sim-pgb"><div class="pb-top"><b>Pronto</b><span>100%</span></div><div class="pbar ok"><i style="width:100%"></i></div></div>`;simRb('busy','publicando para todos · 100%',100);
         await new Promise(r=>setTimeout(r,900));SIMON=x;try{localStorage.setItem(SIMON_K,JSON.stringify(x))}catch(e){}S.simFonte='online';SIMNUV.pend=0;SIMNUV.pendL=[];simBadge(0);simRedraw();const T0=x.t||{};
         return fim(`<span class="up">✅ Nota online atualizada pelo robô e publicada para todos: ${T0[0]?`ICE ${(+T0[0].n).toLocaleString('pt-BR')} PDVs até ${dmH(T0[0].ate)}`:''}${T0[0]&&T0[1]?' · ':''}${T0[1]?`RED ${(+T0[1].n).toLocaleString('pt-BR')} PDVs até ${dmH(T0[1].ate)}`:''}</span>`)}}}
     if(vivo)fim('<span class="dn">O robô não respondeu em 4 minutos (o GitHub pode estar atrasado). Confira o Telegram ou tente de novo.</span>')});
@@ -8618,5 +8630,73 @@ body.dia-exp-on::before{content:'';position:fixed;inset:0;z-index:55;background:
 .sim-top .sim-hd>.btn{height:31px}
 #simBody .panel.sim>header.sim-top.sim-ice{background:linear-gradient(135deg,#4A5057 0%,#6B727A 55%,#555B62 100%)}#simBody .panel.sim>header.sim-top.sim-red{background:#C8102E}
 @media (max-width:700px){#simBody .panel.sim>header.sim-top{padding:10px 12px;margin-top:0;border-bottom:0;border-radius:10px}#simBody .panel.sim>header.sim-top .sim-tit h3{font-size:20px}.sim-top .sim-fl{flex:1 1 45%}.sim-top .sim-fl select{width:100%}.sim-top .sim-fl-p{flex:1 1 100%}.sim-pq{width:100%}.sim-pqb{flex:1;justify-content:center;font-size:15px;padding:8px 10px}}
+</style>
+<style id="r360-robo">
+/* Botão do robô (Simulador): vivo — pisca, brilha, busca, comemora e descansa */
+.sim-robo{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);transition:transform .2s,box-shadow .25s,border-color .25s}
+.sim-robo:disabled{opacity:1}
+.sim-robo .rb-tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.12;text-align:left;position:relative;z-index:1}
+.sim-robo .rb-tx b{font-size:14px;white-space:nowrap}
+.sim-robo .rb-tx small{font-size:11.5px;font-weight:600;color:var(--fg-3);min-height:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sim-robo .rb-ic{position:relative;width:34px;height:34px;flex:none;z-index:1}
+.sim-robo .rb-svg{width:34px;height:34px;overflow:visible;display:block;transform-origin:50% 90%}
+.sim-robo .rb-cab{fill:var(--surface);stroke:currentColor;stroke-width:1.8}
+.sim-robo .rb-orel{fill:currentColor}
+.sim-robo .rb-ant{stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.sim-robo .rb-luz{fill:#C8102E;animation:rbLuz 2.4s ease-in-out infinite}
+.sim-robo .rb-olho{fill:#C8102E;transform-box:fill-box;transform-origin:center;animation:rbPisca 4.6s infinite;transition:fill .3s}
+.sim-robo .rb-boca{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.sim-robo .rb-anel{position:absolute;left:-4px;top:-4px;width:42px;height:42px;transform:rotate(-90deg);opacity:0;transition:opacity .3s}
+.sim-robo .rb-anel circle{fill:none;stroke-width:2.5}
+.sim-robo .rb-anel .a0{stroke:var(--line)}
+.sim-robo .rb-anel .a1{stroke:#8E949B;stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:119.4;transition:stroke-dashoffset 1s linear}
+.sim-robo .rb-fill{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:color-mix(in srgb,#C8102E 15%,transparent);transition:width .9s ease,background .3s;z-index:0}
+.sim-robo::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.38) 50%,transparent 70%);transform:translateX(-120%);animation:rbBrilho 5.5s ease-in-out infinite;z-index:0;pointer-events:none}
+.sim-robo:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(200,16,46,.7);border-color:#C8102E}
+.sim-robo:hover:not(:disabled) .rb-svg{animation:rbOi .7s ease-in-out}
+.sim-robo:active:not(:disabled){transform:scale(.96)}
+.sim-robo:focus-visible{outline:2px solid #C8102E;outline-offset:2px}
+@keyframes rbPisca{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.1)}}
+@keyframes rbLuz{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes rbBrilho{0%,72%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes rbOi{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}55%{transform:rotate(9deg)}80%{transform:rotate(-4deg)}}
+/* buscando */
+.sim-robo[data-st="busy"]{border-color:#C8102E;cursor:progress}
+.sim-robo[data-st="busy"]::before{animation-duration:1.5s}
+.sim-robo[data-st="busy"] .rb-olhos{animation:rbScan 1.1s ease-in-out infinite}
+.sim-robo[data-st="busy"] .rb-olho{animation:none}
+.sim-robo[data-st="busy"] .rb-luz{animation:rbLuz .45s infinite}
+.sim-robo[data-st="busy"] .rb-svg{animation:rbPula .8s ease-in-out infinite}
+.sim-robo[data-st="busy"] .rb-tx small{color:var(--bad)}
+@keyframes rbScan{0%,100%{transform:translateX(-2.4px)}50%{transform:translateX(2.4px)}}
+@keyframes rbPula{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+/* deu certo */
+.sim-robo[data-st="ok"]{border-color:var(--good);animation:rbPop .6s ease}
+.sim-robo[data-st="ok"] .rb-fill{background:color-mix(in srgb,var(--good) 18%,transparent)}
+.sim-robo[data-st="ok"] .rb-olho,.sim-robo[data-st="ok"] .rb-luz{fill:var(--good);animation:none}
+.sim-robo[data-st="ok"] .rb-tx small{color:var(--good)}
+.sim-robo[data-st="ok"] .rb-svg{animation:rbOi .7s ease-in-out}
+.sim-robo .rb-ic::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;opacity:0;pointer-events:none}
+.sim-robo[data-st="ok"] .rb-ic::after{animation:rbBurst .9s ease-out;box-shadow:0 -24px #C8102E,17px -17px #1E7A46,24px 0 #8E949B,17px 17px #C8102E,0 24px #1E7A46,-17px 17px #8E949B,-24px 0 #C8102E,-17px -17px #1E7A46}
+@keyframes rbPop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes rbBurst{0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
+/* não deu */
+.sim-robo[data-st="err"]{border-color:var(--bad);animation:rbErr .5s}
+.sim-robo[data-st="err"] .rb-tx small{color:var(--bad)}
+.sim-robo[data-st="err"] .rb-olho{animation:none;transform:scaleY(.55)}
+@keyframes rbErr{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+/* descansando (gerente: espera de 2 horas) */
+.sim-robo[data-st="wait"]{cursor:not-allowed}
+.sim-robo[data-st="wait"]::before{animation:none}
+.sim-robo[data-st="wait"] .rb-anel{opacity:1}
+.sim-robo[data-st="wait"] .rb-olho{animation:none;transform:scaleY(.14)}
+.sim-robo[data-st="wait"] .rb-luz{fill:var(--fg-3);animation:none}
+.sim-robo[data-st="wait"] .rb-boca{opacity:.6}
+.sim-robo[data-st="wait"] .rb-tx b{color:var(--fg-2)}
+.sim-robo[data-st="wait"] .rb-ic::before{content:"z";position:absolute;right:-7px;top:-9px;font-size:11px;font-weight:800;color:var(--fg-3);animation:rbZ 2.2s ease-in-out infinite;z-index:2}
+@keyframes rbZ{0%{opacity:0;transform:translate(0,4px) scale(.8)}50%{opacity:1}100%{opacity:0;transform:translate(5px,-7px) scale(1.15)}}
+.sim-robo.rb-acorda{animation:rbPop .6s ease}
+.sim-robo.rb-acorda .rb-svg{animation:rbOi .7s ease-in-out}
+@media (max-width:640px){.sim-robo{width:100%;justify-content:flex-start}.sim-robo .rb-tx b{font-size:15px}}
 </style>
 </body></html>
