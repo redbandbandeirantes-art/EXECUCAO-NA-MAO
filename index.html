@@ -5094,19 +5094,27 @@ function fechRender(el){fechFonts();const adm=['master','admin'].includes(window
   if(!F&&FECH.sel&&!FECH.previa){el.innerHTML='<p class="note">Abrindo o relatório…</p>';fechAbre(FECH.sel).then(()=>renderOpo()).catch(()=>{FECH.msg='Não consegui abrir o relatório.';renderOpo()});return}
   const opts=(FECH.lista||[]).map(n=>{const ym=+n.replace(/\D/g,'').slice(0,6);return`<option value="${esc(n)}" ${n===FECH.sel&&!FECH.previa?'selected':''}>${fechMesN(ym)}/${Math.floor(ym/100)}${FECH.dados[n]&&FECH.dados[n].dt?' · base '+fechBase(FECH.dados[n]).replace(' · BASE DE ',''):''}</option>`}).join('');
   let barra=`<div class="opo-fil fc-tools">${FECH.lista.length?`<div class="f"><label for="fcMes">Relatório</label><select id="fcMes">${FECH.previa?'<option selected>prévia (não publicada)</option>':''}${opts}</select></div>`:''}
-    ${F?`<div class="f"><label>&nbsp;</label><div class="fc-btns"><button type="button" class="btn" id="fcPng">Baixar as ${fechG(F)?2:3} imagens (PNG)</button><button type="button" class="btn" id="fcPdf">Baixar PDF</button></div></div>`:''}
+    ${F?`<div class="f"><label>&nbsp;</label><div class="fc-btns"><button type="button" class="btn" id="fcPng">Baixar as ${fechG(F)?2:3} imagens (PNG)</button><button type="button" class="btn" id="fcPdf">Baixar PDF</button>${adm&&!FECH.previa?'<button type="button" class="btn" id="fcDel" title="Apaga este relatório publicado (por exemplo, se foi publicado no mês errado)">Excluir este relatório</button>':''}</div></div>`:''}
 </div>`;
   const aviso=FECH.previa?`<div class="callout fc-prev"><b>Prévia de ${fechMesN(FECH.previa.ym)}/${Math.floor(FECH.previa.ym/100)}</b> — confira as 3 folhas. Só você está vendo. <button type="button" class="btn pri" id="fcPub">Publicar para todos</button> <button type="button" class="btn" id="fcDesc">Descartar</button></div>`:'';
   const msg=FECH.msg?`<p class="note fc-msg">${FECH.msg}</p>`:'';
   if(!F){el.innerHTML=barra+msg+`<div class="panel"><p class="note">${adm?'Ainda não há relatório publicado. Suba a Pesquisa Base BAND Clientes do mês em <b>Gestão › Virada de mês</b> (mês atual).':'Ainda não há relatório publicado.'}</p></div>`;fechBind(el,null);return}
   let html='';try{const g=fechG(F);html=fechFolha1(F,g)+(g?'':fechFolha2(F))+fechFolha3(F,g)}catch(e){console.error(e);html=`<p class="note">Não consegui montar as folhas: ${esc(e.message||e)}</p>`}
-  const gS=fechG(F);const nivel=`<p class="note fc-msg">${gS?`Versão da <b>${esc(gS)}</b> (filtro Gerência lá em cima). O ideal amostral só existe para a BAND, por isso não entra na versão da GC.${!F.v||F.v<2?' <b>Para ver supervisões e rotas desta GC, publique a Base BAND de novo</b> (esta foi publicada antes da versão por GC).':''}`:S.ger?`A ${esc(S.ger)} não aparece nesta base: mostrando a BAND.`:'Versão da BAND. Escolha uma gerência no filtro lá em cima para gerar a versão da GC.'}</p>`;
+  const ymArq=typeof fechYMNome==='function'&&F.arq?fechYMNome(F.arq,F.dt):null;const errado=ymArq&&ymArq!==F.ym?`<div class="callout fc-prev" style="border-color:#B42318"><b>Atenção:</b> este relatório está como <b>${fechMesN(F.ym)}</b>, mas foi publicado com o arquivo <b>${esc(F.arq)}</b> (${fechMesN(ymArq)}). ${adm?'Use <b>Excluir este relatório</b> e publique de novo pela Virada de mês.':'Avise o administrador.'}</div>`:'';const gS=fechG(F);const nivel=errado+`<p class="note fc-msg">${gS?`Versão da <b>${esc(gS)}</b> (filtro Gerência lá em cima). O ideal amostral só existe para a BAND, por isso não entra na versão da GC.${!F.v||F.v<2?' <b>Para ver supervisões e rotas desta GC, publique a Base BAND de novo</b> (esta foi publicada antes da versão por GC).':''}`:S.ger?`A ${esc(S.ger)} não aparece nesta base: mostrando a BAND.`:'Versão da BAND. Escolha uma gerência no filtro lá em cima para gerar a versão da GC.'}</p>`;
   el.innerHTML=barra+aviso+msg+nivel+`<div class="fc-wrap">${html}</div><p class="note">As folhas têm 1200 px de largura, iguais às do e-mail. O relatório só muda quando uma nova base é enviada na Gestão. Os textos de destaque são montados com os números da base; confira antes de enviar.</p>`;
   fechScale(el);fechBind(el,F)}
 function fechScale(el){const w=el.querySelector('.fc-wrap');if(!w)return;const s=Math.min(1,(w.clientWidth-2)/1200);w.querySelectorAll('.fc-folha').forEach(f=>{f.style.transform=s<1?`scale(${s})`:'';f.style.marginBottom=s<1?`${-(1-s)*f.offsetHeight+16}px`:'16px'})}
 window.addEventListener('resize',()=>{if(S.tab==='opo'&&OPO.v==='fech'){const el=$('tab-opo');if(el)fechScale(el)}});
-window.R360_fechLe=async f=>{await window.r360CarregaXLSX();const wb=await window.r360LePlanilha(f,{sheets:['GC','IDEAL AMOSTRAL CCIL','VERIFICAÇÃO ROTAS','IRED360_NOTA INE','IRED360_NOTA ICE'],cellDates:true});
-  const P=fechParse(wb);if(!P.ym){const t=new Date();P.ym=t.getFullYear()*100+t.getMonth()+1}P.arq=f.name;P.em=new Date().toISOString();P.por=window.R360_NOME||window.R360_EMAIL||'';
+// mês do relatório pelo nome do arquivo (ex.: 11-PESQUISA BASE BAND CLIENTES NOVEMBRO-26): a data dentro da planilha é a do dia em que foi salva
+function fechYMNome(nome,dt){const s=String(nome||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const MN=['JANEIRO','FEVEREIRO','MARCO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+  let m=0,a=0;for(let i=0;i<12;i++){const r=new RegExp(MN[i]+'[\\s_-]*(\\d{2,4})?');const x=s.match(r);if(x){m=i+1;if(x[1])a=+x[1];break}}
+  if(!m){const x=s.match(/^(\d{1,2})\s*[-_ ]/);if(x&&+x[1]>=1&&+x[1]<=12)m=+x[1]}
+  if(!m)return null;if(a&&a<100)a+=2000;
+  if(!a){const d=dt?new Date(dt):new Date();a=d.getFullYear();if(m>d.getMonth()+1)a--}
+  return a*100+m}
+window.R360_fechLe=async(f,hint)=>{await window.r360CarregaXLSX();const wb=await window.r360LePlanilha(f,{sheets:['GC','IDEAL AMOSTRAL CCIL','VERIFICAÇÃO ROTAS','IRED360_NOTA INE','IRED360_NOTA ICE'],cellDates:true});
+  const P=fechParse(wb);{const ymN=fechYMNome(f.name,P.dt);if(ymN)P.ym=ymN;else if(hint)P.ym=hint}if(!P.ym){const t=new Date();P.ym=t.getFullYear()*100+t.getMonth()+1}P.arq=f.name;P.em=new Date().toISOString();P.por=window.R360_NOME||window.R360_EMAIL||'';
   return P};
 window.R360_fechPrevia=P=>{FECH.previa=P;FECH.msg=`Base lida: ${P.gc.length} linhas no ranking, ${P.op.length} na operação de campo, ${P.ideal.length} no ideal amostral.`;OPO.v='fech';S.tab='opo';render();scrollTo(0,0)};
 window.R360_fechPublica=async P=>{const nome=fechNomeArq(P.ym);await window.r360Fech.publicar(nome,P);FECH.dados[nome]=P;FECH.previa=null;FECH.lista=null;FECH.sel=nome;FECH.msg='';if(S.tab==='opo'&&OPO.v==='fech')renderOpo();return nome};
@@ -5114,6 +5122,8 @@ window.R360_fechNome=P=>`${fechMesN(P.ym)}/${Math.floor(P.ym/100)}${fechBase(P).
 function fechBind(el,F){const on=(id,f,ev='click')=>{const x=$(id);if(x)x.addEventListener(ev,f)};
   on('fcMes',e=>{FECH.previa=null;FECH.sel=e.target.value;FECH.msg='';renderOpo()},'change');
   on('fcDesc',()=>{FECH.previa=null;FECH.msg='';renderOpo()});
+  on('fcDel',async()=>{const nome=FECH.sel;if(!nome||!confirm(`Excluir o relatório semanal de ${fechMesN(F.ym)}/${Math.floor(F.ym/100)} (arquivo ${F.arq||nome})? Ele some para todos.`))return;
+    try{await window.r360Fech.excluir(nome);delete FECH.dados[nome];FECH.lista=null;FECH.sel=null;FECH.msg=`Relatório de ${fechMesN(F.ym)} excluído.`;renderOpo()}catch(er){FECH.msg='Não consegui excluir: '+esc(er.message||er);renderOpo()}});
   on('fcPub',async()=>{const P=FECH.previa;const nome=fechNomeArq(P.ym);try{await window.r360Fech.publicar(nome,P);FECH.dados[nome]=P;FECH.previa=null;FECH.lista=null;FECH.sel=nome;FECH.msg=`Relatório de ${fechMesN(P.ym)} publicado${fechBase(P).replace(' · BASE DE ',' (base de ')}${P.dt?')':''}.`;renderOpo()}catch(er){FECH.msg='Não consegui publicar: '+esc(er.message||er)+' (seu perfil precisa poder gravar no bucket dados).';renderOpo()}});
   if(!F)return;const tx=fechTexto(F);
   const ml=$('fcMail');if(ml)ml.href=`mailto:?subject=${encodeURIComponent(tx.assunto)}&body=${encodeURIComponent(tx.corpo)}`;
@@ -7500,6 +7510,7 @@ async function confereVersao(){const t0=window.R360_UPD_EM;if(!t0)return;let t=n
 window.r360Fech={
   lista:async()=>{const {data,error}=await sb.storage.from(BUCKET).list('fechamento',{limit:100,sortBy:{column:'name',order:'desc'}});if(error)throw error;return (data||[]).map(o=>o.name).filter(n=>/^\d{4}-\d{2}\.json$/.test(n)).sort().reverse()},
   baixar:async nome=>{const {data,error}=await sb.storage.from(BUCKET).createSignedUrl('fechamento/'+nome,60);if(error||!data)throw error||new Error('sem link');const r=await fetch(data.signedUrl,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()},
+  excluir:async nome=>{const {error}=await sb.storage.from(BUCKET).remove(['fechamento/'+nome]);if(error)throw error;try{window.r360Log('Excluiu o relatório semanal',nome,'fechamento')}catch(e){}},
   publicar:async(nome,obj)=>{const {error}=await sb.storage.from(BUCKET).upload('fechamento/'+nome,new Blob([JSON.stringify(obj)],{type:'application/json'}),{upsert:true,contentType:'application/json',cacheControl:'0'});if(error)throw error;try{window.r360Log('Publicou o fechamento do mês',nome+(obj&&obj.arq?' · '+obj.arq:''),'fechamento')}catch(e){}}
 };
 window.r360LePlanilha=(f,x)=>lePlanilha(f,x);window.r360CarregaXLSX=()=>carregaXLSX();
@@ -7527,8 +7538,8 @@ let ADM_TAB='upd';
 const MM=m=>String(((m-1)%12)+1).padStart(2,'0');
 const vModArq=m=>{const a=String(anoM(m)).slice(2),n=MESVF[m].toUpperCase();return modArq([[`${MM(m)}_Estudos GC Pesquisas ICE LATAM.xlsm`,'obrigatória'],[`${MM(m)}-PESQUISA BASE BAND CLIENTES ${n}-${a}.xlsm`,'obrigatória'],[`${MM(m)}-PESQUISAS BASE BAND_DIMENSIVA ${n}-${a}.xlsm`,'opcional']])};
 const vModSet=()=>{const s=$('vMes'),x=$('vMod');if(!s||!x)return;const m=+s.value,ult=Math.max(...[...s.options].map(o=>+o.value))-1;const ant=m<ult;
-  x.innerHTML=ant?modArq([[`${MM(m)}-PESQUISA BASE BAND CLIENTES ${MESVF[m].toUpperCase()}-${String(anoM(m)).slice(2)}.xlsm`,'versão final do mês fechado: atualiza o Relatório semanal (fechamento)']]):vModArq(m);
-  const md=$('vModo');if(md)md.innerHTML=ant?`<b>Fechamento de ${MESVF[m]}:</b> o resultado sai por volta do dia 10 do mês seguinte (pode atrasar). Suba a <b>Base BAND Clientes final de ${MESVF[m]}</b> para publicar o Relatório semanal do fechamento. A base do painel (prioridades de ${MESVF[m+1]}) não muda. As notas finais de ${MESVF[m]} entram pelo <b>Atualizar dados</b> (exportação iRED360 de ${MESVF[m]}).`:''};
+  x.innerHTML=ant?modArq([[`${MM(m)}_Estudos GC Pesquisas ICE LATAM.xlsm`,'objetivos do mês fechado (Conferir o fechamento)'],[`${MM(m)}-PESQUISA BASE BAND CLIENTES ${MESVF[m].toUpperCase()}-${String(anoM(m)).slice(2)}.xlsm`,'versão final: Relatório semanal do fechamento'],[`${MM(m)}-PESQUISAS BASE BAND_DIMENSIVA ${MESVF[m].toUpperCase()}-${String(anoM(m)).slice(2)}.xlsm`,'opcional: não muda nada no fechamento']]):vModArq(m);
+  const md=$('vModo');if(md)md.innerHTML=ant?`<b>Fechamento de ${MESVF[m]}:</b> o resultado sai por volta do dia 10 do mês seguinte (pode atrasar). Suba os arquivos finais de ${MESVF[m]}: a <b>Base BAND Clientes</b> publica o Relatório semanal do fechamento e o <b>Estudos GC</b> grava os objetivos de ${MESVF[m]} (Conferir o fechamento). A base de prioridades de ${MESVF[m+1]} não muda. As notas finais de ${MESVF[m]} entram pelo <b>Atualizar dados</b> (exportação iRED360 de ${MESVF[m]}).`:''};
 // modelo dos arquivos esperados em cada campo de envio
 const modArq=L=>`<span class="umod"><span class="umod-t">Arquivos neste campo</span>${L.map(([n,d])=>`<span class="umod-i"><code>${escA(n)}</code><span>${escA(d)}</span></span>`).join('')}</span>`;
 function abreAdmin(tab){
@@ -8056,8 +8067,8 @@ function telaVirada(B){
       <ul class="vlist">${linha('est',1)}${linha('band',1)}${linha('dim',0)}</ul>
       <div class="vrel">${REL?`<div><b>Relatório semanal de ${escA(window.R360_fechNome(REL))}</b><span class="small">${RELok||'Lido da Base BAND Clientes. Não precisa do Estudos GC nem mexe na base do painel.'}</span></div><div class="vrel-b"><button type="button" class="btn" id="vRelVer">Ver prévia</button><button type="button" class="btn pri" id="vRelPub">Publicar relatório</button></div>`:`<span class="small">A <b>Base BAND Clientes</b> sozinha também atualiza o <b>Relatório semanal</b> de Oportunidades (toda semana e no fechamento), sem mexer na base.</span>`}</div></section>
     <div id="uMsg"></div>
-    <div class="uact"><button type="button" class="btn pri" id="vGo"${P.est&&P.band&&!(+B.dataset.vmes<LAST)?'':' disabled'}>Conferir a virada</button></div>`;
-    const sel=$('vMes');if(sel.dataset)sel.value=String(B.dataset.vmes||sel.value);sel.onchange=()=>{B.dataset.vmes=sel.value;vModSet();const g=$('vGo');if(g)g.disabled=!(P.est&&P.band&&!(+sel.value<LAST))};vModSet();
+    <div class="uact"><button type="button" class="btn pri" id="vGo"${(+B.dataset.vmes<LAST?P.est:P.est&&P.band)?'':' disabled'}>${+B.dataset.vmes<LAST?'Conferir o fechamento':'Conferir a virada'}</button></div>`;
+    const sel=$('vMes');if(sel.dataset)sel.value=String(B.dataset.vmes||sel.value);sel.onchange=()=>{B.dataset.vmes=sel.value;vModSet();const g=$('vGo');if(g){const fe=+sel.value<LAST;g.disabled=!(fe?P.est:P.est&&P.band);g.textContent=fe?'Conferir o fechamento':'Conferir a virada'}};vModSet();
     $('vBk').onclick=()=>{baixaArquivo(`backup-painel-${MESV[LAST]}${anoM(LAST)}-${carimbo()}.json`,$('data').textContent);bkOk=true;$('vBkOk').textContent='✓ backup baixado'};
     const inp=$('vFile'),dr=$('vDrop');inp.onchange=()=>le([...inp.files]);
     ['dragenter','dragover'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.add('on')}));['dragleave','drop'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.remove('on')}));
@@ -8072,13 +8083,18 @@ function telaVirada(B){
         const r=await leAbas(raw);
         if(!r.tipo){msgA(`${escA(f.name)} não parece nenhuma das 3 planilhas do mês (não achei as abas esperadas).`,'err');continue}
         P[r.tipo]=r.abas;ARQ[r.tipo]=f.name;
-        if(r.tipo==='band'&&window.R360_fechLe){msgA(`Lendo o relatório semanal de ${escA(f.name)}…`);try{REL=await window.R360_fechLe(f);RELok=''}catch(e){console.warn('relatório semanal:',e);REL=null}}
+        if(r.tipo==='band'&&window.R360_fechLe){msgA(`Lendo o relatório semanal de ${escA(f.name)}…`);try{REL=await window.R360_fechLe(f,(()=>{const M=+$('vMes').value;return M?anoM(M)*100+((M-1)%12+1):null})());RELok=''}catch(e){console.warn('relatório semanal:',e);REL=null}}
         const m=f.name.match(/^(\d{1,2})[\s_-]/);if(m){const fm=+m[1];const sel=$('vMes');const op=sel&&[...sel.options].find(o=>((+o.value-1)%12)+1===fm);if(op){sel.value=op.value;B.dataset.vmes=op.value;vModSet()}}}
       const faltam=['est','band'].filter(k=>!P[k]).map(k=>VIR_ABAS[k].nome);
-      tela0();msgA(faltam.length?(REL&&!P.est?`Base BAND lida: o <b>Relatório semanal</b> já pode ser publicado. Para refazer a base do painel falta: ${faltam.join(' e ')}.`:`Falta: ${faltam.join(' e ')}.`):'Planilhas prontas. Clique em <b>Conferir a virada</b>.',faltam.length&&!REL?'':'ok')}
+      tela0();if(+$('vMes').value<LAST){const ms=[];if(REL)ms.push('Base BAND lida: publique o <b>Relatório semanal</b> no quadro acima');if(P.est)ms.push('Estudos GC lido: clique em <b>Conferir o fechamento</b> para gravar os objetivos do mês fechado');if(!ms.length)ms.push('No fechamento do mês anterior use o Estudos GC (objetivos) e a Base BAND (relatório)');msgA(ms.join('. ')+'. A base de prioridades do mês atual não muda.','ok');return}msgA(faltam.length?(REL&&!P.est?`Base BAND lida: o <b>Relatório semanal</b> já pode ser publicado. Para refazer a base do painel falta: ${faltam.join(' e ')}.`:`Falta: ${faltam.join(' e ')}.`):'Planilhas prontas. Clique em <b>Conferir a virada</b>.',faltam.length&&!REL?'':'ok')}
     catch(e){console.error(e);tela0();msgA('Não consegui ler a planilha: '+escA(e.message||e)+'. Se continuar, abra no Excel, salve de novo e tente outra vez.','err')}
     finally{busy(0)}}
-  async function confere(){const M=+$('vMes').value;if(M<LAST){msgA('No fechamento do mês anterior a base do painel não muda: use só a Base BAND para o Relatório semanal e o Atualizar dados para as notas finais.','err');return}busy(1);msgA('Montando a base do mês…');await new Promise(r=>setTimeout(r,30));
+  async function confere(){const M=+$('vMes').value;if(M<LAST){if(!P.est){msgA('Para o fechamento, suba o Estudos GC do mês fechado.','err');return}busy(1);msgA('Conferindo o fechamento…');await new Promise(r=>setTimeout(r,30));
+      try{const v=r360Virada(Datual,P,M);const Dn=JSON.parse(JSON.stringify(Datual));const k=String(M);const mud=[];Dn.obj=Dn.obj||{};
+        for(const cn in (v.D.obj||{})){const nv=v.D.obj[cn]&&v.D.obj[cn][k];if(nv==null)continue;const ov=(Datual.obj&&Datual.obj[cn]||{})[k];Dn.obj[cn]=Object.assign({},Dn.obj[cn],{[k]:nv});mud.push([cn,ov,nv])}
+        res={D:Dn,ok:true,antigo:$('data').textContent,rel:{fech:true,M,mud,objBand:v.rel.objBand,avisos:(v.rel.avisos||[]).filter(a=>/^Estudos/.test(a))}};resumoFech(M)}
+      catch(e){console.error(e);msgA('Não consegui conferir o fechamento: '+escA(e.message||e),'err')}finally{busy(0)}return}
+    busy(1);msgA('Montando a base do mês…');await new Promise(r=>setTimeout(r,30));
     try{res=r360Virada(Datual,P,M);res.antigo=$('data').textContent;resumo(M)}catch(e){console.error(e);msgA('Não consegui montar a base: '+escA(e.message||e),'err')}finally{busy(0)}}
   function resumo(M){const R=res.rel;const ant=Datual.base||[];const pr=R.prio||{};
     const f=v=>v==null?'–':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:2});
@@ -8100,14 +8116,23 @@ function telaVirada(B){
     <div id="uMsg"></div>
     <div class="uact"><button type="button" class="btn" id="vVolta">Voltar</button><button type="button" class="btn" id="vBaixa"${res.ok?'':' disabled'}>Baixar data.json novo</button><button type="button" class="btn pri" id="vPub"${res.ok?'':' disabled'}>${R.mesNovo?'Publicar a virada':'Publicar a base nova'}</button></div>`;
     $('vVolta').onclick=tela0;$('vBaixa').onclick=()=>baixaArquivo('data.json',JSON.stringify(res.D));$('vPub').onclick=()=>publicaV(M)}
-  async function publicaV(M){if(!confirm(res.rel.mesNovo?`Virar o painel para ${MESVF[M]}? A versão atual fica guardada como backup.`:`Trocar a base de ${MESVF[M]}? A versão atual fica guardada como backup.`))return;
+  function resumoFech(M){const R=res.rel;const f=v=>v==null?'–':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});const n=R.mud.filter(x=>x[1]!==x[2]).length;
+    B.innerHTML=`<h3>Confira o fechamento de ${MESVF[M]}</h3>
+    <p class="note">No fechamento do mês anterior entram no painel só os <b>objetivos de ${MESVF[M]}</b>, do Estudos GC. A base de prioridades, o roteiro e as pesquisas de ${MESVF[LAST]} continuam como estão. As notas finais de ${MESVF[M]} entram pelo <b>Atualizar dados</b> (iRED360) e o <b>Relatório semanal</b> pelo quadro da Base BAND.</p>
+    <div class="dkpis"><div><span class="small">Objetivo ICE BAND de ${MESV[M]}</span><b class="num">${f(R.objBand)}</b><span class="small">aba OBJETIVO dos Estudos</span></div><div><span class="small">Canais com objetivo alterado</span><b class="num">${n}</b><span class="small">de ${R.mud.length} canais</span></div></div>
+    <div class="tw"><table class="ucard"><thead><tr><th>Canal</th><th class="n">Objetivo no painel</th><th class="n">Objetivo no Estudos</th></tr></thead><tbody>${R.mud.map(([c,o,nv])=>`<tr><td class="ucell-u">${escA(c)}</td><td class="n">${f(o)}</td><td class="n"${o!==nv?' style="font-weight:700"':''}>${f(nv)}</td></tr>`).join('')}</tbody></table></div>
+    ${R.avisos.length?`<ul class="dwhy uav">${R.avisos.map(a=>`<li>${escA(a)}</li>`).join('')}</ul>`:''}
+    <div id="uMsg"></div>
+    <div class="uact"><button type="button" class="btn" id="vVolta">Voltar</button><button type="button" class="btn pri" id="vPub"${n?'':' disabled'}>${n?'Publicar o fechamento':'Nada para alterar'}</button></div>`;
+    $('vVolta').onclick=tela0;$('vPub').onclick=()=>publicaV(M)}
+  async function publicaV(M){if(!confirm(res.rel.fech?`Gravar os objetivos do fechamento de ${MESVF[M]}? A base de ${MESVF[LAST]} não muda e a versão atual fica guardada como backup.`:res.rel.mesNovo?`Virar o painel para ${MESVF[M]}? A versão atual fica guardada como backup.`:`Trocar a base de ${MESVF[M]}? A versão atual fica guardada como backup.`))return;
     busy(1);const bt=B.querySelectorAll('.uact button');bt.forEach(b=>b.disabled=true);
     try{await confereVersao();{const q=await quemSou();res.D.upd=Object.assign({},res.D.upd,{por:q.nome,porEmail:q.email,porVia:'painel'})}
       msgA('Guardando a versão atual como backup…');
       const b1=await sb.storage.from(BUCKET).upload(`backup/data-${carimbo()}-antes-virada.json`,new Blob([res.antigo],{type:'application/json'}),{upsert:true,contentType:'application/json'});if(b1.error)throw b1.error;
       msgA('Publicando a base nova…');
       const b2=await sb.storage.from(BUCKET).upload(ARQUIVO,new Blob([JSON.stringify(res.D)],{type:'application/json'}),{upsert:true,contentType:'application/json',cacheControl:'0'});if(b2.error)throw b2.error;
-      await window.r360Log(res.rel&&res.rel.mesNovo?'Fez a virada de mês para '+MESVF[M]:'Trocou a base de '+MESVF[M],'','dados');msgA('Pronto! Base publicada. Recarregando o painel…','ok');setTimeout(()=>location.reload(),1300)}
+      await window.r360Log(res.rel&&res.rel.fech?'Gravou o fechamento (objetivos) de '+MESVF[M]:res.rel&&res.rel.mesNovo?'Fez a virada de mês para '+MESVF[M]:'Trocou a base de '+MESVF[M],'','dados');msgA('Pronto! Base publicada. Recarregando o painel…','ok');setTimeout(()=>location.reload(),1300)}
     catch(e){console.error(e);busy(0);bt.forEach(b=>b.disabled=false);const m=String(e&&e.message||e);
       msgA(/row-level|policy|unauthorized|403|permission/i.test(m)?'O Supabase recusou a gravação: confira se o seu perfil é <b>admin</b>. Enquanto isso, use <b>Baixar data.json novo</b> e suba pelo Supabase.':'Não consegui publicar: '+escA(m)+'. Use <b>Baixar data.json novo</b> e suba pelo Supabase.','err')}}
   tela0()}
