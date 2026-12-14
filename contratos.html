@@ -273,6 +273,49 @@ textarea.inp{width:100%;min-height:72px;resize:vertical}
 .fi.on .ic{background:var(--ok-bg);color:var(--ok)}
 .fi b{display:block;font-weight:600}
 .fi span{display:block;font-size:13px;color:var(--txt2)}
+/* robô da Ação pontual (lado direito de Arquivos) */
+.arq-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,460px);gap:16px;align-items:stretch}
+.arq-g .dz{height:100%;min-height:200px;align-content:center}
+.robo{display:flex;flex-direction:column;gap:10px}
+.robo .hh{margin:0}
+.robo-t{display:flex;align-items:center;gap:8px;color:var(--txt)}
+.robo-t svg{color:var(--ion);filter:drop-shadow(0 0 6px rgba(79,227,255,.55))}
+.robo-d{margin:0;font-size:13px}
+.robo-msg{margin:0;font-size:13px;color:var(--txt2);display:flex;justify-content:space-between;gap:10px}
+.robo-msg b{color:var(--txt);font-weight:600}
+.robo-msg.ok{color:var(--ok)}.robo-msg.warn{color:var(--amber)}.robo-msg.err{color:var(--ember)}
+.robo-pb{height:8px;border-radius:6px;background:rgba(147,178,204,.14);overflow:hidden}
+.robo-pb i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--ion2),var(--ion));box-shadow:0 0 12px rgba(79,227,255,.6);transition:width .8s ease;position:relative;overflow:hidden}
+.robo-pb i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:roboBrilho 1.4s linear infinite;transform:translateX(-100%)}
+@keyframes roboBrilho{to{transform:translateX(100%)}}
+.robo-novo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid rgba(79,227,255,.45);border-radius:10px;background:rgba(31,182,255,.08);font-size:13px}
+.rbl{display:flex;flex-direction:column;gap:6px}
+.rbh{display:flex;justify-content:space-between;gap:8px;font-size:13px}.rbh span{color:var(--txt3)}
+.rbg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.rbm{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:40px;padding:4px 2px;border:1px solid var(--line2);border-radius:8px;background:rgba(7,19,41,.6);color:var(--txt2);font:600 13px var(--disp);text-transform:capitalize;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.rbm small{font:500 9.5px var(--body);text-transform:none;color:var(--txt3)}
+.rbm i{position:absolute;top:2px;right:4px;font-style:normal;font-size:10px}
+.rbm.lido{color:var(--ok);border-color:rgba(54,245,176,.35)}.rbm.lido i{color:var(--ok)}
+.rbm.port i{color:var(--ion)}
+.rbm.jb{box-shadow:inset 0 -2px 0 var(--plasma)}
+.rbm[aria-pressed=true]{background:rgba(79,227,255,.18);border-color:var(--ion);color:#fff}
+.rbm:hover:not([disabled]){border-color:var(--ion)}
+.rbm[disabled]{cursor:default;opacity:.85}
+.rbk{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--txt3)}
+.rbk span{display:inline-flex;align-items:center;gap:5px}
+.rbk .k{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:4px;border:1px solid var(--line2);font-style:normal;font-size:9px}
+.rbk .k.lido{color:var(--ok);border-color:rgba(54,245,176,.35)}.rbk .k.port{color:var(--ion)}
+.rbk .k.jb{box-shadow:inset 0 -2px 0 var(--plasma)}.rbk .k.sel{background:rgba(79,227,255,.25);border-color:var(--ion)}
+.robo-go{display:flex;flex-direction:column;gap:6px}
+.robo-go .btn{justify-content:center;padding:10px 14px;font-size:15px}
+.robo-go .btn svg{color:#03111f}
+.robo-go .muted{font-size:12.5px;text-align:center}
+.robo-arq summary{cursor:pointer;font-size:13px;color:var(--txt2)}
+.robo-arq ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:180px;overflow:auto}
+.robo-arq li{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line)}
+.robo-arq li span{color:var(--txt3)}
+@media (max-width:1100px){.arq-g{grid-template-columns:1fr}.arq-g .dz{min-height:0}}
+@media (max-width:480px){.rbg{grid-template-columns:repeat(4,1fr)}}
 .dropov{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(2,8,20,.82);border:3px dashed var(--ion);pointer-events:none;opacity:0;transition:opacity .15s}
 .dropov.on{opacity:1}
 .dropov b{font:600 30px var(--disp);color:var(--ion);text-shadow:0 0 20px rgba(79,227,255,.6)}
@@ -2172,11 +2215,154 @@ function vArq() {
   const f = DS?.files || {};
   const items = EXPECT.map(([k, l, d]) => { const got = Object.values(f).filter(x => x.kind === k || (k === 'mailcom' && x.kind === 'mailctl')); return `<div class="fi ${got.length ? 'on' : ''}"><span class="ic">${got.length ? '✓' : '–'}</span><div><b>${esc(l)}</b><span>${got.length ? got.map(x => `${esc(x.file)}, aba ${esc(x.sheet)}: ${fmtN(x.rows)} linhas, lido em ${new Date(x.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`).join('<br>') : esc(d)}</span></div></div>`; }).join('');
   return `<div class="vh"><div><h1>Arquivos</h1><p>Solte de uma vez a planilha de controle (ou as exportações ZFI004 e ZFI00135), a base de clientes do mês e as exportações do iRED360. ${PORTAL ? 'Os arquivos são lidos aqui no navegador. Depois da leitura, o Radar publica no portal só o resumo de cada contrato, para cada gerência ver os dela.' : 'Os arquivos são lidos aqui no navegador: nada é enviado para a internet.'} Cada arquivo novo substitui o do mesmo tipo e mês.</p></div><div class="acts">${DS ? '<button class="btn" type="button" data-act="wipe">Apagar os dados deste computador</button>' : ''}</div></div>
-  ${PORTAL ? pubBox() : ''}<label class="dz" id="dz" data-act="pick"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="1.5" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg><b>Solte os arquivos aqui</b><span class="muted">ou clique para escolher (.xlsx e .xlsm, pode ser vários de uma vez)</span></label>
+  ${PORTAL ? pubBox() : ''}<div class="arq-g"><label class="dz" id="dz" data-act="pick"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="1.5" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg><b>Solte os arquivos aqui</b><span class="muted">ou clique para escolher (.xlsx e .xlsm, pode ser vários de uma vez)</span></label>${roboBox()}</div>
   <div class="flist">${items}</div>
   ${DS?.lastReport ? `<section class="hud quiet" style="margin-top:16px"><div class="hh"><h3>Última leitura</h3><span class="sub">${new Date(DS.at).toLocaleString('pt-BR')}</span></div><div class="tw free"><table><thead><tr><th>Arquivo</th><th>Aba</th><th>Lido como</th><th class="n">Linhas</th><th class="n">Tempo</th></tr></thead><tbody>${DS.lastReport.map(r => `<tr><td>${esc(r.file)}</td><td>${esc(r.sheet)}</td><td>${esc(KLAB[r.kind] || r.kind)}${r.skip ? ' (repetida, ignorada)' : ''}</td><td class="n num">${fmtN(r.rows)}</td><td class="n num">${r.ms != null ? (r.ms / 1000).toFixed(1) + ' s' : ''}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
 }
 const KLAB = { c004: 'Contratos ZFI004', l135: 'Lotes ZFI00135', ctl: 'Controle (anotações)', val: 'Validações feitas', mailctl: 'E-mails (controle)', mailcom: 'E-mails (base)', estr: 'Estrutura comercial', base: 'Base de pesquisa', rot: 'Roteirização iRED360', prog: 'Pedidos de rota', bscli: 'Cadastro de clientes', sovi: 'SOVI iRED360', comp: 'Pesquisas iRED360' };
+
+// ---------------------------------------------------------------- ROBÔ DA AÇÃO PONTUAL
+// O robô (GitHub, r360-acao.yml) busca no iRED360 a pesquisa completa (RED) e o SOVI, guarda em dados/acao/ no portal
+// e este Radar carrega sozinho os arquivos novos. Só o ADM Master pede ao robô; ele também busca sozinho todo dia às 6h.
+const ROBO = { ult: null, man: null, selC: null, selS: null, busy: false, pedindo: false, carregando: false, err: '', t: null, t0: 0, ok: false };
+const ROBO_LIDO = 'rc-robo-lido'; // { path: em } dos arquivos do robô já carregados neste navegador
+const roboMaster = () => EU.perfil === 'master';
+const roboCur = () => ymOf(HOJE);
+const ymLbl = ym => MES[ym % 100 - 1] + '/' + String(Math.floor(ym / 100)).slice(2);
+function roboLidos() { const c = new Set(), s = new Set(); (DS?.comp || []).forEach(x => (x.months || []).forEach(m => c.add(m))); (DS?.sovi || []).forEach(x => (x.months || []).forEach(m => s.add(m))); return { c, s }; }
+function roboNoPortal() { const c = new Map(), s = new Map(); (ROBO.man?.arquivos || []).forEach(a => (a.tipo === 'sovi' ? s : c).set(a.ym, a)); return { c, s }; }
+function roboFaltaJBP() { const f = new Set(); A.forEach(r => (r.jbp?.faltam || []).forEach(m => f.add(m))); return f; }
+function roboMeses() { // janeiro do ano até o mês atual (e meses antigos que o JBP esteja pedindo)
+  const cur = roboCur(), y = Math.floor(cur / 100), out = new Set();
+  for (let m = 1; m <= cur % 100; m++) out.add(y * 100 + m);
+  roboFaltaJBP().forEach(m => { if (m <= cur && m >= 202401) out.add(m); });
+  return [...out].sort((a, b) => a - b);
+}
+function roboPadrao() {
+  if (ROBO.selC) return;
+  const cur = roboCur(), L = roboLidos(), P = roboNoPortal(), f = roboFaltaJBP();
+  ROBO.selC = new Set([cur, ...[...f].filter(m => m <= cur && !L.c.has(m) && !P.c.has(m))]);
+  ROBO.selS = new Set([cur]);
+}
+const roboMin = () => { const c = ROBO.selC?.size || 0, s = ROBO.selS?.size || 0; const m = Math.ceil(c * 0.15 + s * 5.5 + 0.5); return m; };
+const roboHora = t => t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–';
+const roboTam = b => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const ROBO_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4.5"/><circle cx="12" cy="3.5" r="1.2"/><circle cx="9" cy="13" r="1.4" fill="currentColor"/><circle cx="15" cy="13" r="1.4" fill="currentColor"/><path d="M9.5 16.5h5M2 12.5v3M22 12.5v3"/></svg>';
+
+function roboBox() {
+  if (!PORTAL) return `<section class="hud robo" id="roboBox"><div class="hh"><h3 class="robo-t">${ROBO_SVG}Robô do iRED360</h3></div>
+    <p class="muted" style="margin:0 0 10px">O robô busca sozinho a pesquisa completa e o SOVI no iRED360, mas só funciona com o Radar aberto pelo portal (aqui ele está aberto como arquivo no computador).</p>
+    <a class="btn pri" href="https://redbandbandeirantes-art.github.io/EXECUCAO-NA-MAO/contratos.html">Abrir o Radar pelo portal</a></section>`;
+  roboPadrao();
+  const cur = roboCur(), L = roboLidos(), P = roboNoPortal(), F = roboFaltaJBP(), meses = roboMeses(), u = ROBO.ult, mestre = roboMaster();
+  const andando = u && (u.status === 'pedido' || u.status === 'andamento') && Date.now() - Date.parse(u.atualizado_em || u.pedido_em) < 15 * 60e3;
+  let st = '';
+  if (ROBO.err) st = `<p class="robo-msg err">${esc(ROBO.err)}</p>`;
+  if (andando) {
+    const p = Math.max(3, Math.min(99, u.pct || 3)), seg = Math.round((Date.now() - Date.parse(u.pedido_em)) / 1000);
+    st += `<div class="robo-pb" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></div>
+      <p class="robo-msg"><b>${esc(u.txt || (u.status === 'pedido' ? 'Chamando o robô no GitHub…' : 'Trabalhando…'))}</b><span class="num">${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}</span></p>`;
+  } else if (u) {
+    const quem = u.via === 'automatico' ? 'busca automática' : (u.por_nome || u.por_email || 'ADM Master');
+    st += u.status === 'ok'
+      ? `<p class="robo-msg ok">✓ Última busca: ${esc(roboHora(u.fim_em || u.atualizado_em))} · ${esc(quem)}${(u.arquivos || []).length ? ' · ' + u.arquivos.map(a => (a.tipo === 'sovi' ? 'SOVI ' : 'Completa ') + ymLbl(a.ym)).join(', ') : ''}</p>${u.msg ? `<p class="robo-msg warn">Avisos: ${esc(u.msg)}</p>` : ''}`
+      : u.status === 'erro' ? `<p class="robo-msg err">✕ Última busca (${esc(roboHora(u.atualizado_em))}, ${esc(quem)}) não deu certo: ${esc(u.msg || 'erro')}</p>`
+      : `<p class="robo-msg warn">O último pedido (${esc(roboHora(u.pedido_em))}) não teve resposta do GitHub. Pode pedir de novo.</p>`;
+  } else st += '<p class="robo-msg">Ainda não há busca do robô.</p>';
+  if (ROBO.carregando) st += '<p class="robo-msg"><b>Carregando no Radar os arquivos do robô…</b></p>';
+  const novos = (ROBO.man?.arquivos || []).filter(a => (lsGet(ROBO_LIDO, {})[a.path] || 0) < a.em);
+  const chip = (tipo, m) => {
+    const lido = (tipo === 'c' ? L.c : L.s).has(m), port = (tipo === 'c' ? P.c : P.s).get(m), sel = (tipo === 'c' ? ROBO.selC : ROBO.selS).has(m), jb = tipo === 'c' && F.has(m) && !lido;
+    const tit = `${tipo === 'c' ? 'Pesquisa completa' : 'SOVI'} de ${ymLbl(m)}: ${lido ? 'já está no Radar' : port ? 'no portal, ainda não carregado aqui' : 'ainda não buscado'}${port ? ' · robô ' + roboHora(port.em) : ''}${jb ? ' · o JBP precisa deste mês' : ''}${mestre ? (sel ? ' · marcado para buscar' : ' · clique para marcar') : ''}`;
+    return `<button type="button" class="rbm ${lido ? 'lido' : port ? 'port' : ''} ${jb ? 'jb' : ''}" data-rb="${tipo}" data-m="${m}" aria-pressed="${sel}" title="${esc(tit)}" ${mestre && !andando ? '' : 'disabled'}>${MES[m % 100 - 1]}${m === cur ? '<small>atual</small>' : ''}${lido ? '<i>✓</i>' : port ? '<i>◐</i>' : ''}</button>`;
+  };
+  const ano = Math.floor(cur / 100);
+  const grade = (tipo, nome, dica) => `<div class="rbl"><div class="rbh"><b>${nome}</b><span>${dica}</span></div><div class="rbg">${meses.map(m => chip(tipo, m)).join('')}</div></div>`;
+  return `<section class="hud robo" id="roboBox">
+    <div class="hh"><h3 class="robo-t">${ROBO_SVG}Robô do iRED360</h3><span class="sub">Ação pontual · ${ano}</span></div>
+    <p class="muted robo-d">Busca a pesquisa completa (RED) e o SOVI direto no iRED360 e carrega aqui, sem soltar arquivo. Todo dia às 6h ele busca sozinho o mês atual.</p>
+    ${st}
+    ${novos.length && !ROBO.carregando ? `<div class="robo-novo"><span>${novos.length} arquivo${novos.length > 1 ? 's' : ''} do robô ainda não ${novos.length > 1 ? 'estão' : 'está'} no Radar</span><button class="btn sm pri" type="button" data-rb="load">Carregar agora</button></div>` : ''}
+    ${grade('c', 'Pesquisa completa', '~5 s por mês · JBP e datas')}
+    ${grade('s', 'SOVI', '~5 min por mês · comprova o ponto')}
+    <div class="rbk"><span><i class="k lido">✓</i>no Radar</span><span><i class="k port">◐</i>no portal</span><span><i class="k jb"></i>o JBP precisa</span><span><i class="k sel"></i>vai buscar</span></div>
+    ${mestre ? `<div class="robo-go"><button class="btn pri" type="button" data-rb="go" ${andando || ROBO.pedindo || !(ROBO.selC.size + ROBO.selS.size) ? 'disabled' : ''}>${ROBO_SVG}${andando ? 'Robô trabalhando…' : 'Buscar agora do iRED360'}</button><span class="muted">${ROBO.selC.size} mês(es) de pesquisa completa e ${ROBO.selS.size} de SOVI · cerca de ${roboMin()} min</span></div>`
+      : '<p class="robo-msg">Só o ADM Master pede ao robô. Os arquivos que ele trouxer carregam aqui sozinhos.</p>'}
+    ${(ROBO.man?.arquivos || []).length ? `<details class="robo-arq"><summary>Arquivos guardados no portal (${ROBO.man.arquivos.length})</summary><ul>${ROBO.man.arquivos.map(a => `<li><b>${a.tipo === 'sovi' ? 'SOVI' : 'Pesquisa completa'} ${ymLbl(a.ym)}</b><span>${fmtN(a.linhas)} linhas · ${roboTam(a.bytes)} · ${roboHora(a.em)}</span></li>`).join('')}</ul></details>` : ''}
+  </section>`;
+}
+function roboRedesenha() { const b = $('roboBox'); if (b && UI.view === 'arq') b.outerHTML = roboBox(); }
+
+async function roboUltimo() {
+  const { data, error } = await SB.from('acao_robo').select('*').order('pedido_em', { ascending: false }).limit(1);
+  if (error) { if (/acao_robo|relation|schema cache|does not exist/i.test(error.message || '')) ROBO.err = 'Falta rodar no Supabase o arquivo 2_supabase_acao_robo.sql.'; return null; }
+  return (data || [])[0] || null;
+}
+async function roboManifesto() {
+  try { const { data, error } = await SB.storage.from('dados').download('acao/manifest.json'); if (error || !data) return null; return JSON.parse(await data.text()); } catch (e) { return null; }
+}
+// baixa do portal os arquivos do robô que este navegador ainda não leu e passa pelo mesmo leitor dos arquivos soltos
+async function roboCarrega(lista, quieto) {
+  const lido = lsGet(ROBO_LIDO, {});
+  const novos = (lista || ROBO.man?.arquivos || []).filter(a => (lido[a.path] || 0) < a.em);
+  if (!novos.length || ROBO.carregando) return;
+  ROBO.carregando = true; roboRedesenha();
+  try {
+    const files = [];
+    for (const a of novos) {
+      const { data, error } = await SB.storage.from('dados').download(a.path);
+      if (error || !data) throw new Error('não consegui baixar ' + a.nome + ' do portal' + (error ? ' (' + sbErr(error) + ')' : ''));
+      files.push(new File([data], a.nome, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', lastModified: a.em }));
+    }
+    if (!quieto) toast(`Carregando ${files.length} arquivo${files.length > 1 ? 's' : ''} do robô…`, 2500);
+    const ok = await new Promise(res => processFiles(files, res));
+    if (ok) { const l = lsGet(ROBO_LIDO, {}); novos.forEach(a => { l[a.path] = a.em; }); lsSet(ROBO_LIDO, l); }
+  } catch (e) { ROBO.err = e.message || String(e); }
+  ROBO.carregando = false; roboRedesenha();
+}
+async function roboInicio() {
+  ROBO.ult = await roboUltimo(); ROBO.man = await roboManifesto();
+  if (UI.view === 'arq') render();
+  if (ROBO.ult && (ROBO.ult.status === 'pedido' || ROBO.ult.status === 'andamento')) roboAcompanha();
+  roboCarrega(null, true);
+}
+function roboAcompanha() {
+  clearInterval(ROBO.t); ROBO.busy = true;
+  const passo = async () => {
+    const u = await roboUltimo(); if (!u) return;
+    const antes = ROBO.ult; ROBO.ult = u;
+    if (u.status === 'ok' || u.status === 'erro' || Date.now() - Date.parse(u.atualizado_em || u.pedido_em) > 15 * 60e3) {
+      clearInterval(ROBO.t); ROBO.busy = false;
+      if (u.status === 'ok') { ROBO.man = await roboManifesto(); ROBO.selC = null; ROBO.selS = null; toast('Robô pronto: ' + (u.arquivos || []).map(a => (a.tipo === 'sovi' ? 'SOVI ' : 'completa ') + ymLbl(a.ym)).join(', '), 4500); roboRedesenha(); await roboCarrega(); }
+      else if (u.status === 'erro') toast('O robô não conseguiu: ' + (u.msg || 'erro'), 6500);
+    }
+    if (!antes || antes.pct !== u.pct || antes.txt !== u.txt || antes.status !== u.status || UI.view === 'arq') roboRedesenha();
+  };
+  ROBO.t = setInterval(passo, 3000); passo();
+}
+async function roboPede() {
+  if (!roboMaster() || ROBO.pedindo) return;
+  ROBO.err = ''; ROBO.pedindo = true; roboRedesenha();
+  try {
+    const { data, error } = await SB.rpc('r360_acao_robo', { p_comp: [...ROBO.selC].sort((a, b) => a - b), p_sovi: [...ROBO.selS].sort((a, b) => a - b) });
+    if (error) throw error;
+    ROBO.ult = { id: data, status: 'pedido', pct: 2, txt: 'Chamando o robô no GitHub…', pedido_em: new Date().toISOString(), atualizado_em: new Date().toISOString(), por_nome: EU.nome };
+    toast('Pedido enviado ao robô. Pode continuar usando o Radar.', 3500);
+  } catch (e) {
+    const m = String(e?.message || e);
+    if (/ANDAMENTO\|/.test(m)) toast('O robô já está trabalhando num pedido: acompanhando esse.', 4000);
+    else ROBO.err = /r360_acao_robo|function|schema cache/i.test(m) ? 'Falta rodar no Supabase o arquivo 2_supabase_acao_robo.sql.' : 'Não consegui chamar o robô: ' + sbErr(e);
+  }
+  ROBO.pedindo = false; roboRedesenha();
+  if (!ROBO.err) roboAcompanha();
+}
+function roboClique(el) {
+  const k = el.dataset.rb;
+  if (k === 'go') { roboPede(); return; }
+  if (k === 'load') { roboCarrega(); return; }
+  if ((k === 'c' || k === 's') && roboMaster()) { const S = k === 'c' ? ROBO.selC : ROBO.selS, m = +el.dataset.m; S.has(m) ? S.delete(m) : S.add(m); roboRedesenha(); }
+}
+
 
 // ============================================================================
 // RADAR DE CONTRATOS · dossiê, eventos, leitura dos arquivos e abertura
@@ -2372,6 +2558,7 @@ document.addEventListener('click', async e => {
   if (t === $('ov')) { closeC(); return; }
   const a = t.closest('[data-act]');
   if (a) { await act(a.dataset.act, a, e); return; }
+  const rb = t.closest('[data-rb]'); if (rb) { if (!rb.disabled) roboClique(rb); return; }
   const th = t.closest('th[data-sort]');
   if (th) { const [id, k] = th.dataset.sort.split('|'); const st = UI.sorts[id]; UI.sorts[id] = { k, d: st && st.k === k ? -st.d : (['valor', 'v', 'pes', 'ev'].includes(k) ? -1 : 1) }; const y = $('main').scrollTop; render(); $('main').scrollTop = y; return; }
   const g = t.closest('[data-go]'); if (g) { closeC(); go(g.dataset.go); return; }
@@ -2476,10 +2663,11 @@ document.addEventListener('mousemove', e => { const h = e.target.closest?.('[dat
 // ---------------------------------------------------------------- leitura dos arquivos
 let WK = null;
 function worker() { if (WK) return WK; const url = URL.createObjectURL(new Blob([$('wk').textContent], { type: 'text/javascript' })); WK = new Worker(url); return WK; }
-function processFiles(list) {
+function processFiles(list, fim) {
+  const acaba = ok => { try { if (fim) fim(ok); } catch (e) { console.error(e); } };
   const all = [...list]; const files = all.filter(f => /\.(xlsx|xlsm)$/i.test(f.name)); const bad = all.filter(f => !/\.(xlsx|xlsm)$/i.test(f.name));
   if (bad.length) toast(`${bad.map(f => f.name).join(', ')}: só leio .xlsx e .xlsm. Abra no Excel e salve como .xlsx.`, 5000);
-  if (!files.length) return;
+  if (!files.length) { acaba(false); return; }
   const P = $('proc'), L = $('procL'), B = $('procB'), PP = $('procP'); P.hidden = false; L.innerHTML = ''; B.style.width = '0%'; PP.textContent = '0%';
   const totalB = sum(files, f => f.size); const done = new Set(); let cur = '';
   const sizeOf = n => files.find(f => f.name === n)?.size || 0;
@@ -2495,10 +2683,10 @@ function processFiles(list) {
       const big = files.filter(f => done.has(f.name)); const pf = Math.min(.99, (sum(big, f => f.size) + sizeOf(m.file) * m.p) / Math.max(1, totalB)); if (m.p >= 1) done.add(m.file);
       B.style.width = (pf * 100).toFixed(1) + '%'; PP.textContent = Math.round(pf * 100) + '%';
     }
-    else if (m.t === 'error') { line('Erro: ' + m.m, 'w'); setTimeout(() => P.hidden = true, 5000); toast('Não consegui ler os arquivos: ' + m.m, 6000); }
+    else if (m.t === 'error') { line('Erro: ' + m.m, 'w'); setTimeout(() => P.hidden = true, 5000); toast('Não consegui ler os arquivos: ' + m.m, 6000); acaba(false); }
     else if (m.t === 'done') {
       const kinds = uniq(m.report.filter(r => !r.skip).map(r => r.kind));
-      if (!kinds.length) { line('Não reconheci nenhuma aba conhecida nesses arquivos. Nada foi alterado.', 'w'); B.style.width = '100%'; setTimeout(() => P.hidden = true, 4500); toast('Arquivo não reconhecido: nada foi alterado.', 5000); return; }
+      if (!kinds.length) { line('Não reconheci nenhuma aba conhecida nesses arquivos. Nada foi alterado.', 'w'); B.style.width = '100%'; setTimeout(() => P.hidden = true, 4500); toast('Arquivo não reconhecido: nada foi alterado.', 5000); acaba(false); return; }
       B.style.width = '100%'; PP.textContent = '100%'; line(`Pronto em ${((Date.now() - t0) / 1000).toFixed(1)} s. Conferindo contratos...`);
       DS = mergeDS(DS, m.data, m.report); DS.lastReport = m.report; IX = null; buildIX(); analisar();
       for (const k in DS.files) { const f = DS.files[k]; if (f.at === DS.at) f.mod = files.find(x => x.name === f.file)?.lastModified || f.at; } // data de cada arquivo (para não publicar dado velho por cima de novo)
@@ -2507,9 +2695,10 @@ function processFiles(list) {
       const ab = A.filter(r => r.fase === 'aberto').length, cr = A.filter(r => r.crit).length;
       toast(`${fmtN(A.length)} contratos lidos: ${fmtN(ab)} em aberto, ${fmtN(cr)} críticos.${ok ? '' : ' (não consegui guardar neste navegador: vai precisar carregar de novo)'}`, 5200);
       if (PORTAL && kinds.some(k => PUB_KINDS.includes(k))) pubAuto();
+      acaba(true);
     }
   };
-  w.onerror = e => { line('Erro no leitor: ' + (e.message || e), 'w'); toast('O leitor de planilhas falhou neste navegador. Use o Chrome ou o Edge.', 6000); };
+  w.onerror = e => { line('Erro no leitor: ' + (e.message || e), 'w'); toast('O leitor de planilhas falhou neste navegador. Use o Chrome ou o Edge.', 6000); acaba(false); };
   w.postMessage({ files, want, keep: (R.jbpExtra || []).map(x => String(x[0])), codes: uniq(Object.values(R.jbpMet || DEF_JBP_MET).flat()) });
 }
 $('fin').addEventListener('change', e => { processFiles(e.target.files); e.target.value = ''; });
@@ -2721,7 +2910,7 @@ function pubBox() {
   render(); boot(false);
   const d = await IDB.get();
   if (d) { DS = d; try { buildIX(); analisar(); } catch (e) { console.error(e); toast('Os dados guardados estão num formato antigo. Carregue os arquivos de novo.'); DS = null; A = []; } render(); }
-  if (PORTAL) portalInicio();
+  if (PORTAL) { portalInicio(); roboInicio(); }
 })();
 
 </script>
