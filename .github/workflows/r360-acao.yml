@@ -1,0 +1,285 @@
+# Robo da ACAO PONTUAL (Radar de contratos): busca no iRED360 a pesquisa completa (RED) e o SOVI
+# e guarda em dados/acao/ no Supabase. O Radar carrega sozinho. NAO mexe no robo do painel (r360-telegram.yml).
+# Quem chama: o botao "Buscar agora" do Radar (so ADM Master, pelo Supabase) e o relogio do GitHub todo dia cedo.
+# Nao tem nenhum segredo aqui: usa os mesmos Secrets do robo do painel (Settings > Secrets and variables > Actions).
+name: Robo Acao pontual (Radar de contratos)
+
+on:
+  repository_dispatch:
+    types: [r360-acao]
+  schedule:
+    - cron: '9 9 * * *'     # 06:09 de Brasilia: pesquisa completa e SOVI do mes atual
+    - cron: '47 9 * * *'    # 06:47 = reserva, se o GitHub pular o das 06:09 (nao repete se ja deu certo)
+  workflow_dispatch:        # botao "Run workflow" em Actions = buscar o mes atual agora
+
+# um de cada vez: dois pedidos seguidos nao se atropelam
+concurrency:
+  group: r360-acao
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  robo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Preparar o Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar o leitor de Excel
+        run: npm install --no-save --no-audit --no-fund xlsx@0.18.5 fflate@0.8.2 undici@6.21.0
+
+      - name: Rodar o robo da Acao pontual
+        env:
+          TZ: America/Sao_Paulo
+          SUPABASE_URL: https://yvweqpydwxhtziepemhi.supabase.co
+          SUPABASE_KEY: ${{ secrets.R360_SUPABASE_SECRET }}
+          IRED_USER: ${{ secrets.R360_IRED_USUARIO }}
+          IRED_PASS: ${{ secrets.R360_IRED_SENHA }}
+          TELEGRAM_TOKEN: ${{ secrets.R360_TELEGRAM_TOKEN }}
+        run: |
+          cat > bot-acao.js <<'R360_ACAO_FIM'
+          // Robo da ACAO PONTUAL (Radar de contratos) - roda numa GitHub Action.
+          // Busca no iRED360 a pesquisa completa (RED) e o SOVI, confere o mes e guarda em dados/acao/ no Supabase.
+          // O Radar (contratos.html) carrega esses arquivos sozinho. Nao mexe no robo do painel (r360-telegram).
+          // Nada de segredo aqui: tokens chegam pelos Secrets do GitHub (variaveis de ambiente).
+          'use strict';
+          const fs = require('fs');
+          const path = require('path');
+          const NM = process.env.NODE_MODULES || path.join(process.cwd(), 'node_modules');
+          const XLSX = require(path.join(NM, 'xlsx'));
+          const fflate = require(path.join(NM, 'fflate'));
+          const { Agent } = require(path.join(NM, 'undici'));
+
+          const SB = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
+          const KEY = process.env.SUPABASE_KEY || '';
+          const BUCKET = 'dados', PASTA = 'acao/';
+          const IRED = (process.env.IRED_API || 'https://portal-api.ired360.com').replace(/\/$/, '');
+          const IRED_USER = process.env.IRED_USER || '', IRED_PASS = process.env.IRED_PASS || '';
+          const TG = (process.env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/$/, '');
+          const TOKEN = process.env.TELEGRAM_TOKEN || '';
+          const EVENTO = process.env.GITHUB_EVENT_NAME || '';
+          const MB = 1024 * 1024, LIMITE = 49 * MB; // o Supabase gratis aceita ate 50 MB por arquivo
+
+          const log = (...a) => console.log('[acao]', ...a);
+          const espera = ms => new Promise(r => setTimeout(r, ms));
+          const z = n => String(n).padStart(2, '0');
+          const ymTxt = ym => `${z(ym % 100)}/${Math.floor(ym / 100)}`;
+          const ymArq = ym => `${Math.floor(ym / 100)}-${z(ym % 100)}`;
+          const ymIdx = ym => Math.floor(ym / 100) * 12 + (ym % 100);
+          const dmH = ms => { const d = new Date(ms); return `${z(d.getDate())}/${z(d.getMonth() + 1)} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+
+          // o SOVI leva uns 5 minutos para o iRED360 montar: espera sem cortar a conexao
+          const LENTO = new Agent({ headersTimeout: 25 * 60e3, bodyTimeout: 25 * 60e3, connectTimeout: 60e3 });
+          async function rede(url, opt) {
+            for (let i = 0; ; i++) {
+              try { return await fetch(url, opt); }
+              catch (e) {
+                const c = String((e.cause && (e.cause.code || e.cause.message)) || e.message || '');
+                if (i >= 3 || !/UND_ERR_SOCKET|EPIPE|ECONNRESET|UND_ERR_CLOSED|ETIMEDOUT|EAI_AGAIN|other side closed/i.test(c)) throw e;
+                log('nova tentativa de rede (' + c + ')'); await espera(1500 * (i + 1));
+              }
+            }
+          }
+
+          // ---------------- Supabase ----------------
+          function sbHeaders(extra = {}) {
+            const h = Object.assign({ apikey: KEY }, extra);
+            if (KEY.startsWith('eyJ')) h.Authorization = 'Bearer ' + KEY;
+            return h;
+          }
+          async function sbFetch(url, opt = {}) {
+            const r = await rede(SB + url, Object.assign({}, opt, { headers: sbHeaders(opt.headers || {}) }));
+            if (!r.ok && r.status !== 404) { const t = await r.text().catch(() => ''); const e = new Error(`Supabase ${r.status} em ${url.split('?')[0]}: ${t.slice(0, 200)}`); e.status = r.status; e.corpo = t; throw e; }
+            return r;
+          }
+          const rest = {
+            async get(tab, q) { const r = await sbFetch(`/rest/v1/${tab}?${q}`); return r.status === 404 ? null : r.json(); },
+            async patch(tab, q, body) { await sbFetch(`/rest/v1/${tab}?${q}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(body) }); },
+            async post(tab, body) { const r = await sbFetch(`/rest/v1/${tab}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify(body) }); const j = await r.json(); return Array.isArray(j) ? j[0] : j; },
+          };
+          const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+          const store = {
+            async baixar(p) { const r = await sbFetch(`/storage/v1/object/${BUCKET}/${p}`); if (r.status === 404) return null; return Buffer.from(await r.arrayBuffer()); },
+            async gravar(p, corpo, tipo) {
+              const vai = t => sbFetch(`/storage/v1/object/${BUCKET}/${p}`, { method: 'POST', headers: { 'Content-Type': t, 'x-upsert': 'true', 'cache-control': 'max-age=0' }, body: corpo });
+              try { await vai(tipo); }
+              catch (e) { if (tipo !== 'application/json' && /mime|content.?type|415|422/i.test(String(e.corpo || e.message))) { log('o bucket recusou o tipo ' + tipo + ', mandando como binario'); await vai('application/octet-stream'); } else throw e; }
+            },
+          };
+
+          // ---------------- iRED360 (mesmos pedidos que o portal faz ao clicar em exportar) ----------------
+          async function iredLogin() {
+            if (!IRED_USER || !IRED_PASS) throw new Error('faltam os Secrets R360_IRED_USUARIO e R360_IRED_SENHA no GitHub');
+            const r = await rede(IRED + '/auth/signin.json', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ username: IRED_USER, password: IRED_PASS }) });
+            if (r.status === 403 || r.status === 401) throw new Error('o iRED360 recusou o usuário/senha do robô (a senha mudou? atualize o Secret R360_IRED_SENHA)');
+            if (!r.ok) throw new Error('o iRED360 não respondeu ao login (' + r.status + ')');
+            const j = await r.json().catch(() => ({}));
+            if (!j.token) throw new Error('o iRED360 não devolveu o acesso (token) no login');
+            return j.token;
+          }
+          async function iredGet(tok, p, tipo) {
+            const r = await rede(IRED + p, { headers: { Authorization: tok, Accept: tipo === 'bin' ? '*/*' : 'application/json' }, dispatcher: LENTO });
+            if (!r.ok) throw new Error('o iRED360 respondeu ' + r.status + ' em ' + p.split('?')[0]);
+            return tipo === 'bin' ? new Uint8Array(await r.arrayBuffer()) : r.json();
+          }
+
+          // ---------------- conferencia do arquivo (e mesmo o relatorio certo, e do mes pedido?) ----------------
+          const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toUpperCase().replace(/[_\s]+/g, ' ');
+          function dataDe(v) {
+            if (v instanceof Date && !isNaN(v)) return v.getFullYear() * 100 + v.getMonth() + 1;
+            if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 864e5)); return d.getUTCFullYear() * 100 + d.getUTCMonth() + 1; }
+            const s = String(v || ''); let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return +m[3] * 100 + +m[2];
+            m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return +m[1] * 100 + +m[2];
+            return null;
+          }
+          // tipo: 'comp' precisa de PDV, PERGUNTA e DATA PESQUISA; 'sovi' de PDV, POC, FRENTES e DATA PESQUISA (o que o Radar reconhece)
+          function confere(bytes, tipo) {
+            if (!(bytes[0] === 0x50 && bytes[1] === 0x4b)) {
+              const txt = Buffer.from(bytes.slice(0, 300)).toString('utf8').replace(/\s+/g, ' ').trim();
+              return { erro: 'o iRED360 não devolveu uma planilha' + (txt ? ' (respondeu: ' + txt.slice(0, 120) + ')' : '') };
+            }
+            let wb; try { wb = XLSX.read(bytes, { type: 'array', dense: true, cellDates: true }); }
+            catch (e) { try { wb = XLSX.read(fflate.zipSync(fflate.unzipSync(bytes), { level: 0 }), { type: 'array', dense: true, cellDates: true }); } catch (e2) { return { erro: 'planilha corrompida (' + (e2.message || e2) + ')' }; } }
+            const precisa = tipo === 'comp' ? ['PDV', 'PERGUNTA'] : ['PDV', 'POC', 'FRENTES'];
+            for (const nome of wb.SheetNames) {
+              const L = XLSX.utils.sheet_to_json(wb.Sheets[nome], { header: 1, raw: true, defval: null });
+              for (let h = 0; h < Math.min(L.length, 30); h++) {
+                const H = (L[h] || []).map(norm); if (!precisa.every(c => H.includes(c))) continue;
+                const di = H.findIndex(c => c === 'DATA PESQUISA'); if (di < 0) continue;
+                const meses = {}; let linhas = 0;
+                for (let i = h + 1; i < L.length; i++) { const r = L[i]; if (!r || !r.some(x => x != null && x !== '')) continue; linhas++; const ym = dataDe(r[di]); if (ym) meses[ym] = (meses[ym] || 0) + 1; }
+                const top = Object.entries(meses).sort((a, b) => b[1] - a[1])[0];
+                return { aba: nome, linhas, meses, mes: top ? +top[0] : null };
+              }
+            }
+            return { erro: tipo === 'comp' ? 'o relatório não tem as colunas PDV, PERGUNTA e DATA PESQUISA' : 'o relatório não tem as colunas PDV, POC, FRENTES e DATA PESQUISA' };
+          }
+          function cabe(bytes) {
+            if (bytes.length <= LIMITE) return bytes;
+            log('arquivo grande (' + (bytes.length / MB).toFixed(1) + ' MB): compactando');
+            const novo = fflate.zipSync(fflate.unzipSync(bytes), { level: 9 });
+            if (novo.length > LIMITE) throw new Error(`arquivo de ${(novo.length / MB).toFixed(0)} MB, acima do limite de 50 MB do Supabase`);
+            return novo;
+          }
+
+          // ---------------- Telegram (so para avisar falha da busca automatica) ----------------
+          async function avisarAdmins(texto) {
+            if (!TOKEN) return;
+            try {
+              const chats = (await rest.get('aviso_telegram_destinos', 'ativo=eq.true&select=chat_id')) || [];
+              for (const c of [...new Set(chats.map(x => String(x.chat_id)))]) await rede(`${TG}/bot${TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: c, text: texto.slice(0, 4000), disable_web_page_preview: true }) });
+            } catch (e) { log('telegram:', e.message); }
+          }
+
+          // ---------------- o trabalho ----------------
+          async function main() {
+            if (!SB || !KEY) throw new Error('falta o Secret R360_SUPABASE_SECRET');
+            const ev = process.env.GITHUB_EVENT_PATH ? JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')) : {};
+            let ped = null;
+            if (EVENTO === 'repository_dispatch') {
+              const id = String((ev.client_payload || {}).pedido || '');
+              if (!/^[0-9a-f-]{36}$/i.test(id)) { log('pedido inválido'); return; }
+              ped = ((await rest.get('acao_robo', `id=eq.${id}&select=*`)) || [])[0];
+              if (!ped) { log('pedido não encontrado'); return; }
+              if (ped.status !== 'pedido') { log('pedido já atendido:', ped.status); return; }
+              // confere de novo no banco: só ADM Master pede
+              const pf = ped.por_email ? await rest.get('perfis', `email=eq.${encodeURIComponent(String(ped.por_email).toLowerCase())}&select=perfil`) : null;
+              if (!(pf && pf[0] && pf[0].perfil === 'master')) { await rest.patch('acao_robo', `id=eq.${id}`, { status: 'erro', msg: 'Só o ADM Master pode pedir o robô da Ação pontual.', pct: null, fim_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }); return; }
+            } else if (EVENTO === 'schedule') {
+              // reserva: se a busca automática de hoje já deu certo, não repete
+              const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+              const ja = await rest.get('acao_robo', `via=eq.automatico&status=eq.ok&pedido_em=gte.${encodeURIComponent(hoje.toISOString())}&select=id&limit=1`);
+              if (ja && ja.length) { log('busca automática de hoje já feita'); return; }
+            }
+
+            let id = ped && ped.id;
+            const passo = async (pct, txt) => { log(pct + '%', txt); if (id) try { await rest.patch('acao_robo', `id=eq.${id}`, { status: 'andamento', pct, txt, atualizado_em: new Date().toISOString() }); } catch (e) { log('passo:', e.message); } };
+            try {
+              if (id) await passo(5, 'Robô ligado, entrando no iRED360');
+              const tok = await iredLogin();
+              const dhp = await iredGet(tok, '/user/dhp-current.json');
+              if (!dhp || !dhp.id || !dhp.month || !dhp.year) throw new Error('o iRED360 não informou o mês atual');
+              const cur = +dhp.year * 100 + +dhp.month;
+              const idDe = ym => +dhp.id - (ymIdx(cur) - ymIdx(ym));
+              if (!ped) { // busca automática (todo dia de manhã ou botão Run workflow do GitHub): mês atual
+                ped = await rest.post('acao_robo', { por_nome: 'Robô iRED360', via: 'automatico', meses_comp: [cur], meses_sovi: [cur], status: 'andamento', pct: 8, txt: 'Entrou no iRED360' });
+                id = ped.id;
+              }
+              const ok = ym => Number.isInteger(ym) && ym <= cur && ym >= 202401 && ym % 100 >= 1 && ym % 100 <= 12;
+              const comp = [...new Set((ped.meses_comp || []).map(Number).filter(ok))].sort((a, b) => b - a);
+              const sovi = [...new Set((ped.meses_sovi || []).map(Number).filter(ok))].sort((a, b) => b - a);
+              if (!comp.length && !sovi.length) throw new Error('nenhum mês válido para buscar (só até o mês atual do iRED360)');
+              const peso = comp.length + sovi.length * 8; let feito = 0;
+              const pct = () => 10 + Math.round(feito / peso * 80);
+              const feitos = [], erros = [];
+
+              for (const ym of comp) {
+                await passo(pct(), `Pesquisa completa de ${ymTxt(ym)}`);
+                let achou = null, ultErro = '';
+                for (const did of [...new Set([+dhp.id, idDe(ym)])]) {
+                  try {
+                    const b = await iredGet(tok, `/red-light/export-search-red-accomplished-complete?month=${ym % 100}&year=${Math.floor(ym / 100)}&dhpId=${did}`, 'bin');
+                    const c = confere(b, 'comp'); if (c.erro) { ultErro = c.erro; continue; }
+                    if (c.linhas && c.mes !== ym) { ultErro = `o iRED360 devolveu pesquisas de ${ymTxt(c.mes)}`; continue; }
+                    achou = { b, c }; break;
+                  } catch (e) { ultErro = e.message || String(e); }
+                }
+                feito += 1;
+                if (!achou) { erros.push(`Pesquisa completa ${ymTxt(ym)}: ${ultErro || 'não veio'}`); continue; }
+                if (!achou.c.linhas) { erros.push(`Pesquisa completa ${ymTxt(ym)}: sem pesquisas ainda`); continue; }
+                const p = `${PASTA}completa-RED-${ymArq(ym)}.xlsx`, bytes = cabe(achou.b);
+                await store.gravar(p, Buffer.from(bytes), XLSX_MIME);
+                feitos.push({ tipo: 'comp', ym, path: p, nome: `iRED360-complete-RED_${ymArq(ym)} (robo).xlsx`, bytes: bytes.length, linhas: achou.c.linhas, em: Date.now() });
+              }
+
+              for (const ym of sovi) {
+                await passo(pct(), `SOVI de ${ymTxt(ym)} (o iRED360 leva uns 5 minutos para montar)`);
+                let alvo = idDe(ym), achou = null, ultErro = '';
+                for (let t = 0; t < 2 && !achou; t++) {
+                  try {
+                    const b = await iredGet(tok, `/red-light/export-sovi?dhpId=${alvo}`, 'bin');
+                    const c = confere(b, 'sovi'); if (c.erro) { ultErro = c.erro; break; }
+                    if (c.linhas && c.mes !== ym) { ultErro = `o iRED360 devolveu o SOVI de ${ymTxt(c.mes)}`; alvo += ymIdx(ym) - ymIdx(c.mes); await passo(pct(), `SOVI de ${ymTxt(ym)}: tentando de novo no mês certo`); continue; }
+                    achou = { b, c };
+                  } catch (e) { ultErro = e.message || String(e); break; }
+                }
+                feito += 8;
+                if (!achou) { erros.push(`SOVI ${ymTxt(ym)}: ${ultErro || 'não veio'}`); continue; }
+                if (!achou.c.linhas) { erros.push(`SOVI ${ymTxt(ym)}: sem pesquisas ainda`); continue; }
+                const p = `${PASTA}sovi-${ymArq(ym)}.xlsx`, bytes = cabe(achou.b);
+                await store.gravar(p, Buffer.from(bytes), XLSX_MIME);
+                feitos.push({ tipo: 'sovi', ym, path: p, nome: `iRED360-sovi_${ymArq(ym)} (robo).xlsx`, bytes: bytes.length, linhas: achou.c.linhas, em: Date.now() });
+              }
+
+              await passo(94, 'Guardando a lista de arquivos');
+              let man = { v: 1, arquivos: [] };
+              try { const b = await store.baixar(PASTA + 'manifest.json'); if (b) man = JSON.parse(b.toString('utf8')); } catch (e) { log('manifest antigo ilegível, refazendo'); }
+              const porPath = new Map((man.arquivos || []).map(a => [a.path, a]));
+              feitos.forEach(a => porPath.set(a.path, a));
+              man = { v: 1, em: Date.now(), por: ped.por_nome || ped.por_email || 'Robô iRED360', arquivos: [...porPath.values()].sort((a, b) => b.ym - a.ym || a.tipo.localeCompare(b.tipo)) };
+              if (feitos.length) await store.gravar(PASTA + 'manifest.json', JSON.stringify(man), 'application/json');
+
+              const fim = { pct: 100, fim_em: new Date().toISOString(), atualizado_em: new Date().toISOString(), arquivos: feitos.map(({ tipo, ym, path: p, nome, bytes, linhas }) => ({ tipo, ym, path: p, nome, bytes, linhas })) };
+              if (!feitos.length) {
+                await rest.patch('acao_robo', `id=eq.${id}`, Object.assign(fim, { status: 'erro', txt: 'Nada foi trocado', msg: erros.join(' · ') || 'o iRED360 não devolveu nada' }));
+                if (ped.via === 'automatico') await avisarAdmins('❌ Robô da Ação pontual (busca da manhã): ' + (erros.join('\n• ') || 'nada veio') + '\nO Radar continua com os arquivos de antes.');
+                process.exitCode = 1; return;
+              }
+              await rest.patch('acao_robo', `id=eq.${id}`, Object.assign(fim, { status: 'ok', txt: 'Pronto', msg: erros.length ? erros.join(' · ') : null }));
+              log('pronto:', feitos.map(a => a.nome).join(', '), erros.length ? '| avisos: ' + erros.join(' · ') : '');
+            } catch (e) {
+              const m = e.message || String(e);
+              log('erro:', m);
+              if (id) try { await rest.patch('acao_robo', `id=eq.${id}`, { status: 'erro', msg: m, txt: 'Nada foi trocado', fim_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }); } catch (e2) { log('status:', e2.message); }
+              if (!ped || ped.via === 'automatico') await avisarAdmins('❌ Robô da Ação pontual: ' + m + '\nO Radar continua com os arquivos de antes.');
+              process.exitCode = 1;
+            }
+          }
+          main().catch(e => { console.error(e); process.exitCode = 1; });
+          R360_ACAO_FIM
+          node bot-acao.js
