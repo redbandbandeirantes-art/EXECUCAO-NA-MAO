@@ -192,6 +192,8 @@ main:focus{outline:none}
 .fbar input[type=search]{min-width:240px;flex:1 1 240px}
 .fbar select{max-width:220px}
 .fbar label{font-size:13px;color:var(--txt2);display:inline-flex;align-items:center;gap:6px}
+.fbt{align-items:flex-end}.fbt .fsl{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:11.5px;font-weight:700;color:var(--txt2)}
+.fbt .fq{flex:1 1 240px;min-width:200px}.fbt .fq input[type=search]{width:100%;min-width:0;flex:none}
 .tw{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:calc(100vh - 290px)}
 .tw.free{max-height:none}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
@@ -1347,7 +1349,7 @@ function analisar() {
       cid: b?.cid || k?.cid || t?.cid || rot[0]?.mun || '', bairro: b?.b || k?.b || t?.bairro || '',
       lat: b?.lat ?? k?.lat ?? rot.find(x => x.lat)?.lat ?? null, lng: b?.lng ?? k?.lng ?? rot.find(x => x.lng)?.lng ?? null,
       cons: k?.cons || es?.v || '', supN: k?.supN || es?.sn || '', gcN: k?.gcN || es?.gn || '', seg: ct.seg || k?.seg || b?.seg || '', ka: k?.ka || '',
-      tipo: ct.tipo || t?.descr || '', marca: ct.marca || t?.esp || '', emb: ct.emb || '', valor: ct.valor, conta: ct.conta || '', usuario: ct.usuario || '', criacao: ct.criacao,
+      tipo: ct.tipo || t?.descr || '', marca: ct.marca || t?.esp || '', emb: ct.emb || '', valor: ct.valor, conta: ct.conta || '', tipoCt: ct.tipoCt || '', usuario: ct.usuario || '', criacao: ct.criacao,
       ini: ct.ini ?? t?.ini ?? null, fim: ct.fim ?? t?.venc ?? null, stDoc: ct.stDoc || '', stAud: ct.stAud || t?.resSap || '', obsSap: ct.obs || '', sopag: ct.sopag, vsopag: ct.vsopag, dsopag: ct.dsopag, pago: ct.pago || '', noPrazo: ct.noPrazo || '',
       lot, lots: IX.lots.get(ct.c) || [], ctl: t || null, val: val || null, inBase: !!b, rot, rotAt: rot.filter(x => x.at), prog: IX.prog.get(pdv) || null,
     };
@@ -1511,10 +1513,13 @@ async function copy(text, html) {
 }
 function download(name, text, type = 'text/csv;charset=utf-8') { const b = new Blob(['﻿' + text], { type }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 const csv = rows => rows.map(r => r.map(v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\r\n');
-const CSVCOLS = [['Contrato', r => r.c], ['PDV', r => r.pdv], ['Cliente', r => r.fant], ['Razão social', r => r.razao], ['Gerência', r => r.ger], ['Supervisão', r => r.sup], ['Rota', r => r.rota], ['Cidade', r => r.cid], ['Tipo', r => r.tipo], ['Produto', r => r.marca], ['Embalagem', r => r.emb], ['Início', r => fD(r.ini)], ['Fim', r => fD(r.fim)], ['Dias úteis', r => r.du], ['Situação', r => VER[r.ver]?.l], ['Fase', r => FASE[r.fase]], ['Lote SAP', r => r.lot?.lote || ''], ['Status SAP', r => r.lot?.st || ''], ['Resultado SAP', r => r.stAud], ['Pesquisas na vigência', r => r.pes.map(p => fDs(p.d) + (p.src === 'ICE' ? ' (ICE)' : '')).join(' ')], ['Na base', r => r.inBase ? 'sim' : 'não'], ['Roteirizado', r => r.rotAt.map(x => x.n + ' (' + x.r + ')').join(', ')], ['O que fazer', r => r.acao], ['Valor', r => r.valor == null ? '' : String(r.valor).replace('.', ',')], ['Conta', r => r.conta], ['Anotação', r => r.note], ['Aprovado aqui em', r => r.apv ? fD(r.apv.em) : ''], ['Aprovado por', r => r.apv?.por || ''], ['Tipo do contrato (aprovação)', r => r.apv ? APVC[r.apv.cat] || '' : ''], ['O que ele é (ZFI)', r => r.apv?.op || ''], ['Onde deve estar (ZFI)', r => r.apv?.local || '']];
+const CSVCOLS = [['Contrato', r => r.c], ['PDV', r => r.pdv], ['Cliente', r => r.fant], ['Razão social', r => r.razao], ['Gerência', r => r.ger], ['Supervisão', r => r.sup], ['Rota', r => r.rota], ['Cidade', r => r.cid], ['Tipo', r => r.tipo], ['Produto', r => r.marca], ['Embalagem', r => r.emb], ['Início', r => fD(r.ini)], ['Fim', r => fD(r.fim)], ['Dias úteis', r => r.du], ['Situação', r => VER[r.ver]?.l], ['Fase', r => FASE[r.fase]], ['Lote SAP', r => r.lot?.lote || ''], ['Status SAP', r => r.lot?.st || ''], ['Resultado SAP', r => r.stAud], ['Pesquisas na vigência', r => r.pes.map(p => fDs(p.d) + (p.src === 'ICE' ? ' (ICE)' : '')).join(' ')], ['Na base', r => r.inBase ? 'sim' : 'não'], ['Roteirizado', r => r.rotAt.map(x => x.n + ' (' + x.r + ')').join(', ')], ['O que fazer', r => r.acao], ['Valor', r => r.valor == null ? '' : String(r.valor).replace('.', ',')], ['Conta', r => r.conta], ['Tipo SAP', r => r.tipoCt], ['Anotação', r => r.note], ['Aprovado aqui em', r => r.apv ? fD(r.apv.em) : ''], ['Aprovado por', r => r.apv?.por || ''], ['Tipo do contrato (aprovação)', r => r.apv ? APVC[r.apv.cat] || '' : ''], ['O que ele é (ZFI)', r => r.apv?.op || ''], ['Onde deve estar (ZFI)', r => r.apv?.local || '']];
 const csvOf = rows => csv([CSVCOLS.map(c => c[0]), ...rows.map(r => CSVCOLS.map(c => c[1](r)))]);
 const verChip = r => `<span class="chip ${VER[r.ver]?.c || 'off'}">${esc(VER[r.ver]?.l || r.ver)}</span>`;
-const faseChip = r => r.fase === 'encerrado' ? `<span class="chip ${r.resNeg ? 'crit' : 'ok'} plain">${esc(r.marcado ? 'Lançado (marcado aqui)' : r.apvPend ? 'Aprovado aqui' : r.stAud || 'Decisão lançada')}</span>` : r.fase === 'cancelado' ? '<span class="chip off plain">Cancelado</span>' : `<span class="chip info plain">${esc(SAPL[r.sap] || 'Em aberto')}</span>`;
+// ZPO e ZPR com cores diferentes (o tipo de contrato do SAP)
+const tsapTag = r => r.tipoCt ? `<span title="Tipo de contrato no SAP" style="display:inline-block;padding:0 5px;margin-right:6px;border-radius:5px;font:700 10px/16px ui-monospace,Consolas,monospace;color:#fff;background:${r.tipoCt === 'ZPR' ? '#7B61FF' : r.tipoCt === 'ZPO' ? '#1592B0' : '#6B7399'}">${esc(r.tipoCt)}</span>` : '';
+const soCriado = r => r.fase === 'aberto' && /^CRIAD/i.test(r.stDoc || ''); // só criado no SAP: não vai para a auditoria até alguém liberar
+const faseChip = r => soCriado(r) ? '<span class="chip warn plain" title="Status doc. Criado: libere o contrato no SAP para ele entrar na auditoria">Só criado no SAP</span>' : r.fase === 'encerrado' ? `<span class="chip ${r.resNeg ? 'crit' : 'ok'} plain">${esc(r.marcado ? 'Lançado (marcado aqui)' : r.apvPend ? 'Aprovado aqui' : r.stAud || 'Decisão lançada')}</span>` : r.fase === 'cancelado' ? '<span class="chip off plain">Cancelado</span>' : `<span class="chip info plain">${esc(SAPL[r.sap] || 'Em aberto')}</span>`;
 const duChip = r => r.fase === 'aberto' && r.du != null ? `<span class="du ${duCls(r.du)}" title="${esc(duTxt(r.du))}">${r.du < 0 ? r.du : r.du === 0 ? 'hoje' : r.du}</span>` : `<span class="du n">${r.du == null ? '–' : fDs(r.fim)}</span>`;
 const pesTxt = r => r.pes.length ? r.pes.map(p => p.src === 'ICE' ? `<span class="dim" title="ICE LATAM: não valida o contrato">${fDs(p.d)} ICE</span>` : fDs(p.d)).join(', ') : '<span class="dim">nenhuma</span>';
 const emptyData = msg => `<div class="hud"><div class="empty"><p style="font:600 20px var(--disp);color:var(--txt);margin:0 0 6px">${msg || 'Ainda não há dados aqui'}</p><p>Solte os arquivos em qualquer lugar desta tela ou abra a tela Arquivos.</p><button class="btn pri" type="button" data-act="pick">${ico('upload', 18)} Escolher arquivos</button></div></div>`;
@@ -1535,7 +1540,7 @@ const C = {
   ct: { k: 'c', l: 'Contrato', v: r => r.c, h: r => `<b class="num">${esc(r.c)}</b><small>PDV ${esc(r.pdv)}</small>` },
   cli: { k: 'fant', l: 'Cliente', v: r => r.fant, h: r => `<b>${esc(r.fant || '–')}</b><small>${esc([r.cid, r.razao && r.razao !== r.fant ? r.razao : ''].filter(Boolean).join(', '))}</small>` },
   ger: { k: 'ger', l: 'Gerência', v: r => r.ger + r.rota, h: r => `<b>${esc(r.ger || '–')}</b><small>${esc(r.rota ? 'rota ' + r.rota : '')}</small>` },
-  tipo: { k: 'tipo', l: 'Contrato de', v: r => r.tipo + r.marca, h: r => `<b>${esc(r.tipo || '–')}</b><small>${esc([r.marca, r.embMl ? r.emb : ''].filter(Boolean).join(', '))}</small>` },
+  tipo: { k: 'tipo', l: 'Contrato de', v: r => r.tipo + r.marca, h: r => `<b>${esc(r.tipo || '–')}</b><small>${tsapTag(r)}${esc([r.marca, r.embMl ? r.emb : ''].filter(Boolean).join(', '))}</small>` },
   vig: { k: 'fim', l: 'Vigência', v: r => r.fim, h: r => `<span class="num">${fDs(r.ini)} a ${fDs(r.fim)}</span><small>${esc(String(r.fim != null ? dObj(r.fim).getUTCFullYear() : ''))}</small>` },
   pes: { k: 'pes', l: 'Pesquisa na vigência', v: r => r.pes.length ? r.pes[r.pes.length - 1].d : null, h: r => `<span class="num">${pesTxt(r)}</span>` },
   ver: { k: 'ver', l: 'Situação', v: r => r.ver, h: r => verChip(r) + (r.diverg ? '<small style="color:var(--amber)">diverge do SAP</small>' : '') },
@@ -1859,21 +1864,23 @@ function vCrit() {
 // ---------------------------------------------------------------- CONTRATOS
 function filtCtr() {
   const f = UI.f, q = nrm(f.q);
-  return A.filter(r => (!f.fase || r.fase === f.fase) && (!f.ver || r.ver === f.ver) && (!f.ger || r.ger === f.ger) && (!f.tipo || r.tipo === f.tipo) && (!f.conta || r.conta === f.conta)
+  return A.filter(r => (!f.fase || (f.fase === 'criado' ? soCriado(r) : r.fase === f.fase)) && (!f.ver || r.ver === f.ver) && (!f.ger || r.ger === f.ger) && (!f.tipo || r.tipo === f.tipo) && (!f.conta || r.conta === f.conta) && (!f.tsap || r.tipoCt === f.tsap)
     && (!f.vig || (f.vig === 'ativo' ? r.ini != null && r.ini <= HOJE && r.fim >= HOJE : f.vig === 'mes' ? r.fim != null && dObj(r.fim).getUTCMonth() === dObj(HOJE).getUTCMonth() && dObj(r.fim).getUTCFullYear() === dObj(HOJE).getUTCFullYear() : f.vig === 'div' ? r.diverg : true))
     && (!q || nrm([r.c, r.pdv, r.fant, r.razao, r.cid, r.ka, r.rota, r.lot?.lote].join(' ')).includes(q)));
 }
 function vCtr() {
   if (!A.length) return `<div class="vh"><div><h1>Contratos</h1></div></div>` + emptyData();
   const rs = filtCtr(); const f = UI.f;
-  const opt = (k, vals, lab, labF) => `<select data-f="${k}" aria-label="${lab}"><option value="">${lab}</option>${vals.map(v => `<option value="${esc(v)}" ${f[k] === v ? 'selected' : ''}>${esc(labF ? labF(v) : v)}</option>`).join('')}</select>`;
+  const TITF = { fase: 'Fase no SAP', ver: 'Situação', ger: 'Gerência', tipo: 'Tipo de contrato', conta: 'Conta', tsap: 'Tipo SAP', vig: 'Vigência' };
+  const opt = (k, vals, lab, labF) => `<label class="fsl"><span>${TITF[k] || lab}</span><select data-f="${k}" aria-label="${TITF[k] || lab}"><option value="">${lab}</option>${vals.map(v => `<option value="${esc(v)}" ${f[k] === v ? 'selected' : ''}>${esc(labF ? labF(v) : v)}</option>`).join('')}</select></label>`;
   return `<div class="vh"><div><h1>Contratos</h1><p>${fmtN(rs.length)} ${pl(rs.length, 'contrato', 'contratos')} no filtro, somando ${fmtRc(sum(rs, r => r.valor || 0))}. Clique numa linha para ver o dossiê do contrato.</p></div><div class="acts"><button class="btn" type="button" data-act="csv" data-k="ctr">Baixar planilha</button></div></div>
-  <div class="fbar"><input type="search" data-f="q" value="${esc(f.q)}" placeholder="Buscar contrato, PDV, cliente, rede, rota ou lote" aria-label="Buscar">
-    ${opt('fase', ['aberto', 'encerrado', 'cancelado'], 'Todas as fases', v => FASE[v])}
+  <div class="fbar fbt"><label class="fsl fq"><span>Busca</span><input type="search" data-f="q" value="${esc(f.q)}" placeholder="Buscar contrato, PDV, cliente, rede, rota ou lote" aria-label="Buscar"></label>
+    ${opt('fase', ['aberto', 'criado', 'encerrado', 'cancelado'], 'Todas as fases', v => v === 'criado' ? 'Só criado no SAP (liberar)' : FASE[v])}
     ${opt('ver', Object.keys(VER), 'Todas as situações', v => VER[v].l)}
     ${opt('ger', uniq(A.map(r => r.ger).filter(Boolean)).sort(), 'Todas as gerências')}
     ${opt('tipo', uniq(A.map(r => r.tipo).filter(Boolean)).sort(), 'Todos os tipos')}
     ${opt('conta', uniq(A.map(r => r.conta).filter(Boolean)).sort(), 'Todas as contas')}
+    ${opt('tsap', uniq(['ZPO', 'ZPR'].concat(A.map(r => r.tipoCt).filter(Boolean))).sort(), 'ZPO e ZPR', v => 'Só ' + v)}
     ${opt('vig', ['ativo', 'mes', 'div'], 'Qualquer vigência', v => ({ ativo: 'Vigentes hoje', mes: 'Vencem neste mês', div: 'Divergem do SAP' })[v])}
     <button class="btn sm" type="button" data-act="clearf">Limpar filtros</button></div>
   ${table('ctr', rs, [C.du, C.ct, C.cli, C.ger, C.tipo, C.vig, C.pes, C.ver, C.fase, C.val], { sort: { k: 'du', d: 1 } })}`;
@@ -2846,11 +2853,21 @@ async function pubMeta() {
   if (UI.view === 'arq') render();
 }
 const baseEm = () => { let t = 0; Object.values(DS?.files || {}).forEach(f => { if (['c004', 'l135', 'ctl'].includes(f.kind)) t = Math.max(t, f.mod || f.at || 0); }); return t || DS?.at || Date.now(); };
+// situação da pesquisa para a Ação pontual (o que a gerência precisa saber)
+// pesquisa vista pela gerência: comprovado (o ponto aparece), pesquisado (falta conferir), sem_ponto (pesquisa sem o ponto),
+// sem (nenhuma pesquisa RED na vigência), futuro (vigência não começou), manual (tipo validado à mão pelo ADM), na (não se aplica)
+const PESQ_PUB = { ok: 'comprovado', ressalva: 'comprovado', sem_ponto: 'sem_ponto', sem_prod: 'sem_ponto', pesq: 'pesquisado', aguardando: 'sem', vencido: 'sem', futuro: 'futuro', manual: 'manual' };
+const pesRed = r => (r.pes || []).filter(p => p.src !== 'ICE'); // dia só com pesquisa ICE LATAM não conta
+const pubPesq = r => r.ver === 'ice' ? (pesRed(r).length ? 'sem_ponto' : 'sem') : (PESQ_PUB[r.ver] || 'na');
+const PUB_NOVOS = ['status_doc', 'tipo_sap', 'conta', 'criado_em', 'criado_por', 'pesq_status', 'pesq_ult', 'pesq_n', 'dias_uteis'];
 const pubRow = r => ({
   contrato: r.c, ger: r.ger || '', sup: r.sup || null, rota: r.rota || null, pdv: r.pdv || null, cliente: r.fant || r.razao || null, cidade: r.cid || null,
   tipo: r.tipo || null, produto: r.marca || null, emb: r.emb || null, ini: dayISO(r.ini), fim: dayISO(r.fim), valor: nOuNulo(r.valor),
   pago_valor: nOuNulo(r.vsopag), pago_em: dayISO(r.dsopag), sopag: r.sopag || null, pago: r.pago || null,
-  fase: r.faseSap || r.fase, resultado: r.stAud || null, lote: r.lot?.lote || null, pub: ''
+  fase: r.faseSap || r.fase, resultado: r.stAud || null, lote: r.lot?.lote || null,
+  status_doc: r.stDoc || null, tipo_sap: r.tipoCt || null, conta: r.conta || null, criado_em: dayISO(r.criacao), criado_por: r.usuario || null,
+  pesq_status: pubPesq(r), pesq_ult: (p => p.length ? dayISO(p[p.length - 1].d) : null)(pesRed(r)), pesq_n: pesRed(r).length, dias_uteis: r.du == null ? null : r.du,
+  pub: ''
 });
 async function publicar(force) {
   if (!PORTAL || !SB || PUB.busy) return null;
@@ -2868,17 +2885,20 @@ async function publicar(force) {
     }
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     linhas.forEach(x => { x.pub = id; });
-    let t0 = null;
+    let t0 = null; PUB.sqlFalta = false;
     for (let i = 0; i < linhas.length; i += 500) {
       const q = SB.from('contratos_radar').upsert(linhas.slice(i, i + 500), { onConflict: 'contrato' });
       const { data, error } = i === 0 ? await q.select('atualizado_em') : await q;
+      if (error && i === 0 && !PUB.sqlFalta && /PGRST204|42703|schema cache|could not find the .* column/i.test(String((error.message || '') + ' ' + (error.code || '')))) {
+        PUB.sqlFalta = true; linhas.forEach(x => PUB_NOVOS.forEach(k => { delete x[k]; })); i -= 500; continue; // tenta de novo sem os campos novos
+      }
       if (error) throw error;
       if (i === 0) (data || []).forEach(x => { if (x.atualizado_em && (!t0 || Date.parse(x.atualizado_em) < Date.parse(t0))) t0 = x.atualizado_em; });
     }
     // tira do portal os contratos que saíram dos arquivos (só os que ficaram mais velhos que esta publicação)
     if (t0) { const { error } = await SB.from('contratos_radar').delete().neq('pub', id).lt('atualizado_em', t0); if (error) throw error; }
     const arqs = Object.values(DS.files || {}).filter(f => ['c004', 'l135', 'ctl'].includes(f.kind)).map(f => ({ tipo: KLAB[f.kind] || f.kind, arquivo: f.file, linhas: f.rows, de: f.mod ? new Date(f.mod).toISOString() : null }));
-    const meta = { id: 1, em: new Date().toISOString(), por: EU.nome || EU.email, base_em: new Date(base).toISOString(), n: linhas.length, pub: id, arquivos: { hash, files: arqs, snap: (M && M.arquivos && M.arquivos.snap) || null } };
+    const meta = { id: 1, em: new Date().toISOString(), por: EU.nome || EU.email, base_em: new Date(base).toISOString(), n: linhas.length, pub: id, arquivos: { hash: PUB.sqlFalta ? hash + '-sem-campos' : hash, files: arqs, snap: (M && M.arquivos && M.arquivos.snap) || null } };
     const { error } = await SB.from('contratos_pub').upsert(meta, { onConflict: 'id' });
     if (error) throw error;
     PUB.meta = meta; PUB.aviso = '';
@@ -2901,9 +2921,10 @@ function pubBox() {
     <div class="pubst">${st}</div>
     ${erro.map(x => `<p class="pubwarn" style="color:var(--ember);border-color:rgba(255,59,84,.45);background:var(--crit-bg)">${esc(x)}</p>`).join('')}
     ${PUB.aviso ? `<p class="pubwarn">${esc(PUB.aviso)}</p>` : ''}
+    ${PUB.sqlFalta ? '<p class="pubwarn">Publiquei sem a pesquisa e sem o status do SAP (Criado), porque falta rodar no Supabase o arquivo 4_supabase_acao_campos.sql. Depois de rodar, clique em Publicar agora.</p>' : ''}
     ${(() => { const sn = snapInfo(); return SNAP.busy ? '<p class="note">Guardando os dados no portal…</p>' : SNAP.carregando ? '<p class="note">Baixando os dados do portal…</p>' : SNAP.err ? `<p class="pubwarn" style="color:var(--ember);border-color:rgba(255,59,84,.45);background:var(--crit-bg)">${esc(SNAP.err)}</p>` : sn ? `<p class="note">Dados guardados no portal em ${esc(quando(sn.em))}${sn.por ? ' por ' + esc(sn.por) : ''} (${(sn.bytes / 1048576).toFixed(1).replace('.', ',')} MB): qualquer ADM Master ou Administrador que abrir o Radar recebe tudo sozinho.</p>` : ''; })()}
     <div class="acts"><button class="btn ${PUB.aviso ? '' : 'pri'}" type="button" data-act="pubnow" ${PUB.busy || !A.length ? 'disabled' : ''}>${PUB.aviso ? 'Publicar mesmo assim' : 'Publicar agora'}</button><a class="btn" href="acao.html?visao=ger" target="_blank" rel="noopener">Ver como a gerência vê</a></div>
-    <p class="note">Ao carregar arquivos de contratos ou de base, o Radar publica sozinho. Vai para o portal: gerência, supervisão, rota, PDV, cliente, cidade, tipo, produto, vigência, valor, pagamento (SOPAG), resultado no SAP e as aprovações feitas aqui. O que o Radar leu da planilha de controle e da base também fica guardado no portal (cerca de 1 MB) para os outros ADM. As anotações feitas aqui no Radar, as regras e o motor ficam só neste computador.</p></section>`;
+    <p class="note">Ao carregar arquivos de contratos ou de base, o Radar publica sozinho. Vai para o portal: gerência, supervisão, rota, PDV, cliente, cidade, tipo, tipo SAP (ZPO/ZPR), conta, status do documento (Criado), produto, vigência, valor, pagamento (SOPAG), resultado no SAP, a situação da pesquisa e as aprovações feitas aqui. O que o Radar leu da planilha de controle e da base também fica guardado no portal (cerca de 1 MB) para os outros ADM. As anotações feitas aqui no Radar, as regras e o motor ficam só neste computador.</p></section>`;
 }
 
 // ---------------------------------------------------------------- dados do Radar no portal (banco)
