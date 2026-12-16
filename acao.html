@@ -189,6 +189,7 @@ table.brk th{cursor:default}
 i.hatch{background:repeating-linear-gradient(135deg,var(--amber) 0 2px,rgba(255,193,90,.3) 2px 4px)!important}
 .tg{display:inline-block;padding:0 6px;border-radius:6px;font:700 10.5px/17px var(--sans);font-style:normal;color:var(--amber);background:repeating-linear-gradient(135deg,rgba(255,193,90,.2) 0 4px,rgba(255,193,90,.06) 4px 8px);box-shadow:inset 0 0 0 1px rgba(255,193,90,.45);vertical-align:1px;white-space:nowrap}
 td.wd{min-width:210px;max-width:330px}
+.c6{grid-column:span 6}
 .tsq{display:inline-grid;place-items:center;min-width:36px;height:20px;padding:0 6px;border-radius:6px;font:700 10.5px/1 var(--mono);font-style:normal;letter-spacing:.03em;flex:none}
 .tsq.sm{min-width:0;height:16px;padding:0 5px;margin-right:6px;font-size:10px;vertical-align:1px}
 .tsq.zpo{background:var(--cy);color:#06101F}.tsq.zpr{background:var(--plasma);color:#0B0820}.tsq.oth{background:var(--steel);color:#fff}
@@ -357,7 +358,7 @@ main.vin{animation:vin .34s cubic-bezier(.2,.7,.2,1) both}
   .fg{grid-template-columns:1fr}.fg>.fl{padding-top:0}
   .fsels{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mhh{align-items:flex-start}.mtx{text-align:left}
-  .mks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mkp{padding:12px}.mkp .mono{font-size:22px}
+  .mks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mkp{padding:12px}.mkp .mono{font-size:19px;white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
@@ -794,10 +795,10 @@ function mesSt(B,i){const L=B.filter(x=>x.fim!=null&&mI(x.fim)===i),viv=L.filter
   cr=viv.filter(x=>x.criado),an=viv.filter(x=>x.sit==='analise'&&!x.criado),en=viv.filter(x=>x.sit==='encerrado'),pg=ap.filter(x=>x.jaPago);
   return{i,L,viv,ap,rp,cr,an,en,pg,v:sum(viv,x=>x.valor),va:sum(ap,x=>x.valor),vp:sum(pg,x=>x.pago),tx:viv.length?ap.length/viv.length:null,td:ap.length+rp.length?ap.length/(ap.length+rp.length):null}}
 const SITC=[['ap','var(--phos)','aprovados'],['rp','var(--ember)','reprovados'],['pe','var(--amber)','sem decisão'],['en','var(--steel)','encerrados no SAP']];
-function evoG(M,sel){const W=560,H=236,L=8,R=8,T=26,Bm=32,iw=W-L-R,ih=H-T-Bm,mx=Math.max(1,...M.map(o=>o.viv.length)),bw=iw/M.length,b=Math.min(36,bw*.5);
+function evoG(M,sel,W=560){const H=236,L=8,R=8,T=26,Bm=32,iw=W-L-R,ih=H-T-Bm,mx=Math.max(1,...M.map(o=>o.viv.length)),bw=iw/M.length,b=Math.min(36,bw*.5);
   return`<svg class="bars evo" viewBox="0 0 ${W} ${H}" role="img" aria-label="Contratos por mês de fim da vigência, com a parte aprovada">${M.map((o,i)=>{const v={ap:o.ap.length,rp:o.rp.length,pe:o.an.length+o.cr.length,en:o.en.length};let y=T+ih;const x=L+bw*i+(bw-b)/2,on=o.i===sel;
     const seg=SITC.filter(([k])=>v[k]).map(([k,c])=>{const h=v[k]/mx*ih,yy=y-h;y=yy;return`<rect x="${x.toFixed(1)}" y="${(yy+1).toFixed(1)}" width="${b.toFixed(1)}" height="${Math.max(1,h-2).toFixed(1)}" rx="3" fill="${c}"/>`}).join('');
-    return`<g class="bcol${on?'':' dim'}" style="--d:${120+i*70}ms">${seg}</g>${o.tx==null?'':`<text x="${(x+b/2).toFixed(1)}" y="${(y-7).toFixed(1)}" class="ax${on?' axon':''}" text-anchor="middle">${fmtN(o.tx*100)}%</text>`}<text x="${(x+b/2).toFixed(1)}" y="${H-12}" class="ax${on?' axon':''}" text-anchor="middle">${MESC[o.i%12]}${o.i===HM?' (atual)':''}</text><rect class="hit" x="${(L+bw*i).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" fill="transparent" data-mes="${o.i}" data-tip="${esc(ymLbl(o.i))}: ${fmtN(o.viv.length)} ${pl(o.viv.length,'contrato','contratos')} · ${SITC.map(([k,,l])=>fmtN(v[k])+' '+l).join(' · ')}"/>`}).join('')}</svg>`}
+    return`<g class="bcol${on?'':' dim'}" style="--d:${120+i*70}ms">${seg}</g>${o.tx==null?'':`<text x="${(x+b/2).toFixed(1)}" y="${(y-7).toFixed(1)}" class="ax${on?' axon':''}" text-anchor="middle">${fmtN(o.tx*100)}%</text>`}<text x="${(x+b/2).toFixed(1)}" y="${H-12}" class="ax${on?' axon':''}" text-anchor="middle">${MESC[o.i%12]}${o.i===HM&&W>=520?' (atual)':''}</text><rect class="hit" x="${(L+bw*i).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" fill="transparent" data-mes="${o.i}" data-tip="${esc(ymLbl(o.i))}: ${fmtN(o.viv.length)} ${pl(o.viv.length,'contrato','contratos')} · ${SITC.map(([k,,l])=>fmtN(v[k])+' '+l).join(' · ')}"/>`}).join('')}</svg>`}
 function quebra(L,kf,campo,mi,lim=8){const M=new Map();L.forEach(x=>{const k=kf(x)||'–',o=M.get(k)||{k,n:0,ap:0,rp:0,pe:0,en:0};o.n++;if(x.sit==='aprovado')o.ap++;else if(x.sit==='reprovado')o.rp++;else if(x.sit==='analise')o.pe++;else o.en++;M.set(k,o)});
   const A=[...M.values()].sort((a,b)=>b.n-a.n||a.k.localeCompare(b.k)),top=A.slice(0,lim),resto=A.slice(lim);
   if(resto.length){const o={k:`Outros (${resto.length})`,n:0,ap:0,rp:0,pe:0,en:0,outros:1};resto.forEach(r=>{for(const c of['n','ap','rp','pe','en'])o[c]+=r[c]});top.push(o)}
@@ -819,7 +820,7 @@ function vMes(){const B=base();if(UI.mes==null||UI.mes>HM||UI.mes<HM-6)UI.mes=HM
   const nPe=S.an.length+S.cr.length,nPeP=P.an.length+P.cr.length;
   const mk=(dot,lab,n,fmt,sub,d)=>`<div class="mkp"><span class="kl"><i class="dot" style="background:${dot}"></i>${lab}</span><b class="mono" data-cnt="${n}"${fmt?` data-fmt="${fmt}"`:''}>${fmt==='rc'?fmtRc(n):fmtN(n)}</b><span class="ks">${sub}</span>${d}</div>`;
   const kpis=`<div class="mks">${mk('var(--cy)',mi===HM?'Terminam no mês':'Venceram no mês',S.viv.length,'',fmtRc(S.v),dlt(S.viv.length,P.viv.length,{neutro:1}))}${mk('var(--phos)','Aprovados',S.ap.length,'',`${fmtRc(S.va)}${S.td!=null?` · ${fmtN(S.td*100)}% dos decididos`:''}`,dlt(S.ap.length,P.ap.length))}${mk('var(--amber)','Sem decisão',nPe,'',S.cr.length?`${fmtN(S.cr.length)} só ${pl(S.cr.length,'criado','criados')} no SAP`:'aguardando a auditoria',dlt(nPe,nPeP,{ruim:1}))}${mk('var(--plasma)','Pago ao PDV',S.vp,'rc',`${fmtN(S.pg.length)} de ${fmtN(S.ap.length)} ${pl(S.ap.length,'aprovado','aprovados')}`,dlt(S.vp,P.vp,{rc:1}))}</div>`;
-  const evo=`<section class="card ${pq?'c7':'c12'}"><div class="hh"><div><h3>Mês a mês</h3><p class="ks">Contratos por mês de fim da vigência. O número em cima é a parte aprovada. Clique num mês para abrir.</p></div></div>${evoG(EV,mi)}<div class="legl">${SITC.map(([,c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div></section>`;
+  const evo=`<section class="card ${pq?'c7':'c12'}"><div class="hh"><div><h3>Mês a mês</h3><p class="ks">Contratos por mês de fim da vigência. O número em cima é a parte aprovada. Clique num mês para abrir.</p></div></div>${evoG(EV,mi,(()=>{const m=$('main'),mw=Math.max(300,(m?m.clientWidth:1100)-(innerWidth>860?56:32));return Math.max(340,Math.round((innerWidth>1180&&pq?mw*7/12:mw)-38))})())}<div class="legl">${SITC.map(([,c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div></section>`;
   let pqP='';if(pq){const C=new Map();S.viv.forEach(x=>{const k=pqSt(x);C.set(k,(C.get(k)||0)+1)});
     const conf=S.viv.filter(x=>!['manual','na',''].includes(x.pq)),com=conf.filter(x=>['comprovado','pesquisado','sem_ponto'].includes(x.pq)||(x.pqN||0)>0),mx=Math.max(1,...C.values());
     pqP=`<section class="card c5"><div class="hh"><div><h3>Pesquisa RED no mês</h3><p class="ks">${conf.length?`${fmtN(com.length)} de ${fmtN(conf.length)} contratos conferidos pela pesquisa tiveram pesquisa na vigência`:'Nenhum contrato do mês depende da pesquisa.'}</p></div>${conf.length?`<b class="mono pqv" data-cnt="${com.length/conf.length*100}" data-fmt="p0">${fmtN(com.length/conf.length*100)}%</b>`:''}</div>
@@ -858,7 +859,7 @@ const COL={
   cli:{l:'Cliente',v:x=>x.cli,h:x=>`<b>${esc(x.cli||'–')}</b><small>${esc(x.cid)}</small>`},
   sup:{l:'Supervisão',v:x=>x.sup+x.rota,h:x=>`<b>${esc(x.sup||'–')}</b><small>${x.rota?'rota '+esc(x.rota):''}</small>`},
   ger:{l:'Gerência',v:x=>x.ger+x.sup,h:x=>`<b>${esc(x.ger)}</b><small>${esc([x.sup,x.rota?'rota '+x.rota:''].filter(Boolean).join(' · '))}</small>`},
-  tipo:{l:'Contrato de',v:x=>x.tipo+x.prod,h:x=>`<b>${esc(x.tipo||'–')}</b><small>${x.tsap||x.conta?tsTag(x.tsap,1)+esc([x.conta,x.prod].filter(Boolean).join(' · ')):esc([x.prod,x.emb].filter(Boolean).join(', '))}</small>`},
+  tipo:{l:'Contrato de',v:x=>x.tipo+x.prod,h:x=>`<b>${esc(x.tipo||'–')}</b><small>${x.tsap||x.conta?tsTag(x.tsap,1)+esc([x.conta,x.prod!==x.tipo?x.prod:''].filter(Boolean).join(' · ')):esc([x.prod!==x.tipo?x.prod:'',x.emb].filter(Boolean).join(', '))}</small>`},
   vig:{l:'Vigência',v:x=>x.fim,h:x=>`<span class="num">${fDs(x.ini)} a ${fDs(x.fim)}</span><small>${x.fim!=null?dObj(x.fim).getUTCFullYear():''}</small>`},
   valor:{l:'Valor',n:1,v:x=>x.valor,h:x=>`<b class="num">${fmtR(x.valor)}</b>`},
   pago:{l:'Pago',n:1,v:x=>x.pago,h:pagoTxt},

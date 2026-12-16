@@ -728,6 +728,7 @@ function has(h, k) { return h.has(k); }
 const ORDER = ['c004', 'l135', 'ctl', 'val', 'mailctl', 'mailcom', 'estr', 'base', 'rot', 'prog', 'bscli', 'sovi', 'comp'];
 
 // ---------------------------------------------------------------- processadores
+const naV = v => /^N[ÃA]O APLIC[ÁA]VEL$/i.test(String(v || '').trim()) ? '' : v; // "NÃO APLICÁVEL" do SAP = campo vazio
 function mkProc(kind, ctx) {
   const out = ctx.out; let H = null, I = {};
   const col = (...n) => pick(H, ...n);
@@ -749,8 +750,8 @@ function mkProc(kind, ctx) {
         const g = i => i >= 0 ? sv(r[i]) : '';
         out.c004.push({
           c, pdv: pdvKey(r[I.pv]), fant: g(I.fant), razao: g(I.razao), seg: g(I.seg), rotaSap: g(I.rota), cc: g(I.cc), forn: g(I.forn),
-          stDoc: g(I.stDoc), stAud: g(I.stAud), tipoCt: g(I.tipoCt), cat: g(I.cat), conta: g(I.conta), criacao: toDay(r[I.criacao]), desc: g(I.desc), usuario: g(I.usuario),
-          ini: toDay(r[I.ini]), fim: toDay(r[I.fim]), tipo: g(I.tipo), prodZ: g(I.prodZ), emb: g(I.emb), marca: g(I.marca), valor: num(r[I.valor]) || 0,
+          stDoc: g(I.stDoc), stAud: g(I.stAud), tipoCt: g(I.tipoCt).toUpperCase(), cat: g(I.cat), conta: g(I.conta), criacao: toDay(r[I.criacao]), desc: g(I.desc), usuario: g(I.usuario),
+          ini: toDay(r[I.ini]), fim: toDay(r[I.fim]), tipo: naV(g(I.tipo)), prodZ: naV(g(I.prodZ)), emb: naV(g(I.emb)), marca: naV(g(I.marca)), valor: num(r[I.valor]) || 0,
           sopag: g(I.sopag), dsopag: toDay(r[I.dsopag]), vsopag: num(r[I.vsopag]), pago: g(I.pago), noPrazo: g(I.noPrazo),
           obs: [g(I.o1), g(I.o2), g(I.o3), g(I.o4)].filter(Boolean).join(' · '), lanc: g(I.lanc)
         });
@@ -1349,7 +1350,7 @@ function analisar() {
       cid: b?.cid || k?.cid || t?.cid || rot[0]?.mun || '', bairro: b?.b || k?.b || t?.bairro || '',
       lat: b?.lat ?? k?.lat ?? rot.find(x => x.lat)?.lat ?? null, lng: b?.lng ?? k?.lng ?? rot.find(x => x.lng)?.lng ?? null,
       cons: k?.cons || es?.v || '', supN: k?.supN || es?.sn || '', gcN: k?.gcN || es?.gn || '', seg: ct.seg || k?.seg || b?.seg || '', ka: k?.ka || '',
-      tipo: ct.tipo || t?.descr || '', marca: ct.marca || t?.esp || '', emb: ct.emb || '', valor: ct.valor, conta: ct.conta || '', tipoCt: ct.tipoCt || '', usuario: ct.usuario || '', criacao: ct.criacao,
+      tipo: ct.tipo || t?.descr || ct.prodZ || '', marca: ct.marca || t?.esp || ct.prodZ || '', emb: ct.emb || '', valor: ct.valor, conta: ct.conta || '', tipoCt: ct.tipoCt || '', usuario: ct.usuario || '', criacao: ct.criacao,
       ini: ct.ini ?? t?.ini ?? null, fim: ct.fim ?? t?.venc ?? null, stDoc: ct.stDoc || '', stAud: ct.stAud || t?.resSap || '', obsSap: ct.obs || '', sopag: ct.sopag, vsopag: ct.vsopag, dsopag: ct.dsopag, pago: ct.pago || '', noPrazo: ct.noPrazo || '',
       lot, lots: IX.lots.get(ct.c) || [], ctl: t || null, val: val || null, inBase: !!b, rot, rotAt: rot.filter(x => x.at), prog: IX.prog.get(pdv) || null,
     };
@@ -1540,7 +1541,7 @@ const C = {
   ct: { k: 'c', l: 'Contrato', v: r => r.c, h: r => `<b class="num">${esc(r.c)}</b><small>PDV ${esc(r.pdv)}</small>` },
   cli: { k: 'fant', l: 'Cliente', v: r => r.fant, h: r => `<b>${esc(r.fant || '–')}</b><small>${esc([r.cid, r.razao && r.razao !== r.fant ? r.razao : ''].filter(Boolean).join(', '))}</small>` },
   ger: { k: 'ger', l: 'Gerência', v: r => r.ger + r.rota, h: r => `<b>${esc(r.ger || '–')}</b><small>${esc(r.rota ? 'rota ' + r.rota : '')}</small>` },
-  tipo: { k: 'tipo', l: 'Contrato de', v: r => r.tipo + r.marca, h: r => `<b>${esc(r.tipo || '–')}</b><small>${tsapTag(r)}${esc([r.marca, r.embMl ? r.emb : ''].filter(Boolean).join(', '))}</small>` },
+  tipo: { k: 'tipo', l: 'Contrato de', v: r => r.tipo + r.marca, h: r => `<b>${esc(r.tipo || '–')}</b><small>${tsapTag(r)}${esc([r.marca !== r.tipo ? r.marca : '', r.embMl ? r.emb : ''].filter(Boolean).join(', '))}</small>` },
   vig: { k: 'fim', l: 'Vigência', v: r => r.fim, h: r => `<span class="num">${fDs(r.ini)} a ${fDs(r.fim)}</span><small>${esc(String(r.fim != null ? dObj(r.fim).getUTCFullYear() : ''))}</small>` },
   pes: { k: 'pes', l: 'Pesquisa na vigência', v: r => r.pes.length ? r.pes[r.pes.length - 1].d : null, h: r => `<span class="num">${pesTxt(r)}</span>` },
   ver: { k: 'ver', l: 'Situação', v: r => r.ver, h: r => verChip(r) + (r.diverg ? '<small style="color:var(--amber)">diverge do SAP</small>' : '') },
