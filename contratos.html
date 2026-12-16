@@ -2651,7 +2651,7 @@ async function act(k, el) {
     case 'apvzfi': okApv(el.dataset.c2, false); break;
     case 'apvcopy': { const r = A.find(x => x.c === el.dataset.c2); if (!r?.apv) break; const ok = await copy(zfiTxt(r)); toast(ok ? 'Dados da aprovação copiados.' : 'Não deu para copiar.'); break; }
     case 'apvundo': { const c = el.dataset.c2; if (PORTAL) { el.disabled = true; try { const { error } = await SB.from('contratos_aprov').delete().eq('contrato', c); if (error) throw error; } catch (e) { el.disabled = false; toast('Não consegui desfazer no portal: ' + sbErr(e), 6500); break; } } delete APV[c]; lsSet('rc-aprov', APV); analisar(); const y = $('main').scrollTop; render(); $('main').scrollTop = y; openC(c); toast('Aprovação desfeita: o contrato voltou a ficar em aberto.'); break; }
-    case 'pubnow': await publicar(true); break;
+    case 'pubnow': { const m = await publicar(true); if (m != null) await snapSalva(true); break; }
     case 'apvcopyall': { const rs = A.filter(r => r.apvPend); const ok = await copy([['Lote', 'Contrato', 'PDV', 'Cliente', 'Tipo do contrato', 'O que ele é', 'Onde deve estar', 'Aprovado em'].join('\t'), ...rs.map(r => [r.lot?.lote || '', r.c, r.pdv, r.fant, APVC[r.apv.cat] || '', r.apv.op, r.apv.local, fD(r.apv.em)].join('\t'))].join('\n')); toast(ok ? `${rs.length} ${pl(rs.length, 'aprovação copiada', 'aprovações copiadas')}. Cole no Excel.` : 'Não deu para copiar.'); break; }
   }
 }
@@ -2809,6 +2809,8 @@ async function portalGate() {
 }
 async function portalInicio() {
   await Promise.all([syncApv(true), pubMeta()]);
+  await snapCarrega(); // dados publicados por outro ADM (ou de outro computador)
+  snapSalva(); // este navegador tem dados mais novos que o portal: guarda
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - APVSYNC > 60000) syncApv(false); });
 }
 // aprovações: o banco é quem manda (vale para todos os ADM, em qualquer computador)
@@ -2876,7 +2878,7 @@ async function publicar(force) {
     // tira do portal os contratos que saíram dos arquivos (só os que ficaram mais velhos que esta publicação)
     if (t0) { const { error } = await SB.from('contratos_radar').delete().neq('pub', id).lt('atualizado_em', t0); if (error) throw error; }
     const arqs = Object.values(DS.files || {}).filter(f => ['c004', 'l135', 'ctl'].includes(f.kind)).map(f => ({ tipo: KLAB[f.kind] || f.kind, arquivo: f.file, linhas: f.rows, de: f.mod ? new Date(f.mod).toISOString() : null }));
-    const meta = { id: 1, em: new Date().toISOString(), por: EU.nome || EU.email, base_em: new Date(base).toISOString(), n: linhas.length, pub: id, arquivos: { hash, files: arqs } };
+    const meta = { id: 1, em: new Date().toISOString(), por: EU.nome || EU.email, base_em: new Date(base).toISOString(), n: linhas.length, pub: id, arquivos: { hash, files: arqs, snap: (M && M.arquivos && M.arquivos.snap) || null } };
     const { error } = await SB.from('contratos_pub').upsert(meta, { onConflict: 'id' });
     if (error) throw error;
     PUB.meta = meta; PUB.aviso = '';
@@ -2886,6 +2888,7 @@ async function publicar(force) {
 }
 async function pubAuto() {
   const t0 = Date.now(), msg = await publicar(false), txt = msg || PUB.aviso || PUB.err;
+  if (msg != null && !PUB.aviso) snapSalva();
   if (txt) setTimeout(() => toast(txt, 6500), Math.max(0, 3200 - (Date.now() - t0))); // deixa o aviso da leitura aparecer antes
 }
 function pubBox() {
@@ -2898,8 +2901,64 @@ function pubBox() {
     <div class="pubst">${st}</div>
     ${erro.map(x => `<p class="pubwarn" style="color:var(--ember);border-color:rgba(255,59,84,.45);background:var(--crit-bg)">${esc(x)}</p>`).join('')}
     ${PUB.aviso ? `<p class="pubwarn">${esc(PUB.aviso)}</p>` : ''}
+    ${(() => { const sn = snapInfo(); return SNAP.busy ? '<p class="note">Guardando os dados no portal…</p>' : SNAP.carregando ? '<p class="note">Baixando os dados do portal…</p>' : SNAP.err ? `<p class="pubwarn" style="color:var(--ember);border-color:rgba(255,59,84,.45);background:var(--crit-bg)">${esc(SNAP.err)}</p>` : sn ? `<p class="note">Dados guardados no portal em ${esc(quando(sn.em))}${sn.por ? ' por ' + esc(sn.por) : ''} (${(sn.bytes / 1048576).toFixed(1).replace('.', ',')} MB): qualquer ADM Master ou Administrador que abrir o Radar recebe tudo sozinho.</p>` : ''; })()}
     <div class="acts"><button class="btn ${PUB.aviso ? '' : 'pri'}" type="button" data-act="pubnow" ${PUB.busy || !A.length ? 'disabled' : ''}>${PUB.aviso ? 'Publicar mesmo assim' : 'Publicar agora'}</button><a class="btn" href="acao.html?visao=ger" target="_blank" rel="noopener">Ver como a gerência vê</a></div>
-    <p class="note">Ao carregar arquivos de contratos ou de base, o Radar publica sozinho. Vai para o portal: gerência, supervisão, rota, PDV, cliente, cidade, tipo, produto, vigência, valor, pagamento (SOPAG), resultado no SAP e as aprovações feitas aqui. Anotações, e-mails e o motor ficam só aqui.</p></section>`;
+    <p class="note">Ao carregar arquivos de contratos ou de base, o Radar publica sozinho. Vai para o portal: gerência, supervisão, rota, PDV, cliente, cidade, tipo, produto, vigência, valor, pagamento (SOPAG), resultado no SAP e as aprovações feitas aqui. O que o Radar leu da planilha de controle e da base também fica guardado no portal (cerca de 1 MB) para os outros ADM. As anotações feitas aqui no Radar, as regras e o motor ficam só neste computador.</p></section>`;
+}
+
+// ---------------------------------------------------------------- dados do Radar no portal (banco)
+// Quem publica guarda no portal (dados/acao/radar-dados.json.gz, cerca de 1 MB) o que o Radar já leu da planilha de controle
+// e da base: contratos, lotes, anotações da planilha, validações, base, rota do iRED, e-mails e estrutura.
+// Qualquer ADM Master ou Administrador que abrir o Radar recebe esses dados sozinho. Pesquisas e SOVI vêm do robô.
+const SNAP_PATH = 'acao/radar-dados.json.gz';
+const SNAP_KINDS = ['c004', 'l135', 'ctl', 'val', 'mailcom', 'prog', 'base', 'estr', 'rot', 'bscli'];
+const SNAP = { busy: false, err: '', carregando: false };
+const gzBlob = async s => new Blob([await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()]);
+const gunzTxt = async b => new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+const snapInfo = () => PUB.meta && PUB.meta.arquivos && PUB.meta.arquivos.snap || null;
+async function snapSalva(force) {
+  if (!PORTAL || !SB || !DS || !A.length || SNAP.busy || SNAP.carregando || typeof CompressionStream === 'undefined') return;
+  const base = baseEm(), M = PUB.meta, sn = snapInfo();
+  if (!M) return; // sem publicação não tem onde registrar
+  if (!force && M.base_em && Date.parse(M.base_em) > base + 60000) return; // outro ADM publicou arquivos mais novos
+  if (!force && sn && Date.parse(sn.base_em) >= base - 60000) return; // o portal já tem estes dados
+  SNAP.busy = true; SNAP.err = ''; if (UI.view === 'arq') render();
+  try {
+    const ds = {}; SNAP_KINDS.forEach(k => { if (DS[k] != null) ds[k] = DS[k]; });
+    const files = {}; Object.entries(DS.files || {}).forEach(([k, f]) => { if (SNAP_KINDS.includes(f.kind)) files[k] = f; });
+    const blob = await gzBlob(JSON.stringify({ v: 1, em: Date.now(), por: EU.nome || EU.email, base_em: base, ds, files }));
+    const up = t => SB.storage.from('dados').upload(SNAP_PATH, blob, { upsert: true, contentType: t, cacheControl: '0' });
+    let r = await up('application/gzip');
+    if (r.error && /mime|content.?type|not supported|415/i.test(r.error.message || '')) r = await up('application/octet-stream');
+    if (r.error) throw r.error;
+    const snap = { em: new Date().toISOString(), base_em: new Date(base).toISOString(), bytes: blob.size, por: EU.nome || EU.email };
+    const arquivos = Object.assign({}, M.arquivos || {}, { snap });
+    const { error } = await SB.from('contratos_pub').update({ arquivos }).eq('id', 1);
+    if (error) throw error;
+    M.arquivos = arquivos;
+  } catch (e) { const m = sbErr(e); SNAP.err = /row-level|policy|permission|unauthorized|403/i.test(m) ? 'O portal não deixou guardar os dados: falta rodar no Supabase o arquivo 3_supabase_acao_dados.sql.' : 'Não guardei os dados no portal: ' + m; }
+  finally { SNAP.busy = false; if (UI.view === 'arq') render(); }
+}
+// abre o Radar: se o portal tem dados mais novos que este navegador, baixa e usa
+async function snapCarrega() {
+  const sn = snapInfo(); if (!sn || typeof DecompressionStream === 'undefined') return;
+  if (DS && A.length && baseEm() >= Date.parse(sn.base_em) - 60000) return; // este navegador já está em dia
+  SNAP.carregando = true; if (UI.view === 'arq') render();
+  try {
+    toast('Baixando do portal os dados publicados…', 3000);
+    const { data, error } = await SB.storage.from('dados').download(SNAP_PATH);
+    if (error || !data) throw error || new Error('arquivo não encontrado');
+    const j = JSON.parse(await gunzTxt(data));
+    if (!j || !j.ds || !j.ds.c004) throw new Error('arquivo do portal sem contratos');
+    const d = Object.assign({}, DS || {});
+    SNAP_KINDS.forEach(k => { if (j.ds[k] != null) d[k] = j.ds[k]; else delete d[k]; });
+    delete d.mailctl;
+    d.files = Object.assign(Object.fromEntries(Object.entries(d.files || {}).filter(([, f]) => !SNAP_KINDS.includes(f.kind) && f.kind !== 'mailctl')), j.files || {});
+    d.at = Date.now();
+    DS = d; buildIX(); analisar(); await IDB.put(DS); render();
+    toast(`Dados do portal carregados (publicados por ${j.por || 'ADM'} em ${quando(sn.em)}): ${fmtN(A.length)} contratos.`, 5500);
+  } catch (e) { SNAP.err = 'Não consegui baixar os dados do portal: ' + sbErr(e); toast(SNAP.err, 6500); }
+  finally { SNAP.carregando = false; if (UI.view === 'arq') render(); }
 }
 
 // ---------------------------------------------------------------- início
@@ -2910,7 +2969,7 @@ function pubBox() {
   render(); boot(false);
   const d = await IDB.get();
   if (d) { DS = d; try { buildIX(); analisar(); } catch (e) { console.error(e); toast('Os dados guardados estão num formato antigo. Carregue os arquivos de novo.'); DS = null; A = []; } render(); }
-  if (PORTAL) { portalInicio(); roboInicio(); }
+  if (PORTAL) { await portalInicio(); roboInicio(); }
 })();
 
 </script>
