@@ -59,7 +59,7 @@ jobs:
           const KEY = process.env.SUPABASE_KEY || '';
           const BUCKET = 'dados', PASTA = 'acao/';
           const IRED = (process.env.IRED_API || 'https://portal-api.ired360.com').replace(/\/$/, '');
-          const IRED_USER = process.env.IRED_USER || '', IRED_PASS = process.env.IRED_PASS || '';
+          const IRED_USER = process.env.IRED_USER || '', IRED_PASS = process.env.IRED_PASS || '', IRED_COMPANY = process.env.IRED_COMPANY || '17';
           const TG = (process.env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/$/, '');
           const TOKEN = process.env.TELEGRAM_TOKEN || '';
           const EVENTO = process.env.GITHUB_EVENT_NAME || '';
@@ -220,18 +220,21 @@ jobs:
 
               for (const ym of comp) {
                 await passo(pct(), `Pesquisa completa de ${ymTxt(ym)}`);
+                // mesma exportação completa (por pergunta) que o robô do painel baixa todo dia às 7h (r360-telegram.yml)
+                // a classificação é RED_<ano>; no começo do ano o iRED360 ainda usa a do ano anterior (ex.: jan/2026 = RED_2025)
                 let achou = null, ultErro = '';
-                for (const did of [...new Set([+dhp.id, idDe(ym)])]) {
+                const ano = Math.floor(ym / 100);
+                tenta: for (const did of [...new Set([idDe(ym), +dhp.id])]) for (const classif of [`RED_${ano}`, `RED_${ano - 1}`]) {
                   try {
-                    const b = await iredGet(tok, `/red-light/export-search-red-accomplished-complete?month=${ym % 100}&year=${Math.floor(ym / 100)}&dhpId=${did}`, 'bin');
+                    const b = await iredGet(tok, `/red-light/dashboard/report/clients-complete.json?officeId=0&office=null&superiorPosition=null&dhpId=${did}&companyId=${IRED_COMPANY}&classification=${classif}`, 'bin');
                     const c = confere(b, 'comp'); if (c.erro) { ultErro = c.erro; continue; }
-                    if (c.linhas && c.mes !== ym) { ultErro = `o iRED360 devolveu pesquisas de ${ymTxt(c.mes)}`; continue; }
-                    achou = { b, c }; break;
+                    if (!c.linhas) { ultErro = ultErro || 'sem pesquisas ainda'; continue; }
+                    if (c.mes !== ym) { ultErro = `o iRED360 devolveu pesquisas de ${ymTxt(c.mes)}`; continue; }
+                    achou = { b, c }; break tenta;
                   } catch (e) { ultErro = e.message || String(e); }
                 }
                 feito += 1;
                 if (!achou) { erros.push(`Pesquisa completa ${ymTxt(ym)}: ${ultErro || 'não veio'}`); continue; }
-                if (!achou.c.linhas) { erros.push(`Pesquisa completa ${ymTxt(ym)}: sem pesquisas ainda`); continue; }
                 const p = `${PASTA}completa-RED-${ymArq(ym)}.xlsx`, bytes = cabe(achou.b);
                 await store.gravar(p, Buffer.from(bytes), XLSX_MIME);
                 feitos.push({ tipo: 'comp', ym, path: p, nome: `iRED360-complete-RED_${ymArq(ym)} (robo).xlsx`, bytes: bytes.length, linhas: achou.c.linhas, em: Date.now() });
