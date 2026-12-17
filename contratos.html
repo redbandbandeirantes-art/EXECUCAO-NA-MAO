@@ -192,6 +192,10 @@ main:focus{outline:none}
 .fbar input[type=search]{min-width:240px;flex:1 1 240px}
 .fbar select{max-width:220px}
 .fbar label{font-size:13px;color:var(--txt2);display:inline-flex;align-items:center;gap:6px}
+.tsw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.tsw>span{margin-right:4px;font-size:12px;font-weight:700;color:var(--txt2)}
+.tsw button{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid var(--line2);background:rgba(4,12,28,.6);color:var(--txt2);font:inherit;font-size:12.5px;cursor:pointer}
+.tsw button span{margin-right:0!important}.tsw button b{color:var(--txt);font-weight:700}.tsw button:hover{color:var(--txt)}
+.tsw button.on{border-color:var(--ion);background:rgba(79,227,255,.13);color:var(--txt)}.tsw em{font-style:normal;font-size:12px;color:var(--txt2)}
 .fbt{align-items:flex-end}.fbt .fsl{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:11.5px;font-weight:700;color:var(--txt2)}
 .fbt .fq{flex:1 1 240px;min-width:200px}.fbt .fq input[type=search]{width:100%;min-width:0;flex:none}
 .tw{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:calc(100vh - 290px)}
@@ -1329,6 +1333,7 @@ function evidencia(pdv, ini, fim, rule, mr, emb) {
 }
 
 let A = [];
+const AC = () => UI.tsapCmd ? A.filter(r => (r.tipoCt || '') === UI.tsapCmd) : A; // contratos do tipo escolhido na chave do Comando
 let NOTES = lsGet('rc-notes', {}), MARK = lsGet('rc-mark', {}), SENT = lsGet('rc-sent', {}), MAILX = lsGet('rc-mail', {}), APV = lsGet('rc-aprov', {});
 function analisar() {
   if (!DS) { A = []; return; }
@@ -1473,7 +1478,7 @@ const IC = {
 };
 const ico = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const VIEWS = [['cmd', 'Comando', 'radar'], ['crit', 'Críticos', 'alert'], ['ctr', 'Contratos', 'doc'], ['motor', 'Motor', 'cpu'], ['jbp', 'JBP', 'jbp'], ['base', 'Base e rota', 'route'], ['valor', 'Valores', 'coin'], ['mail', 'E-mails', 'mail'], '-', ['regras', 'Regras', 'sliders'], ['arq', 'Arquivos', 'upload']];
-const UI = { view: lsGet('rc-view', 'cmd'), f: { q: '', ger: '', ver: '', tipo: '', conta: '', fase: 'aberto', vig: '' }, sorts: {}, mailG: '', mailT: 'crit', baseF: 'semrota', critG: '', valAno: '', jbpM: 0, jbpR: '', jbpG: '', jbpF: 'todas', jbpE: false };
+const UI = { view: lsGet('rc-view', 'cmd'), tsapCmd: 'ZPO', f: { q: '', ger: '', ver: '', tipo: '', conta: '', fase: 'aberto', vig: '' }, sorts: {}, mailG: '', mailT: 'crit', baseF: 'semrota', critG: '', valAno: '', jbpM: 0, jbpR: '', jbpG: '', jbpF: 'todas', jbpE: false };
 if (!VIEWS.some(v => v[0] === UI.view)) UI.view = 'cmd';
 
 // ---------------------------------------------------------------- moldura
@@ -1581,15 +1586,20 @@ const CV = { ok: 'var(--phos)', ressalva: '#7ff0c8', sem_ponto: 'var(--ember)', 
 const legend = items => `<div class="leg">${items.map(([c, l]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join('')}</div>`;
 
 // ---------------------------------------------------------------- COMANDO
+function tsapSw() {
+  const n = k => A.filter(r => r.fase === 'aberto' && (!k || (r.tipoCt || '') === k)).length, sem = A.filter(r => r.fase === 'aberto' && !r.tipoCt).length;
+  return `<div class="tsw" role="group" aria-label="Tipo de contrato no SAP"><span>Contratos em aberto</span>${['ZPO', 'ZPR', ''].map(k => `<button type="button" class="${UI.tsapCmd === k ? 'on' : ''}" data-tsapc="${k}" aria-pressed="${UI.tsapCmd === k}">${k ? tsapTag({ tipoCt: k }) : 'Todos'}<b class="num">${fmtN(n(k))}</b></button>`).join('')}${UI.tsapCmd && sem ? `<em>${fmtN(sem)} sem tipo no SAP ${pl(sem, 'aparece', 'aparecem')} só em Todos</em>` : ''}</div>`;
+}
 function vCmd() {
-  const ab = A.filter(r => r.fase === 'aberto'), crit = A.filter(r => r.crit), pr = A.filter(r => r.pronto);
-  const esp = ab.filter(r => ['aguardando', 'pesq', 'ice', 'vencido'].includes(r.ver)), semR = ab.filter(r => r.semRota && ponto(r)), dv = A.filter(r => r.diverg);
-  const ano = A.filter(r => r.fase !== 'cancelado' && r.fim != null && dObj(r.fim).getUTCFullYear() === dObj(HOJE).getUTCFullYear());
+  const AA = AC(), TS = UI.tsapCmd ? ' ' + UI.tsapCmd : '';
+  const ab = AA.filter(r => r.fase === 'aberto'), crit = AA.filter(r => r.crit), pr = AA.filter(r => r.pronto);
+  const esp = ab.filter(r => ['aguardando', 'pesq', 'ice', 'vencido'].includes(r.ver)), semR = ab.filter(r => r.semRota && ponto(r)), dv = AA.filter(r => r.diverg);
+  const ano = AA.filter(r => r.fase !== 'cancelado' && r.fim != null && dObj(r.fim).getUTCFullYear() === dObj(HOJE).getUTCFullYear());
   const audit = ano.length ? ano.filter(r => r.fase === 'encerrado').length / ano.length : 0;
   const v = rs => sum(rs, r => r.valor || 0);
   const has = !!DS && A.length;
   const kp = (go, p, col, n, lab, sub) => `<button class="kpi" type="button" data-go="${go}">${ring(p, col)}<div><b class="num">${has ? fmtN(n) : '–'}</b><span>${lab}</span>${sub ? `<em>${sub}</em>` : ''}</div></button>`;
-  const head = has ? `Hoje, ${fD(HOJE)}: ${fmtN(ab.length)} ${pl(ab.length, 'contrato em aberto', 'contratos em aberto')} somando ${fmtRc(v(ab))}. ${crit.length ? `${fmtN(crit.length)} ${pl(crit.length, 'vence', 'vencem')} em até ${R.antecedencia} dias úteis` : 'Nenhum vence nos próximos dias úteis'}${pr.length ? ` e ${fmtN(pr.length)} já ${pl(pr.length, 'pode', 'podem')} ser ${pl(pr.length, 'lançado', 'lançados')} como OK.` : '.'}` : 'Solte aqui os arquivos do SAP, a base de clientes e as exportações do iRED360. Tudo é lido neste computador.';
+  const head = has ? `Hoje, ${fD(HOJE)}: ${fmtN(ab.length)} ${pl(ab.length, 'contrato' + TS + ' em aberto', 'contratos' + TS + ' em aberto')} somando ${fmtRc(v(ab))}. ${crit.length ? `${fmtN(crit.length)} ${pl(crit.length, 'vence', 'vencem')} em até ${R.antecedencia} dias úteis` : 'Nenhum vence nos próximos dias úteis'}${pr.length ? ` e ${fmtN(pr.length)} já ${pl(pr.length, 'pode', 'podem')} ser ${pl(pr.length, 'lançado', 'lançados')} como OK.` : '.'}` : 'Solte aqui os arquivos do SAP, a base de clientes e as exportações do iRED360. Tudo é lido neste computador.';
   const ger = uniq(ab.map(r => r.ger).filter(Boolean)).map(g => { const rs = ab.filter(r => r.ger === g); return { g, n: rs.length, c: rs.filter(r => r.crit).length, ok: rs.filter(r => r.pronto).length, w: rs.filter(r => ['aguardando', 'pesq', 'ice'].includes(r.ver)).length, bad: rs.filter(r => ['sem_ponto', 'sem_prod', 'vencido', 'jbp_baixo'].includes(r.ver)).length, m: rs.filter(r => ['manual', 'jbp', 'jbp_dados'].includes(r.ver)).length }; }).sort((a, b) => b.c - a.c || b.n - a.n);
   const mxg = Math.max(1, ...ger.map(x => x.n));
   const nxt = ab.filter(r => r.du != null && r.du >= 0 && r.ver !== 'futuro').sort((a, b) => a.du - b.du || (b.valor || 0) - (a.valor || 0)).slice(0, 40);
@@ -1601,14 +1611,14 @@ function vCmd() {
   const verRows = vk.map(k => ({ k, rs: ab.filter(r => r.ver === k) })).filter(x => x.rs.length).map(x => ({ lab: VER[x.k].l, segs: [{ v: x.rs.length, c: CV[x.k] }], tt: `<b>${VER[x.k].l}</b><br>${x.rs.length} ${pl(x.rs.length, 'contrato', 'contratos')} · ${fmtRc(v(x.rs))}<br>${esc(VER[x.k].s)}` }));
   const valRows = vk.map(k => ({ k, rs: ab.filter(r => r.ver === k) })).filter(x => v(x.rs) > 0).map(x => ({ lab: VER[x.k].l, segs: [{ v: v(x.rs), c: CV[x.k] }], tt: `<b>${VER[x.k].l}</b><br>${fmtR(v(x.rs))} em ${x.rs.length} ${pl(x.rs.length, 'contrato', 'contratos')}` }));
   return `
-  <div class="vh"><div><h1>Comando</h1><p>${head}</p></div><div class="acts">${has ? `<button class="btn" type="button" data-go="crit">${ico('alert', 18)} Ver críticos</button><button class="btn" type="button" data-go="mail">${ico('mail', 18)} Avisar gerências</button>` : `<button class="btn pri" type="button" data-act="pick">${ico('upload', 18)} Escolher arquivos</button>`}</div></div>
+  <div class="vh"><div><h1>Comando</h1><p>${head}</p>${has ? tsapSw() : ''}</div><div class="acts">${has ? `<button class="btn" type="button" data-go="crit">${ico('alert', 18)} Ver críticos</button><button class="btn" type="button" data-go="mail">${ico('mail', 18)} Avisar gerências</button>` : `<button class="btn pri" type="button" data-act="pick">${ico('upload', 18)} Escolher arquivos</button>`}</div></div>
   <div class="kpis">
     ${kp('ctr', audit, 'var(--ion)', ab.length, 'Contratos em aberto', has ? `${fmtRc(v(ab))} · ${Math.round(audit * 100)}% do ano já auditado` : '')}
     ${kp('crit', ab.length ? crit.length / ab.length : 0, 'var(--ember)', crit.length, `Vencem em até ${R.antecedencia} dias úteis`, has ? `${fmtRc(v(crit))} em risco` : '')}
     ${kp('motor', ab.length ? pr.length / ab.length : 0, 'var(--phos)', pr.length, 'Prontos para lançar OK', has ? 'ponto e produto conferem' : '')}
     ${kp('ctr', ab.length ? esp.length / ab.length : 0, 'var(--amber)', esp.length, 'Esperando pesquisa', has ? [`${esp.filter(r => r.ver === 'vencido').length} já venceram sem pesquisa`, esp.some(r => r.ver === 'ice') ? `${esp.filter(r => r.ver === 'ice').length} com o ponto só na ICE LATAM` : ''].filter(Boolean).join(' · ') : '')}
     ${kp('base', ab.length ? semR.length / ab.length : 0, 'var(--plasma)', semR.length, 'Sem rota no iRED360', has ? `${semR.filter(r => !r.inBase).length} fora da base de pesquisa` : '')}
-    ${kp('motor', A.length ? dv.length / Math.max(1, A.filter(r => r.fase === 'encerrado').length) : 0, '#9fe8ff', dv.length, 'Divergências com o SAP', has ? 'lançado diferente da pesquisa' : '')}
+    ${kp('motor', AA.length ? dv.length / Math.max(1, AA.filter(r => r.fase === 'encerrado').length) : 0, '#9fe8ff', dv.length, 'Divergências com o SAP', has ? 'lançado diferente da pesquisa' : '')}
   </div>
   <div class="grid cmd" style="margin-top:16px">
     <section class="hud mapwrap" aria-label="Mapa">
@@ -1644,7 +1654,7 @@ function ptColor(r) { if (r.fase !== 'aberto') return r.resNeg ? '#7a3a49' : '#3
 function mountMap() {
   const svg = $('map'); if (!svg) return;
   const ufs = Object.entries(GEO.uf);
-  const pts = A.filter(r => r.lat != null && r.lng != null && (r.fase === 'aberto' || (r.fim != null && r.fim >= HOJE - 30)));
+  const pts = AC().filter(r => r.lat != null && r.lng != null && (r.fase === 'aberto' || (r.fim != null && r.fim >= HOJE - 30)));
   MAP.cs = new Map(); MAP.pts = pts;
   pts.forEach(r => { const [x, y] = PRJ(r.lng, r.lat); r._x = x; r._y = y; r._mu = muOf(x, y); if (!r._mu) return; let s = MAP.cs.get(r._mu); if (!s) MAP.cs.set(r._mu, s = { ab: 0, cr: 0, p: new Set() }); s.p.add(r.pdv); if (r.fase === 'aberto') { s.ab++; if (r.crit && !r.pronto) s.cr++; } });
   const gs = Object.entries(IX?.cent || {}).map(([g, c]) => ({ g, ...c, uf: ufOf(c.lat, c.lng) })).filter(x => x.uf);
@@ -1664,7 +1674,7 @@ function mountMap() {
     <g id="sweep" style="transform-origin:${scanC[0]}px ${scanC[1]}px"><path d="M${scanC[0]} ${scanC[1]} L${scanC[0] + 210} ${scanC[1]} A210 210 0 0 0 ${(scanC[0] + 210 * Math.cos(-.55)).toFixed(1)} ${(scanC[1] + 210 * Math.sin(-.55)).toFixed(1)} Z" fill="url(#gSweep)" opacity=".8"/><circle cx="${scanC[0]}" cy="${scanC[1]}" r="210" fill="none" stroke="rgba(79,227,255,.18)" stroke-dasharray="3 6"/><circle cx="${scanC[0]}" cy="${scanC[1]}" r="140" fill="none" stroke="rgba(79,227,255,.12)"/></g>
     <g id="pts">${pts.map(r => { const x = r._x, y = r._y; const col = ptColor(r); return `<g class="pt" data-c="${esc(r.c)}" data-mu="${r._mu}" data-uf="${r._mu ? r._mu.slice(0, 2) : ufOf(r.lat, r.lng)}" data-tt="${esc(`<b>${esc(r.fant || r.c)}</b><br>${esc(r.ger)} · contrato ${esc(r.c)}<br>${esc(r.tipo)} ${esc(r.marca)}<br>${esc(VER[r.ver]?.l || '')} · ${esc(r.fase === 'aberto' ? duTxt(r.du) : FASE[r.fase])}`)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="${col}" stroke="rgba(4,10,22,.8)" stroke-width="1"/>${r.crit ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="none" stroke="${col}" stroke-width="1.2" class="pulse"/>` : ''}</g>`; }).join('')}</g>
     <g id="burst"></g>
-    <g id="glabs" style="opacity:0;transition:opacity .4s">${gs.map(x => { const [px, py] = PRJ(x.lng, x.lat); const rs = A.filter(r => r.ger === x.g && r.fase === 'aberto'); const cr = rs.filter(r => r.crit).length; if (!rs.length) return ''; return `<g class="gl" data-uf="${x.uf}" data-n="${rs.length}" data-cr="${cr}" data-x="${px.toFixed(1)}" data-y="${py.toFixed(1)}"><path class="gline" d=""/><text class="glab" x="${px.toFixed(1)}" y="${py.toFixed(1)}" text-anchor="middle"><tspan>${esc(x.g.replace('GC. ', ''))}</tspan><tspan class="v" x="${px.toFixed(1)}" dy="1.15em">${rs.length} em aberto</tspan>${cr ? `<tspan class="c" x="${px.toFixed(1)}" dy="1.1em">${cr} ${pl(cr, 'crítico', 'críticos')}</tspan>` : ''}</text></g>`; }).join('')}</g>`;
+    <g id="glabs" style="opacity:0;transition:opacity .4s">${gs.map(x => { const [px, py] = PRJ(x.lng, x.lat); const rs = AC().filter(r => r.ger === x.g && r.fase === 'aberto'); const cr = rs.filter(r => r.crit).length; if (!rs.length) return ''; return `<g class="gl" data-uf="${x.uf}" data-n="${rs.length}" data-cr="${cr}" data-x="${px.toFixed(1)}" data-y="${py.toFixed(1)}"><path class="gline" d=""/><text class="glab" x="${px.toFixed(1)}" y="${py.toFixed(1)}" text-anchor="middle"><tspan>${esc(x.g.replace('GC. ', ''))}</tspan><tspan class="v" x="${px.toFixed(1)}" dy="1.15em">${rs.length} em aberto</tspan>${cr ? `<tspan class="c" x="${px.toFixed(1)}" dy="1.1em">${cr} ${pl(cr, 'crítico', 'críticos')}</tspan>` : ''}</text></g>`; }).join('')}</g>`;
   if (!document.getElementById('mapCss')) { const st = document.createElement('style'); st.id = 'mapCss'; st.textContent = '#sweep{animation:sw 7s linear infinite}@keyframes sw{to{transform:rotate(360deg)}}#map.zoom #sweep{opacity:0;transition:opacity .4s}.pulse{animation:pu 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pu{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}'; document.head.appendChild(st); }
   MAP.foco = null; MAP.manual = false; MAP.down = false; MAP.home = fitVB(GEO.brbb, 6); MAP.vb = MAP.home.slice(); setVB(MAP.vb); dotR();
   panZoom(svg);
@@ -1830,7 +1840,7 @@ function zoomOut() {
 }
 function sideMap() {
   const el = $('mapSide'); if (!el) return;
-  const st = uf => { const rs = A.filter(r => ufOf(r.lat, r.lng) === uf || (r.lat == null && (uf === 'TO' ? ['GC. PA', 'GC. GU', 'GC. DI'].includes(r.ger) : r.ger && !['GC. PA', 'GC. GU', 'GC. DI'].includes(r.ger)))); const ab = rs.filter(r => r.fase === 'aberto'); return { ab: ab.length, cr: ab.filter(r => r.crit).length, ok: ab.filter(r => r.pronto).length, v: sum(ab, r => r.valor || 0), sr: ab.filter(r => r.semRota && ponto(r)).length }; };
+  const st = uf => { const rs = AC().filter(r => ufOf(r.lat, r.lng) === uf || (r.lat == null && (uf === 'TO' ? ['GC. PA', 'GC. GU', 'GC. DI'].includes(r.ger) : r.ger && !['GC. PA', 'GC. GU', 'GC. DI'].includes(r.ger)))); const ab = rs.filter(r => r.fase === 'aberto'); return { ab: ab.length, cr: ab.filter(r => r.crit).length, ok: ab.filter(r => r.pronto).length, v: sum(ab, r => r.valor || 0), sr: ab.filter(r => r.semRota && ponto(r)).length }; };
   if (!A.length) { el.innerHTML = `<h4>Sem dados ainda</h4><p class="muted" style="margin:0;font-size:13px">Quando os arquivos forem lidos, os contratos aparecem no mapa pela localização do PDV.</p>`; return; }
   const dl = s => `<dl><dt>Em aberto</dt><dd>${fmtN(s.ab)}</dd><dt>Vencem em até ${R.antecedencia} d.u.</dt><dd style="color:var(--ember)">${fmtN(s.cr)}</dd><dt>Prontos para lançar</dt><dd style="color:var(--phos)">${fmtN(s.ok)}</dd><dt>Sem rota</dt><dd>${fmtN(s.sr)}</dd><dt>Valor em aberto</dt><dd>${fmtRc(s.v)}</dd></dl>`;
   $('mapSide').closest('.mapwrap')?.classList.toggle('citym', !!MAP.city);
@@ -2570,7 +2580,8 @@ document.addEventListener('click', async e => {
   const th = t.closest('th[data-sort]');
   if (th) { const [id, k] = th.dataset.sort.split('|'); const st = UI.sorts[id]; UI.sorts[id] = { k, d: st && st.k === k ? -st.d : (['valor', 'v', 'pes', 'ev'].includes(k) ? -1 : 1) }; const y = $('main').scrollTop; render(); $('main').scrollTop = y; return; }
   const g = t.closest('[data-go]'); if (g) { closeC(); go(g.dataset.go); return; }
-  const ger = t.closest('[data-ger]'); if (ger) { UI.f = { q: '', ger: ger.dataset.ger, ver: '', tipo: '', conta: '', fase: 'aberto', vig: '' }; go('ctr'); return; }
+  const tsc = t.closest('[data-tsapc]'); if (tsc) { UI.tsapCmd = tsc.dataset.tsapc; render(); return; }
+  const ger = t.closest('[data-ger]'); if (ger) { UI.f = { q: '', ger: ger.dataset.ger, ver: '', tipo: '', conta: '', fase: 'aberto', vig: '', tsap: UI.view === 'cmd' ? UI.tsapCmd : '' }; go('ctr'); return; }
   const bf = t.closest('[data-bf]'); if (bf) { UI.baseF = bf.dataset.bf; render(); return; }
   const mt = t.closest('[data-mt]'); if (mt) { UI.mailT = mt.dataset.mt; render(); return; }
   const mg = t.closest('[data-mg]'); if (mg) { UI.mailG = mg.dataset.mg; render(); return; }

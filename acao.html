@@ -299,6 +299,21 @@ svg .dim{opacity:.4}svg text.axon{fill:var(--txt);font-weight:700}
 .qbar{display:flex;gap:2px;height:10px}.qbar i{border-radius:3px;transform-origin:0 50%}
 .qr.qp2{grid-template-columns:minmax(0,1.3fr) 40px minmax(60px,1fr) 42px}
 .pqv{font-size:24px}
+button.mkp{font:inherit;color:inherit;text-align:left;cursor:pointer}button.mkp:hover{border-color:var(--line2)}
+.evo .sg{cursor:pointer}.evo .sg:hover{filter:brightness(1.15)}.evo text{pointer-events:none}
+.drwov{position:fixed;inset:0;z-index:18;display:grid;place-items:center;padding:20px;background:rgba(3,5,14,.62);backdrop-filter:blur(4px)}
+.drwov[hidden]{display:none}
+.drw{width:min(980px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line2);border-radius:18px;background:linear-gradient(180deg,#151B48,#0A0F2A);box-shadow:0 30px 80px rgba(0,0,0,.6);animation:drwIn .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes drwIn{from{transform:translateY(10px) scale(.99);opacity:0}}
+@media (max-width:860px){.drwov{padding:10px}.drw{max-height:92vh}.dwh,.dwb,.dwf{padding-left:14px;padding-right:14px}}
+.dwh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.dwh h2{margin:4px 0 0;font-size:21px;letter-spacing:-.015em}
+.dwb{flex:1;overflow:auto;padding:14px 20px 18px}
+.dwr{margin:0 0 14px;padding:10px 12px;border-radius:10px;border:1px solid rgba(53,224,240,.25);background:rgba(53,224,240,.07);color:var(--txt2);font-size:13px}.dwr b{color:var(--txt)}
+.dwk{display:flex;flex-wrap:wrap;gap:22px;margin-bottom:10px}.dwk b{display:block;font-size:23px}.dwk span{font-size:12px;color:var(--txt3)}
+.dwc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}.dwt{display:inline-flex;align-items:center;font-size:12.5px;color:var(--txt2);font-weight:700}
+.dwtab{font-size:13px}.dwtab th,.dwtab td{padding:8px}.dwtab th{cursor:default}
+.dwf{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--line)}
 
 /* ---------- movimento ---------- */
 @keyframes vin{from{opacity:0;transform:translateY(8px)}}
@@ -376,6 +391,7 @@ main.vin{animation:vin .34s cubic-bezier(.2,.7,.2,1) both}
   <main id="main" tabindex="-1"></main>
 </div>
 </div>
+<div class="drwov" id="drwov" hidden><aside class="drw" id="drw" role="dialog" aria-modal="true" aria-labelledby="drwT"></aside></div>
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"></div></div>
 <div class="tip" id="tip" hidden></div>
 <div class="toast" id="toast" role="status"></div>
@@ -438,7 +454,7 @@ let sb=null,META=null,ROWS=[],ADM=false,NOVOS=true,TEM_PQ=false,TEM_SAP=false,BE
 // chave "Pesquisas" (cada pessoa escolhe; fica guardada neste navegador)
 let PQON=(()=>{try{return localStorage.getItem('ap-pesq')!=='0'}catch(e){return true}})();
 const EU={email:'',nome:'',perfil:'',gers:[]};
-const UI={view:'cmd',ver:'',f:FV(),sort:{k:'prazo',d:1},lim:200,mes:null,mesTudo:false,tsap:''};
+const UI={view:'cmd',ver:'',f:FV(),sort:{k:'prazo',d:1},lim:200,mes:null,mesTudo:false,tsap:'',det:null};
 
 // ---------- relógio ----------
 const tick=()=>{const d=new Date();$('clk').textContent=d.toLocaleTimeString('pt-BR');$('clkd').textContent=d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'})};tick();setInterval(tick,1000);
@@ -541,7 +557,7 @@ function oQueFazer(x){
   if(x.sit==='cancelado')return'Cancelado no SAP';return'Encerrado no SAP'}
 
 // ---------- telas ----------
-const NAV=[['Painel',[['cmd','Visão geral','grid'],['mes','Mês fechado','cal'],['fun','Funil','funnel'],['prazo','Prazos','alert']]],['Contratos',[['ctr','Contratos','doc'],['pag','Pagamentos','coin']]]];
+const NAV=[['Painel',[['cmd','Visão geral','grid'],['mes','Mensal','cal'],['fun','Funil','funnel'],['prazo','Prazos','alert']]],['Contratos',[['ctr','Contratos','doc'],['pag','Pagamentos','coin']]]];
 const prazoL=()=>base().filter(x=>x.sit==='analise'&&x.dias!=null&&x.dias<=AVISO&&x.dias>=-30).sort((a,b)=>a.dias-b.dias);
 const nPrazo=()=>prazoL().length;
 function railDesenha(){
@@ -558,8 +574,8 @@ function railDesenha(){
       <div class="mbars" aria-label="Pago por mês">${pm.map((o,j)=>`<i data-tip="${esc(ymLbl(o.i))}: ${esc(fmtRc(o.v))}" style="height:${Math.max(6,o.v/mx*100).toFixed(0)}%;--d:${300+j*55}ms"></i>`).join('')}</div></div>`:'';
   if(sa)entrada(sf);if(B.length)SIDE_OK=true;
   $('who').innerHTML=EU.email?`<span class="av">${esc((EU.nome||EU.email)[0].toUpperCase())}</span><span class="me"><b>${esc(EU.nome||EU.email.split('@')[0])}</b><small>${esc(PERF[EU.perfil]||'')}</small></span><a class="btn sm" href="${ADM?'contratos.html':'./'}" title="${ADM?'Voltar ao Radar':'Voltar ao painel RED 360º'}">${ADM?'← Radar':'← Painel'}</a>`:''}
-function go(v){UI.view=v;railDesenha();render();$('main').scrollTop=0;window.scrollTo(0,0);vin()}
-const TIT={cmd:'Visão geral',mes:'Mês fechado',fun:'Funil',prazo:'Prazos',ctr:'Contratos',pag:'Pagamentos'};
+function go(v){UI.view=v;if(v!=='mes')UI.det=null;railDesenha();render();$('main').scrollTop=0;window.scrollTo(0,0);vin()}
+const TIT={cmd:'Visão geral',mes:'Mensal',fun:'Funil',prazo:'Prazos',ctr:'Contratos',pag:'Pagamentos'};
 function render(){
   globoPara();funilPara();topDesenha();
   const gv=gersVis();
@@ -574,7 +590,7 @@ function render(){
   if($('pVer'))$('pVer').onchange=e=>{UI.ver=e.target.value;UI.f=FV();railDesenha();render()};
   if($('globo'))globoInicia($('globo'),an);
   {const f=m.querySelector('.fst');if(f)funilInicia(f,an)}
-  if(an)entrada(m)}
+  if(an)entrada(m);detDesenha()}
 
 
 // ---------- animações (entrada só na 1ª vez de cada tela; nada se mexe com "reduzir movimento") ----------
@@ -789,49 +805,84 @@ function vPag(){const B=base(),ap=B.filter(x=>x.sit==='aprovado'),pg=ap.filter(x
   <section class="hud" style="margin-top:16px"><div class="hh"><h3>Aprovados sem pagamento</h3><span class="sub">${fmtN(sem.length)}</span></div>${tabela(sem,['ct','cli','sup','tipo','vig','valor','aprov'],'Nenhum aprovado esperando pagamento.')}</section>
   <section class="hud" style="margin-top:16px"><div class="hh"><h3>Pagos e solicitados</h3><span class="sub">${fmtN(pg.length+sol.length)}</span></div>${tabela(pg.concat(sol),['ct','cli','sup','tipo','valor','pago'],'Nenhum pagamento ainda.')}</section>`}
 
-// ---------- Mês fechado ----------
+// ---------- Mensal ----------
 const MESL=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 function mesSt(B,i){const L=B.filter(x=>x.fim!=null&&mI(x.fim)===i),viv=L.filter(x=>x.sit!=='cancelado'),ap=viv.filter(x=>x.sit==='aprovado'),rp=viv.filter(x=>x.sit==='reprovado'),
   cr=viv.filter(x=>x.criado),an=viv.filter(x=>x.sit==='analise'&&!x.criado),en=viv.filter(x=>x.sit==='encerrado'),pg=ap.filter(x=>x.jaPago);
   return{i,L,viv,ap,rp,cr,an,en,pg,v:sum(viv,x=>x.valor),va:sum(ap,x=>x.valor),vp:sum(pg,x=>x.pago),tx:viv.length?ap.length/viv.length:null,td:ap.length+rp.length?ap.length/(ap.length+rp.length):null}}
 const SITC=[['ap','var(--phos)','aprovados'],['rp','var(--ember)','reprovados'],['pe','var(--amber)','sem decisão'],['en','var(--steel)','encerrados no SAP']];
 function evoG(M,sel,W=560){const H=236,L=8,R=8,T=26,Bm=32,iw=W-L-R,ih=H-T-Bm,mx=Math.max(1,...M.map(o=>o.viv.length)),bw=iw/M.length,b=Math.min(36,bw*.5);
+  const DK={ap:{sit:'aprovado'},rp:{sit:'reprovado'},pe:{pend:1},en:{sit:'encerrado'}},J=o=>esc(JSON.stringify(o));
   return`<svg class="bars evo" viewBox="0 0 ${W} ${H}" role="img" aria-label="Contratos por mês de fim da vigência, com a parte aprovada">${M.map((o,i)=>{const v={ap:o.ap.length,rp:o.rp.length,pe:o.an.length+o.cr.length,en:o.en.length};let y=T+ih;const x=L+bw*i+(bw-b)/2,on=o.i===sel;
-    const seg=SITC.filter(([k])=>v[k]).map(([k,c])=>{const h=v[k]/mx*ih,yy=y-h;y=yy;return`<rect x="${x.toFixed(1)}" y="${(yy+1).toFixed(1)}" width="${b.toFixed(1)}" height="${Math.max(1,h-2).toFixed(1)}" rx="3" fill="${c}"/>`}).join('');
-    return`<g class="bcol${on?'':' dim'}" style="--d:${120+i*70}ms">${seg}</g>${o.tx==null?'':`<text x="${(x+b/2).toFixed(1)}" y="${(y-7).toFixed(1)}" class="ax${on?' axon':''}" text-anchor="middle">${fmtN(o.tx*100)}%</text>`}<text x="${(x+b/2).toFixed(1)}" y="${H-12}" class="ax${on?' axon':''}" text-anchor="middle">${MESC[o.i%12]}${o.i===HM&&W>=520?' (atual)':''}</text><rect class="hit" x="${(L+bw*i).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" fill="transparent" data-mes="${o.i}" data-tip="${esc(ymLbl(o.i))}: ${fmtN(o.viv.length)} ${pl(o.viv.length,'contrato','contratos')} · ${SITC.map(([k,,l])=>fmtN(v[k])+' '+l).join(' · ')}"/>`}).join('')}</svg>`}
+    const seg=SITC.filter(([k])=>v[k]).map(([k,c,l])=>{const h=v[k]/mx*ih,yy=y-h;y=yy;return`<rect class="sg" x="${x.toFixed(1)}" y="${(yy+1).toFixed(1)}" width="${b.toFixed(1)}" height="${Math.max(1,h-2).toFixed(1)}" rx="3" fill="${c}" data-det="${J(Object.assign({mes:o.i},DK[k]))}" data-tip="${esc(ymLbl(o.i))}: ${fmtN(v[k])} ${l}"/>`}).join('');
+    return`<rect class="hit" x="${(L+bw*i).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" fill="transparent" data-det="${J({mes:o.i})}" data-tip="${esc(ymLbl(o.i))}: ${fmtN(o.viv.length)} ${pl(o.viv.length,'contrato','contratos')} · ${SITC.map(([k,,l])=>fmtN(v[k])+' '+l).join(' · ')}"/><g class="bcol${on?'':' dim'}" style="--d:${120+i*70}ms">${seg}</g>${o.tx==null?'':`<text x="${(x+b/2).toFixed(1)}" y="${(y-7).toFixed(1)}" class="ax${on?' axon':''}" text-anchor="middle">${fmtN(o.tx*100)}%</text>`}<text x="${(x+b/2).toFixed(1)}" y="${H-12}" class="ax${on?' axon':''}" text-anchor="middle">${MESC[o.i%12]}${o.i===HM&&W>=520?' (atual)':''}</text>`}).join('')}</svg>`}
 function quebra(L,kf,campo,mi,lim=8){const M=new Map();L.forEach(x=>{const k=kf(x)||'–',o=M.get(k)||{k,n:0,ap:0,rp:0,pe:0,en:0};o.n++;if(x.sit==='aprovado')o.ap++;else if(x.sit==='reprovado')o.rp++;else if(x.sit==='analise')o.pe++;else o.en++;M.set(k,o)});
   const A=[...M.values()].sort((a,b)=>b.n-a.n||a.k.localeCompare(b.k)),top=A.slice(0,lim),resto=A.slice(lim);
   if(resto.length){const o={k:`Outros (${resto.length})`,n:0,ap:0,rp:0,pe:0,en:0,outros:1};resto.forEach(r=>{for(const c of['n','ap','rp','pe','en'])o[c]+=r[c]});top.push(o)}
   if(!top.length)return'<p class="empty">Nenhum contrato.</p>';
   return`<div class="qhd" aria-hidden="true"><span></span><span>Qtd.</span><span>Como fechou</span><span>Aprov.</span></div><div class="qb">${top.map((o,j)=>{const t=o.n?o.ap/o.n:0,tip=`${o.k}: ${fmtN(o.n)} ${pl(o.n,'contrato','contratos')} · ${SITC.filter(([k])=>o[k]).map(([k,,l])=>fmtN(o[k])+' '+l).join(' · ')}`;
-    return`<button type="button" class="qr" ${o.outros||o.k==='–'?'disabled':`data-goto="${esc(JSON.stringify({[campo]:o.k,mes:String(mi)}))}"`} style="--d:${300+j*55}ms" data-tip="${esc(tip)}"><span class="qk">${esc(o.k)}</span><span class="qn num">${fmtN(o.n)}</span><span class="qbar">${SITC.filter(([k])=>o[k]).map(([k,c])=>`<i style="flex:${o[k]} 1 0;background:${c}"></i>`).join('')}</span><span class="qp num">${fmtN(t*100)}%</span></button>`}).join('')}</div>`}
+    return`<button type="button" class="qr" ${o.outros?'disabled':`data-det="${esc(JSON.stringify({[campo]:o.k}))}"`} style="--d:${300+j*55}ms" data-tip="${esc(tip)}"><span class="qk">${esc(o.k)}</span><span class="qn num">${fmtN(o.n)}</span><span class="qbar">${SITC.filter(([k])=>o[k]).map(([k,c])=>`<i style="flex:${o[k]} 1 0;background:${c}"></i>`).join('')}</span><span class="qp num">${fmtN(t*100)}%</span></button>`}).join('')}</div>`}
 function vMes(){const B=base();if(UI.mes==null||UI.mes>HM||UI.mes<HM-6)UI.mes=HM-1;
   const mi=UI.mes,S=mesSt(B,mi),P=mesSt(B,mi-1),EV=[];for(let i=HM-6;i<=HM;i++)EV.push(mesSt(B,i));
   const nomeM=i=>MESL[i%12],anoM=i=>Math.floor(i/12),pm=MESC[(mi-1)%12],tot=S.viv.length||1,pq=usaPQ();
   const dlt=(a,b,o={})=>{if(a==null||b==null||!P.viv.length)return'';const d=o.pp?Math.round((a-b)*100):a-b;if(!d||(o.rc&&Math.abs(d)<1))return`<span class="dl eq">igual a ${pm}</span>`;
     const up=d>0,ok=o.ruim?!up:up,dd=Math.abs(d);return`<span class="dl ${o.neutro?'eq':ok?'bom':'ruim'}">${up?'▲':'▼'} ${o.rc?fmtRc(dd):fmtN(dd)}${o.pp?' '+pl(dd,'ponto','pontos'):''} vs ${pm}</span>`};
   const SEG=[['aprovado','Aprovados',S.ap.length,'var(--phos)'],['reprovado','Reprovados',S.rp.length,'var(--ember)'],['analise','Em análise',S.an.length,'var(--amber)'],['criado','Só criados no SAP',S.cr.length,'var(--amber)'],['encerrado','Encerrados no SAP',S.en.length,'var(--steel)']].filter(z=>z[2]);
-  const gt=o=>esc(JSON.stringify(Object.assign({mes:String(mi)},o)));
+  const gt=o=>esc(JSON.stringify(Object.assign({mes:String(mi)},o))),dt=o=>esc(JSON.stringify(o));
   const hero=`<section class="card mh"><div class="mhh"><div><span class="kl">${ico('cal',16)} Contratos${UI.tsap?' '+esc(UI.tsap):''} com a vigência terminando em</span><h2 class="mn">${nomeM(mi)} <span>${anoM(mi)}</span></h2>
       <p class="ks">${fmtN(S.viv.length)} ${pl(S.viv.length,'contrato','contratos')} · ${fmtRc(S.v)}${S.L.length>S.viv.length?` · ${fmtN(S.L.length-S.viv.length)} ${pl(S.L.length-S.viv.length,'cancelado fica','cancelados ficam')} fora da conta`:''}${mi===HM?' · o mês ainda está correndo':''}</p></div>
       ${S.viv.length?`<div class="mtx"><b class="mono" data-cnt="${S.tx*100}" data-fmt="p0">${fmtN(S.tx*100)}%</b><span>aprovados</span>${dlt(S.tx,P.tx,{pp:1})}</div>`:''}</div>
-    ${S.viv.length?`<div class="mbar">${SEG.map(([k,l,n,c],j)=>`<button type="button" class="msg${k==='criado'?' hatch':''}" style="flex:${n} 1 0;--c:${c};--d:${250+j*140}ms" data-goto="${gt({sit:k})}" data-tip="${esc(l)}: ${fmtN(n)} (${fmtN(n/tot*100)}%)" aria-label="${esc(l)}: ${fmtN(n)}">${n/tot>=.07?`<span>${fmtN(n)}</span>`:''}</button>`).join('')}</div>
-    <div class="mleg">${SEG.map(([k,l,n,c])=>`<button type="button" data-goto="${gt({sit:k})}"><i class="${k==='criado'?'hatch':''}" style="--c:${c}"></i>${l} <b class="num">${fmtN(n)}</b> <em>${fmtN(n/tot*100)}%</em></button>`).join('')}</div>`:`<p class="empty">Nenhum contrato terminou a vigência em ${nomeM(mi)}.</p>`}</section>`;
+    ${S.viv.length?`<div class="mbar">${SEG.map(([k,l,n,c],j)=>`<button type="button" class="msg${k==='criado'?' hatch':''}" style="flex:${n} 1 0;--c:${c};--d:${250+j*140}ms" data-det="${dt({sit:k})}" data-tip="${esc(l)}: ${fmtN(n)} (${fmtN(n/tot*100)}%)" aria-label="${esc(l)}: ${fmtN(n)}">${n/tot>=.07?`<span>${fmtN(n)}</span>`:''}</button>`).join('')}</div>
+    <div class="mleg">${SEG.map(([k,l,n,c])=>`<button type="button" data-det="${dt({sit:k})}"><i class="${k==='criado'?'hatch':''}" style="--c:${c}"></i>${l} <b class="num">${fmtN(n)}</b> <em>${fmtN(n/tot*100)}%</em></button>`).join('')}</div>`:`<p class="empty">Nenhum contrato terminou a vigência em ${nomeM(mi)}.</p>`}</section>`;
   const nPe=S.an.length+S.cr.length,nPeP=P.an.length+P.cr.length;
-  const mk=(dot,lab,n,fmt,sub,d)=>`<div class="mkp"><span class="kl"><i class="dot" style="background:${dot}"></i>${lab}</span><b class="mono" data-cnt="${n}"${fmt?` data-fmt="${fmt}"`:''}>${fmt==='rc'?fmtRc(n):fmtN(n)}</b><span class="ks">${sub}</span>${d}</div>`;
-  const kpis=`<div class="mks">${mk('var(--cy)',mi===HM?'Terminam no mês':'Venceram no mês',S.viv.length,'',fmtRc(S.v),dlt(S.viv.length,P.viv.length,{neutro:1}))}${mk('var(--phos)','Aprovados',S.ap.length,'',`${fmtRc(S.va)}${S.td!=null?` · ${fmtN(S.td*100)}% dos decididos`:''}`,dlt(S.ap.length,P.ap.length))}${mk('var(--amber)','Sem decisão',nPe,'',S.cr.length?`${fmtN(S.cr.length)} só ${pl(S.cr.length,'criado','criados')} no SAP`:'aguardando a auditoria',dlt(nPe,nPeP,{ruim:1}))}${mk('var(--plasma)','Pago ao PDV',S.vp,'rc',`${fmtN(S.pg.length)} de ${fmtN(S.ap.length)} ${pl(S.ap.length,'aprovado','aprovados')}`,dlt(S.vp,P.vp,{rc:1}))}</div>`;
-  const evo=`<section class="card ${pq?'c7':'c12'}"><div class="hh"><div><h3>Mês a mês</h3><p class="ks">Contratos por mês de fim da vigência. O número em cima é a parte aprovada. Clique num mês para abrir.</p></div></div>${evoG(EV,mi,(()=>{const m=$('main'),mw=Math.max(300,(m?m.clientWidth:1100)-(innerWidth>860?56:32));return Math.max(340,Math.round((innerWidth>1180&&pq?mw*7/12:mw)-38))})())}<div class="legl">${SITC.map(([,c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div></section>`;
+  const mk=(dot,lab,n,fmt,sub,d,det)=>`<button type="button" class="mkp" data-det="${dt(det)}"><span class="kl"><i class="dot" style="background:${dot}"></i>${lab}</span><b class="mono" data-cnt="${n}"${fmt?` data-fmt="${fmt}"`:''}>${fmt==='rc'?fmtRc(n):fmtN(n)}</b><span class="ks">${sub}</span>${d}</button>`;
+  const kpis=`<div class="mks">${mk('var(--cy)',mi===HM?'Terminam no mês':'Venceram no mês',S.viv.length,'',fmtRc(S.v),dlt(S.viv.length,P.viv.length,{neutro:1}),{})}${mk('var(--phos)','Aprovados',S.ap.length,'',`${fmtRc(S.va)}${S.td!=null?` · ${fmtN(S.td*100)}% dos decididos`:''}`,dlt(S.ap.length,P.ap.length),{sit:'aprovado'})}${mk('var(--amber)','Sem decisão',nPe,'',S.cr.length?`${fmtN(S.cr.length)} só ${pl(S.cr.length,'criado','criados')} no SAP`:'aguardando a auditoria',dlt(nPe,nPeP,{ruim:1}),{pend:1})}${mk('var(--plasma)','Pago ao PDV',S.vp,'rc',`${fmtN(S.pg.length)} de ${fmtN(S.ap.length)} ${pl(S.ap.length,'aprovado','aprovados')}`,dlt(S.vp,P.vp,{rc:1}),{pago:1})}</div>`;
+  const evo=`<section class="card ${pq?'c7':'c12'}"><div class="hh"><div><h3>Mês a mês</h3><p class="ks">Contratos por mês de fim da vigência. O número em cima é a parte aprovada. Clique numa barra para ver os contratos.</p></div></div>${evoG(EV,mi,(()=>{const m=$('main'),mw=Math.max(300,(m?m.clientWidth:1100)-(innerWidth>860?56:32));return Math.max(340,Math.round((innerWidth>1180&&pq?mw*7/12:mw)-38))})())}<div class="legl">${SITC.map(([,c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div></section>`;
   let pqP='';if(pq){const C=new Map();S.viv.forEach(x=>{const k=pqSt(x);C.set(k,(C.get(k)||0)+1)});
     const conf=S.viv.filter(x=>!['manual','na',''].includes(x.pq)),com=conf.filter(x=>['comprovado','pesquisado','sem_ponto'].includes(x.pq)||(x.pqN||0)>0),mx=Math.max(1,...C.values());
     pqP=`<section class="card c5"><div class="hh"><div><h3>Pesquisa RED no mês</h3><p class="ks">${conf.length?`${fmtN(com.length)} de ${fmtN(conf.length)} contratos conferidos pela pesquisa tiveram pesquisa na vigência`:'Nenhum contrato do mês depende da pesquisa.'}</p></div>${conf.length?`<b class="mono pqv" data-cnt="${com.length/conf.length*100}" data-fmt="p0">${fmtN(com.length/conf.length*100)}%</b>`:''}</div>
-      <div class="qb">${PQO.filter(k=>C.get(k)).map((k,j)=>`<button type="button" class="qr qp2" data-goto="${gt({pq:k})}" style="--d:${300+j*55}ms" data-tip="${esc(PQS[k].d)}"><span class="qk"><span class="chip ${PQS[k].c}">${PQS[k].l}</span></span><span class="qn num">${fmtN(C.get(k))}</span><span class="qbar"><i style="flex:0 0 ${(C.get(k)/mx*100).toFixed(1)}%;background:${CORC[PQS[k].c]}"></i></span><span class="qp num">${fmtN(C.get(k)/tot*100)}%</span></button>`).join('')}</div></section>`}
+      <div class="qb">${PQO.filter(k=>C.get(k)).map((k,j)=>`<button type="button" class="qr qp2" data-det="${dt({pq:k})}" style="--d:${300+j*55}ms" data-tip="${esc(PQS[k].d)}"><span class="qk"><span class="chip ${PQS[k].c}">${PQS[k].l}</span></span><span class="qn num">${fmtN(C.get(k))}</span><span class="qbar"><i style="flex:0 0 ${(C.get(k)/mx*100).toFixed(1)}%;background:${CORC[PQS[k].c]}"></i></span><span class="qp num">${fmtN(C.get(k)/tot*100)}%</span></button>`).join('')}</div></section>`}
   const brk=(t,kf,campo)=>`<section class="card ${TEM_SAP?'c4':'c6'}"><div class="hh"><div><h3>${t}</h3><p class="ks">Clique para ver os contratos</p></div></div>${quebra(S.viv,kf,campo,mi)}</section>`;
   const pend=S.viv.filter(x=>x.sit==='analise');
-  const pendT=`<section class="hud c12"><div class="hh"><div><h3>O que ficou sem decisão em ${nomeM(mi)}</h3><p class="ks">${pend.length?`${fmtN(pend.length)} ${pl(pend.length,'contrato ainda espera','contratos ainda esperam')} a auditoria`:'Todos os contratos do mês já foram decididos. 👏'}</p></div><div class="acts"><button class="btn sm" type="button" data-goto="${gt({})}">Ver os ${fmtN(S.L.length)} do mês</button><button class="btn sm" type="button" data-csv="mes">${ico('down',15)} Excel do mês</button></div></div>${pend.length?tabela(pend,['sit',pq?'pesq':'','ct','cli','sup','tipo','valorp','acao'].filter(Boolean),'',{lim:UI.mesTudo?1e9:8}):''}</section>`;
-  return`<div class="vh"><div><h1>Mês fechado</h1><p>Como fecharam os contratos de cada mês: aprovados, reprovados, o que ficou sem decisão e o que já foi pago.</p></div>
+  const pendT=`<section class="hud c12"><div class="hh"><div><h3>O que ficou sem decisão em ${nomeM(mi)}</h3><p class="ks">${pend.length?`${fmtN(pend.length)} ${pl(pend.length,'contrato ainda espera','contratos ainda esperam')} a auditoria`:'Todos os contratos do mês já foram decididos. 👏'}</p></div><div class="acts"><button class="btn sm" type="button" data-det="${dt({})}">Ver os ${fmtN(S.viv.length)} do mês</button><button class="btn sm" type="button" data-csv="mes">${ico('down',15)} Excel do mês</button></div></div>${pend.length?tabela(pend,['sit',pq?'pesq':'','ct','cli','sup','tipo','valorp','acao'].filter(Boolean),'',{lim:UI.mesTudo?1e9:8}):''}</section>`;
+  return`<div class="vh"><div><h1>Mensal</h1><p>Como fecharam os contratos de cada mês. Clique em qualquer número ou gráfico para ver os contratos que entram nele.</p></div>
     <div class="mchips" role="group" aria-label="Escolher o mês">${EV.map(o=>`<button type="button" class="mc${o.i===mi?' on':''}" data-mes="${o.i}" aria-pressed="${o.i===mi}">${MESC[o.i%12]}<small>${o.i===HM?'atual':anoM(o.i)}</small></button>`).join('')}</div></div>
   ${hero}${S.viv.length?kpis:''}
   <div class="g12">${evo}${pqP}${S.viv.length?brk('Por tipo de contrato',x=>x.tipo,'tipo')+brk('Por supervisão',x=>x.sup,'sup')+(TEM_SAP?brk('Por conta',x=>x.conta,'conta'):''):''}${pendT}</div>`}
+
+// ---------- Mensal: clicar num número ou gráfico mostra os contratos que entram nele ----------
+const DSIT={aprovado:'Aprovados',reprovado:'Reprovados',analise:'Em análise',criado:'Só criados no SAP',encerrado:'Encerrados no SAP'};
+const DORD={criado:0,analise:1,reprovado:2,aprovado:3,encerrado:4,cancelado:5};
+const detFiltra=(L,d)=>L.filter(x=>x.sit!=='cancelado'&&(!d.sit||sitF(x)===d.sit)&&(!d.pend||x.sit==='analise')&&(!d.pago||(x.sit==='aprovado'&&x.jaPago))
+  &&(d.tipo==null||(x.tipo||'–')===d.tipo)&&(d.sup==null||(x.sup||'–')===d.sup)&&(d.conta==null||(x.conta||'–')===d.conta)&&(!d.pq||pqSt(x)===d.pq));
+const detTit=d=>d.sit?DSIT[d.sit]:d.pend?'Sem decisão':d.pago?'Pagos ao PDV':d.tipo!=null?d.tipo:d.sup!=null?d.sup:d.conta!=null?'Conta '+d.conta:d.pq?PQS[d.pq].l:'Todos os contratos do mês';
+function detRegra(d){const m=MESL[UI.mes%12],base=`Contratos com o fim da vigência em ${m}${UI.tsap?' (só '+UI.tsap+')':''}, sem os cancelados`;
+  if(d.sit==='aprovado')return base+', aprovados pela auditoria (no Radar ou no SAP).';
+  if(d.sit==='reprovado')return base+', reprovados pela auditoria.';
+  if(d.sit==='analise')return base+', já liberados no SAP e esperando a auditoria.';
+  if(d.sit==='criado')return base+', que estão só como Criado no SAP: a auditoria ainda não vê.';
+  if(d.sit==='encerrado')return base+', encerrados no SAP sem resultado de auditoria.';
+  if(d.pend)return base+', ainda sem decisão: em análise e só criados no SAP.';
+  if(d.pago)return base+', aprovados e com o SOPAG pago ao PDV. O valor pago vem do SOPAG.';
+  if(d.tipo!=null)return base+`, do tipo ${d.tipo}.`;
+  if(d.sup!=null)return base+`, da supervisão ${d.sup}.`;
+  if(d.conta!=null)return base+`, da conta ${d.conta}.`;
+  if(d.pq)return base+`. Pesquisa: ${PQS[d.pq].d}`;
+  return base+'. O % aprovado é aprovados ÷ esses contratos.'}
+const detGoto=d=>{const o={mes:String(UI.mes)};if(d.sit)o.sit=d.sit;if(d.pago)o.sit='aprovado';if(d.tipo!=null&&d.tipo!=='–')o.tipo=d.tipo;if(d.sup!=null&&d.sup!=='–')o.sup=d.sup;if(d.conta!=null&&d.conta!=='–')o.conta=d.conta;if(d.pq)o.pq=d.pq;return o};
+const detLista=()=>UI.det?detFiltra(mesSt(base(),UI.mes).L,UI.det).sort((a,b)=>DORD[sitF(a)]-DORD[sitF(b)]||(b.valor||0)-(a.valor||0)):[];
+function detDesenha(){const w=$('drw'),ov=$('drwov');if(!w||!ov)return;const d=UI.det;
+  if(!d||UI.view!=='mes'||!ROWS.length){ov.hidden=true;w.innerHTML='';return}
+  const L=detLista(),vt=sum(L,x=>x.valor),pg=sum(L.filter(x=>x.jaPago),x=>x.pago),cs=new Map(),ts=new Map();
+  L.forEach(x=>{const k=sitF(x);cs.set(k,(cs.get(k)||0)+1);if(x.tsap)ts.set(x.tsap,(ts.get(x.tsap)||0)+1)});
+  ov.hidden=false;$('tip').hidden=true;
+  w.innerHTML=`<header class="dwh"><div><span class="kl">${ico('cal',15)} ${MESL[UI.mes%12]} de ${Math.floor(UI.mes/12)} · ${esc(lista(gersVis())||'todas as gerências')}</span><h2 id="drwT">${esc(detTit(d))}</h2></div><button class="btn sm" type="button" data-detx="1" aria-label="Fechar o detalhe">✕</button></header>
+    <div class="dwb"><p class="dwr"><b>De onde vem:</b> ${esc(detRegra(d))}</p>
+      <div class="dwk"><div><b class="mono">${fmtN(L.length)}</b><span>${pl(L.length,'contrato','contratos')}</span></div><div><b class="mono">${fmtRc(vt)}</b><span>valor dos contratos</span></div>${pg?`<div><b class="mono">${fmtRc(pg)}</b><span>pago ao PDV</span></div>`:''}</div>
+      <div class="dwc">${[...cs].sort((a,b)=>DORD[a[0]]-DORD[b[0]]).map(([k,n])=>`<span class="chip ${SIT[k].c}">${SIT[k].l} ${fmtN(n)}</span>`).join('')}${[...ts].sort().map(([k,n])=>`<span class="dwt">${tsTag(k,1)}${fmtN(n)}</span>`).join('')}</div>
+      ${L.length?`<div class="tw"><table class="dwtab"><thead><tr><th>Contrato</th><th>Cliente</th><th>Contrato de</th><th>Situação</th><th class="n">Valor</th></tr></thead><tbody>${L.map(x=>`<tr data-c="${esc(x.c)}" tabindex="0"><td><b class="num">${esc(x.c)}</b><small>${tsTag(x.tsap,1)}PDV ${esc(x.pdv)}</small></td><td><b>${esc(x.cli||'–')}</b><small>${esc([x.cid,x.sup].filter(Boolean).join(' · '))}</small></td><td>${esc(x.tipo||'–')}<small>fim ${fDs(x.fim)}</small></td><td>${sitChip(x)}${x.sit==='analise'?`<small>${esc(oQueFazer(x))}</small>`:''}</td><td class="n"><b class="num">${fmtR(x.valor)}</b>${x.jaPago?`<small class="okc">pago${x.pago!=null?' '+fmtR(x.pago):''}</small>`:x.pago!=null?'<small>pagamento solicitado</small>':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nenhum contrato.</p>'}
+    </div>
+    <footer class="dwf"><button class="btn sm" type="button" data-goto="${esc(JSON.stringify(detGoto(d)))}">Abrir em Contratos</button><button class="btn sm" type="button" data-csv="det">${ico('down',15)} Excel</button></footer>`}
 
 // ---------- sininho: o que a gerência precisa fazer ----------
 function bellHtml(){const G={};base().forEach(x=>{const k=acaoK(x);if(k)(G[k]=G[k]||[]).push(x)});
@@ -899,11 +950,15 @@ function csv(L,nome){const q=v=>{const s=String(v==null?'':v);return/[;"\n]/.tes
 
 // ---------- cliques ----------
 document.addEventListener('click',e=>{if(BELL_ON&&!e.target.closest('.tact'))bellFecha();
-  const t=e.target.closest('[data-go],[data-sort],[data-c],[data-x],[data-csv],[data-mais],[data-limpa],[data-sup],[data-fk],[data-fx],[data-acao],[data-mes],[data-mestudo],[data-goto],[data-tsap],#bell');
-  if(!t){if(e.target===$('ov'))fecha();return}
+  const t=e.target.closest('[data-go],[data-sort],[data-c],[data-x],[data-csv],[data-mais],[data-limpa],[data-sup],[data-fk],[data-fx],[data-acao],[data-mes],[data-mestudo],[data-goto],[data-tsap],[data-det],[data-detx],#bell');
+  if(!t){if(e.target===$('ov'))fecha();else if(e.target===$('drwov')){UI.det=null;detDesenha()}return}
   if(t.id==='bell'){BELL_ON=!BELL_ON;$('bpan').hidden=!BELL_ON;t.setAttribute('aria-expanded',String(BELL_ON));return}
   if(t.closest('#bpan'))bellFecha();
   if(t.dataset.x)return fecha();
+  if(t.dataset.detx){UI.det=null;return detDesenha()}
+  if(t.dataset.det){let o={};try{o=JSON.parse(t.dataset.det)}catch(_){}const m=o.mes;delete o.mes;UI.det=o;
+    if(m!=null&&+m!==UI.mes){UI.mes=+m;UI.mesTudo=false;VISTO.delete('mes');render()}else detDesenha();
+    const x=$('drw')&&$('drw').querySelector('[data-detx]');if(x)x.focus({preventScroll:true});return}
   if(t.dataset.tsap!=null){UI.tsap=t.dataset.tsap;UI.lim=200;UI.mesTudo=false;VISTO.delete(UI.view);railDesenha();return render()}
   if(t.dataset.go){if(t.dataset.sit!=null){UI.f=FV();UI.f.sit=t.dataset.sit;UI.lim=200}return go(t.dataset.go)}
   if(t.dataset.sup!=null){UI.f=FV();UI.f.sup=t.dataset.sup==='Sem supervisão'?'':t.dataset.sup;UI.lim=200;return go('ctr')}
@@ -916,9 +971,9 @@ document.addEventListener('click',e=>{if(BELL_ON&&!e.target.closest('.tact'))bel
   if(t.dataset.sort){const k=t.dataset.sort;UI.sort=UI.sort.k===k?{k,d:-UI.sort.d}:{k,d:1};return render()}
   if(t.dataset.mais){UI.lim+=200;return render()}
   if(t.dataset.limpa){UI.f=FV();UI.tsap='';UI.lim=200;railDesenha();return render()}
-  if(t.dataset.csv){const v=t.dataset.csv,B=base();const L=v==='todos'?B:v==='prazo'?prazoL():v==='pag'?B.filter(x=>x.sit==='aprovado'):v==='mes'?B.filter(x=>x.fim!=null&&mI(x.fim)===UI.mes):filtra(B,UI.f);return csv(L,v==='mes'?'mes-'+ymLbl(UI.mes).replace('/','-'):v)}
+  if(t.dataset.csv){const v=t.dataset.csv,B=base();const L=v==='todos'?B:v==='prazo'?prazoL():v==='pag'?B.filter(x=>x.sit==='aprovado'):v==='mes'?B.filter(x=>x.fim!=null&&mI(x.fim)===UI.mes):v==='det'?detLista():filtra(B,UI.f);return csv(L,v==='mes'||v==='det'?'mensal-'+ymLbl(UI.mes).replace('/','-'):v)}
   if(t.dataset.c)abre(t.dataset.c)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('ov').hidden)fecha();else if(BELL_ON){bellFecha();const b=$('bell');if(b)b.focus()}}if(e.key==='Enter'&&e.target.matches('tr[data-c]'))abre(e.target.dataset.c)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('ov').hidden)fecha();else if(BELL_ON){bellFecha();const b=$('bell');if(b)b.focus()}else if(UI.det){UI.det=null;detDesenha()}}if(e.key==='Enter'&&e.target.matches('tr[data-c]'))abre(e.target.dataset.c)});
 document.addEventListener('change',e=>{if(e.target.id==='swP'){PQON=e.target.checked;try{localStorage.setItem('ap-pesq',PQON?'1':'0')}catch(_){}if(!PQON){UI.f.pq='';if(UI.f.acao==='pesquisa'||UI.f.acao==='ponto')UI.f.acao=''}toast(PQON?'Pesquisas ligadas: a pesquisa RED aparece nos contratos.':'Pesquisas desligadas.');render();const s=$('swP');if(s)s.focus();return}
   const f=e.target.dataset&&e.target.dataset.f;if(f){UI.f[f]=e.target.value;if(f==='ger')UI.f.sup='';UI.lim=200;render()}});
 let tq=null;document.addEventListener('input',e=>{if(e.target.id!=='fQ')return;clearTimeout(tq);tq=setTimeout(()=>{UI.f.q=e.target.value;UI.lim=200;const p=e.target.selectionStart;render();const i=$('fQ');if(i){i.focus();i.setSelectionRange(p,p)}},250)});
