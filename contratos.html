@@ -46,6 +46,20 @@ a{color:var(--ion)}
 .src i{width:7px;height:7px;border-radius:50%;background:var(--txt3)}
 .src.on i{background:var(--phos);box-shadow:0 0 8px var(--phos)}
 .src.old i{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+button.src{font-family:inherit;line-height:inherit;cursor:pointer}
+button.src:hover{border-color:var(--line2);color:var(--txt)}
+button.src:focus-visible{outline:2px solid var(--ion);outline-offset:2px}
+.srcpop{position:fixed;z-index:40;background:#0A1B36;border:1px solid var(--line2);border-radius:12px;padding:12px 14px 14px;box-shadow:0 14px 36px rgba(0,0,0,.5);color:var(--txt);font-size:13px;line-height:1.4}
+.srcpop .sp-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}
+.srcpop .sp-h i{width:8px;height:8px;border-radius:50%;background:var(--txt3);flex:none}
+.srcpop .sp-h i.on{background:var(--phos);box-shadow:0 0 8px var(--phos)}
+.srcpop .sp-q{margin:0 0 10px;font-size:14px}
+.srcpop .sp-q span,.srcpop .sp-sub{color:var(--txt2)}
+.srcpop .sp-sub{margin:0 0 10px;font-size:12px}
+.srcpop .sp-falta{margin:0 0 10px;color:var(--amber)}
+.srcpop dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px}
+.srcpop dt{color:var(--txt2)}
+.srcpop dd{margin:0;word-break:break-word}
 .clock{text-align:right;line-height:1.1;white-space:nowrap}
 .clock b{font:600 20px/1 var(--disp);font-variant-numeric:tabular-nums;color:var(--ion);text-shadow:0 0 12px rgba(79,227,255,.45)}
 .clock small{display:block;font-size:12px;color:var(--txt2);margin-top:3px}
@@ -196,7 +210,7 @@ main:focus{outline:none}
 .tsw button{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid var(--line2);background:rgba(4,12,28,.6);color:var(--txt2);font:inherit;font-size:12.5px;cursor:pointer}
 .tsw button span{margin-right:0!important}.tsw button b{color:var(--txt);font-weight:700}.tsw button:hover{color:var(--txt)}
 .tsw button.on{border-color:var(--ion);background:rgba(79,227,255,.13);color:var(--txt)}.tsw em{font-style:normal;font-size:12px;color:var(--txt2)}
-.fbt{align-items:flex-end}.fbt .fsl{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:11.5px;font-weight:700;color:var(--txt2)}
+.fbt{align-items:flex-end}.tsw2{margin-top:0;min-height:38px}.mfil{margin-top:4px}.fbt .fsl{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:11.5px;font-weight:700;color:var(--txt2)}
 .fbt .fq{flex:1 1 240px;min-width:200px}.fbt .fq input[type=search]{width:100%;min-width:0;flex:none}
 .tw{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:calc(100vh - 290px)}
 .tw.free{max-height:none}
@@ -488,6 +502,7 @@ textarea.inp{width:100%;min-height:72px;resize:vertical}
 <div class="dropov" id="dropov"><b>Solte os arquivos para analisar</b></div>
 <div class="tip" id="tip" role="tooltip"></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="srcpop" id="srcpop" role="dialog" aria-label="Quando o arquivo foi atualizado" hidden></div>
 <input type="file" id="fin" multiple accept=".xlsx,.xlsm,.xls" hidden>
 
 <div class="boot" id="boot" aria-hidden="true">
@@ -1355,7 +1370,7 @@ function analisar() {
       cid: b?.cid || k?.cid || t?.cid || rot[0]?.mun || '', bairro: b?.b || k?.b || t?.bairro || '',
       lat: b?.lat ?? k?.lat ?? rot.find(x => x.lat)?.lat ?? null, lng: b?.lng ?? k?.lng ?? rot.find(x => x.lng)?.lng ?? null,
       cons: k?.cons || es?.v || '', supN: k?.supN || es?.sn || '', gcN: k?.gcN || es?.gn || '', seg: ct.seg || k?.seg || b?.seg || '', ka: k?.ka || '',
-      tipo: ct.tipo || t?.descr || ct.prodZ || '', marca: ct.marca || t?.esp || ct.prodZ || '', emb: ct.emb || '', valor: ct.valor, conta: ct.conta || '', tipoCt: ct.tipoCt || '', usuario: ct.usuario || '', criacao: ct.criacao,
+      tipo: ct.tipo || t?.descr || (ct.tipoCt === 'ZPR' && ct.desc) || ct.prodZ || '', marca: ct.marca || t?.esp || ct.prodZ || '', emb: ct.emb || '', valor: ct.valor, conta: ct.conta || '', tipoCt: ct.tipoCt || '', usuario: ct.usuario || '', criacao: ct.criacao,
       ini: ct.ini ?? t?.ini ?? null, fim: ct.fim ?? t?.venc ?? null, stDoc: ct.stDoc || '', stAud: ct.stAud || t?.resSap || '', obsSap: ct.obs || '', sopag: ct.sopag, vsopag: ct.vsopag, dsopag: ct.dsopag, pago: ct.pago || '', noPrazo: ct.noPrazo || '',
       lot, lots: IX.lots.get(ct.c) || [], ctl: t || null, val: val || null, inBase: !!b, rot, rotAt: rot.filter(x => x.at), prog: IX.prog.get(pdv) || null,
     };
@@ -1478,7 +1493,7 @@ const IC = {
 };
 const ico = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const VIEWS = [['cmd', 'Comando', 'radar'], ['crit', 'Críticos', 'alert'], ['ctr', 'Contratos', 'doc'], ['motor', 'Motor', 'cpu'], ['jbp', 'JBP', 'jbp'], ['base', 'Base e rota', 'route'], ['valor', 'Valores', 'coin'], ['mail', 'E-mails', 'mail'], '-', ['regras', 'Regras', 'sliders'], ['arq', 'Arquivos', 'upload']];
-const UI = { view: lsGet('rc-view', 'cmd'), tsapCmd: 'ZPO', f: { q: '', ger: '', ver: '', tipo: '', conta: '', fase: 'aberto', vig: '' }, sorts: {}, mailG: '', mailT: 'crit', baseF: 'semrota', critG: '', valAno: '', jbpM: 0, jbpR: '', jbpG: '', jbpF: 'todas', jbpE: false };
+const UI = { view: lsGet('rc-view', 'cmd'), tsapCmd: 'ZPO', fm: { q: '', ger: '', tipo: '', conta: '' }, f: { q: '', ger: '', ver: '', tipo: '', conta: '', fase: 'aberto', vig: '' }, sorts: {}, mailG: '', mailT: 'crit', baseF: 'semrota', critG: '', valAno: '', jbpM: 0, jbpR: '', jbpG: '', jbpF: 'todas', jbpE: false };
 if (!VIEWS.some(v => v[0] === UI.view)) UI.view = 'cmd';
 
 // ---------------------------------------------------------------- moldura
@@ -1486,20 +1501,50 @@ function renderRail() {
   const nc = A.filter(r => r.crit).length;
   $('rail').innerHTML = VIEWS.map(v => v === '-' ? '<hr>' : `<button type="button" data-go="${v[0]}" class="${UI.view === v[0] ? 'on' : ''}" aria-current="${UI.view === v[0] ? 'page' : 'false'}">${ico(v[2])}${v[1]}${v[0] === 'crit' && nc ? `<span class="badge">${nc}</span>` : ''}</button>`).join('');
 }
+let SRCI = {};
+const fDH = ms => { if (!ms) return '–'; const d = new Date(ms); return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+const haQuanto = ms => { if (!ms) return ''; const m = Math.round((Date.now() - ms) / 60000); if (m < 1) return 'agora'; if (m < 60) return `há ${m} min`; const h = Math.round(m / 60); if (h < 24) return `há ${h} h`; const d = Math.round(h / 24); return `há ${d} ${d === 1 ? 'dia' : 'dias'}`; };
 function renderSrcs() {
-  const f = DS?.files || {}; const out = [];
-  const ch = (on, l, t) => `<span class="src ${on ? 'on' : ''}" title="${esc(t || '')}"><i></i>${esc(l)}</span>`;
+  const f = DS?.files || {}; const out = []; SRCI = {};
+  const ch = (k, on, l, t, info) => {
+    SRCI[k] = { on, l, t, info };
+    const q = on && info ? (info.mod || info.at) : 0;
+    const dica = (t || '') + (q ? ` · atualizado em ${fDH(q)}` : '') + ' · clique para ver os detalhes';
+    return `<button type="button" class="src ${on ? 'on' : ''}" data-src="${esc(k)}" title="${esc(dica)}" aria-haspopup="dialog"><i></i>${esc(l)}</button>`;
+  };
   const one = k => Object.values(f).find(x => x.kind === k);
-  const c4 = one('c004'), l1 = one('l135'), b = one('base'), r = one('rot');
-  out.push(ch(!!c4, 'SAP 004', c4 ? `${c4.file} (${fmtN(c4.rows)} linhas)` : 'Falta o ZFI004 ou a planilha de controle'));
-  out.push(ch(!!l1 || !!one('ctl'), 'SAP 135', l1 ? l1.file : 'Falta o ZFI00135 ou a planilha de controle'));
-  out.push(ch(!!b, 'Base', b ? b.file : 'Falta a base de clientes'));
-  out.push(ch(!!r, 'Rotas', r ? r.file : 'Falta a aba Clientes Associados'));
-  (DS?.sovi || []).forEach(s => out.push(ch(true, 'SOVI ' + s.mod + ' ' + s.months.map(m => MES[m % 100 - 1]).join('+'), s.name)));
-  (DS?.comp || []).forEach(s => out.push(ch(true, 'Pesquisas ' + s.months.map(m => MES[m % 100 - 1]).join('+'), s.name)));
-  if (!(DS?.sovi || []).length) out.push(ch(false, 'SOVI', 'Falta o SOVI do iRED360 para conferir o ponto'));
+  const c4 = one('c004'), l1 = one('l135'), ct = one('ctl'), b = one('base'), r = one('rot');
+  out.push(ch('c004', !!c4, 'SAP 004', c4 ? `${c4.file} (${fmtN(c4.rows)} linhas)` : 'Falta o ZFI004 ou a planilha de controle', c4));
+  out.push(ch('l135', !!l1 || !!ct, 'SAP 135', l1 ? l1.file : ct ? ct.file : 'Falta o ZFI00135 ou a planilha de controle', l1 || ct));
+  out.push(ch('base', !!b, 'Base', b ? b.file : 'Falta a base de clientes', b));
+  out.push(ch('rot', !!r, 'Rotas', r ? r.file : 'Falta a aba Clientes Associados', r));
+  (DS?.sovi || []).forEach((s, i) => out.push(ch('sovi' + i, true, 'SOVI ' + s.mod + ' ' + s.months.map(m => MES[m % 100 - 1]).join('+'), s.name, f['sovi:' + s.name])));
+  (DS?.comp || []).forEach((s, i) => out.push(ch('comp' + i, true, 'Pesquisas ' + s.months.map(m => MES[m % 100 - 1]).join('+'), s.name, f['comp:' + s.name])));
+  if (!(DS?.sovi || []).length) out.push(ch('sovi', false, 'SOVI', 'Falta o SOVI do iRED360 para conferir o ponto', null));
   $('srcs').innerHTML = out.join('');
 }
+// clique num arquivo do topo: quando foi atualizado
+function srcPop(k, el) {
+  const p = $('srcpop'), it = SRCI[k]; if (!p || !it) return;
+  if (!p.hidden && p.dataset.k === k) { p.hidden = true; return; }
+  const i = it.info;
+  let h = `<div class="sp-h"><i class="${it.on ? 'on' : ''}"></i><b>${esc(it.l)}</b></div>`;
+  if (!it.on) h += `<p class="sp-falta">${esc(it.t)}.</p>`;
+  else if (!i) h += `<p class="sp-q">${esc(it.t)}</p><p class="sp-sub">Este arquivo foi carregado antes de o Radar guardar a data. Carregue de novo em Arquivos para ver quando foi atualizado.</p>`;
+  else {
+    const q = i.mod || i.at;
+    h += `<p class="sp-q">Atualizado em <b>${fDH(q)}</b> <span>(${haQuanto(q)})</span></p>`
+      + `<dl><dt>Arquivo</dt><dd>${esc(i.file || it.t || '')}</dd>${i.sheet ? `<dt>Aba</dt><dd>${esc(i.sheet)}</dd>` : ''}${i.rows != null ? `<dt>Linhas</dt><dd>${fmtN(i.rows)}</dd>` : ''}`
+      + `<dt>Carregado no Radar</dt><dd>${fDH(i.at)} (${haQuanto(i.at)})</dd></dl>`;
+  }
+  h += `<button type="button" class="btn sm" data-go="arq">${it.on ? 'Ver todos os arquivos' : 'Carregar arquivos'}</button>`;
+  p.innerHTML = h; p.dataset.k = k; p.hidden = false;
+  const r = el.getBoundingClientRect(), w = Math.min(340, innerWidth - 16);
+  p.style.width = w + 'px';
+  p.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+  p.style.top = (r.bottom + 8) + 'px';
+}
+addEventListener('resize', () => { const p = $('srcpop'); if (p) p.hidden = true; });
 function tick() { const n = new Date(); $('clk').textContent = n.toLocaleTimeString('pt-BR'); $('clkd').textContent = WD[n.getDay()] + ', ' + n.getDate() + ' de ' + MESF[n.getMonth()] + ' de ' + n.getFullYear(); }
 function go(v) { UI.view = v; lsSet('rc-view', v); render(); $('main').scrollTop = 0; }
 function render() {
@@ -1898,21 +1943,43 @@ function vCtr() {
 }
 
 // ---------------------------------------------------------------- MOTOR
+// filtro do Motor: tipo SAP (a mesma chave do Comando), gerência, tipo de contrato, conta e busca
+function motorL() {
+  const f = UI.fm, q = nrm(f.q || '');
+  return AC().filter(r => (!f.ger || r.ger === f.ger) && (!f.tipo || r.tipo === f.tipo) && (!f.conta || r.conta === f.conta) && (!q || nrm([r.c, r.pdv, r.fant, r.razao, r.rota, r.cid, r.lot?.lote || ''].join(' ')).includes(q)));
+}
+function motorBar(AM) {
+  const f = UI.fm, B = AC(), viv = r => r.fase !== 'cancelado';
+  const q = nrm(f.q || ''), nT = k => A.filter(r => viv(r) && (!k || (r.tipoCt || '') === k) && (!f.ger || r.ger === f.ger) && (!f.tipo || r.tipo === f.tipo) && (!f.conta || r.conta === f.conta) && (!q || nrm([r.c, r.pdv, r.fant, r.razao, r.rota, r.cid, r.lot?.lote || ''].join(' ')).includes(q))).length;
+  const lista = (vals, cur) => { const v = uniq(vals.filter(Boolean)).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })); if (cur && !v.includes(cur)) v.unshift(cur); return v; };
+  const sel = (k, lab, todos, vals) => `<label class="fsl"><span>${lab}</span><select data-fm="${k}" aria-label="${lab}"><option value="">${todos}</option>${vals.map(v => `<option value="${esc(v)}" ${f[k] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
+  const dif = f.q || f.ger || f.tipo || f.conta || UI.tsapCmd !== 'ZPO', n = AM.filter(viv).length;
+  return `<section class="hud mfil" aria-label="Filtro do motor"><div class="fbar fbt">
+      <label class="fsl fq"><span>Busca</span><input type="search" data-fm="q" value="${esc(f.q)}" placeholder="Contrato, PDV, cliente, rota ou lote" aria-label="Buscar no motor"></label>
+      <div class="fsl"><span>Tipo SAP</span><div class="tsw tsw2" role="group" aria-label="Tipo de contrato no SAP">${['ZPO', 'ZPR', ''].map(k => `<button type="button" class="${UI.tsapCmd === k ? 'on' : ''}" data-tsapc="${k}" aria-pressed="${UI.tsapCmd === k}">${k ? tsapTag({ tipoCt: k }) : 'Todos'}<b class="num">${fmtN(nT(k))}</b></button>`).join('')}</div></div>
+      ${sel('ger', 'Gerência', 'Todas', lista(B.map(r => r.ger), f.ger))}
+      ${sel('tipo', 'Tipo de contrato', 'Todos', lista(B.filter(viv).map(r => r.tipo), f.tipo))}
+      ${sel('conta', 'Conta', 'Todas', lista(B.map(r => r.conta), f.conta))}
+      ${dif ? '<button class="btn sm" type="button" data-act="fmclear">Limpar filtros</button>' : ''}
+    </div><p class="note" style="margin:8px 0 0">${fmtN(n)} ${pl(n, 'contrato', 'contratos')} no filtro, sem os cancelados. O filtro vale para todos os quadros abaixo, para Copiar lotes, Copiar para a ZFI e Baixar planilha.${UI.tsapCmd === 'ZPO' ? ' Começa em ZPO, como o Comando.' : ''}</p></section>`;
+}
 function vMotor() {
   if (!A.length) return `<div class="vh"><div><h1>Motor de auditoria</h1></div></div>` + emptyData();
-  const pr = A.filter(r => r.pronto), bad = A.filter(r => r.fase === 'aberto' && ['sem_ponto', 'sem_prod', 'vencido'].includes(r.ver)), dv = A.filter(r => r.diverg);
-  const tipos = uniq(A.filter(r => r.fase !== 'cancelado').map(r => r.tipoN)).map(t => ({ t, rule: tipoRule(t), n: A.filter(r => r.tipoN === t && r.fase !== 'cancelado').length, lab: A.find(r => r.tipoN === t).tipo })).sort((a, b) => b.n - a.n);
+  const AM = motorL();
+  const pr = AM.filter(r => r.pronto), bad = AM.filter(r => r.fase === 'aberto' && ['sem_ponto', 'sem_prod', 'vencido'].includes(r.ver)), dv = AM.filter(r => r.diverg);
+  const tipos = uniq(AM.filter(r => r.fase !== 'cancelado').map(r => r.tipoN)).map(t => ({ t, rule: tipoRule(t), n: AM.filter(r => r.tipoN === t && r.fase !== 'cancelado').length, lab: AM.find(r => r.tipoN === t).tipo })).sort((a, b) => b.n - a.n);
   const ev = r => { const b = r.ev?.best; if (!b) return '–'; const p = b.pocL[0]; return `<span class="num">${fDs(b.day)}</span><small>${esc(p ? p.poc.replace(/^AMBIENTE - |^GELADO - /, '') : 'sem o ponto')}${p ? ` · ${fmtN(p.k)} de ${fmtN(p.tot)} frentes` : ''}</small>`; };
   const cE = { k: 'ev', l: 'O que a pesquisa mostrou', v: r => r.ev?.best?.day, h: ev };
   const cL = { k: 'lote', l: 'Lote SAP', v: r => r.lot?.lote || '', h: r => r.lot ? `<b class="num">${esc(r.lot.lote)}</b><small>${esc(r.lot.st)}</small>` : '<span class="dim">sem lote</span>' };
   // 004 x 135
-  const c004 = A.filter(r => r.src === '004' && r.fase !== 'cancelado'), so135 = A.filter(r => r.src === '135' || r.src === 'ctl'), semLote = c004.filter(r => !r.lot && (r.criacao || r.ini || 0) > HOJE - 365);
-  const lotAb = A.filter(r => r.lot && r.sap === 'aberto');
-  const apvP = A.filter(r => r.apvPend), cA = { k: 'apvb', l: '', v: r => 0, h: r => `<button class="btn sm" type="button" data-act="apv" data-c2="${esc(r.c)}">Aprovar</button>` };
-  const iceL = A.filter(r => r.fase === 'aberto' && r.ver === 'ice');
+  const c004 = AM.filter(r => r.src === '004' && r.fase !== 'cancelado'), so135 = AM.filter(r => r.src === '135' || r.src === 'ctl'), semLote = c004.filter(r => !r.lot && (r.criacao || r.ini || 0) > HOJE - 365);
+  const lotAb = AM.filter(r => r.lot && r.sap === 'aberto');
+  const apvP = AM.filter(r => r.apvPend), cA = { k: 'apvb', l: '', v: r => 0, h: r => `<button class="btn sm" type="button" data-act="apv" data-c2="${esc(r.c)}">Aprovar</button>` };
+  const iceL = AM.filter(r => r.fase === 'aberto' && r.ver === 'ice');
   const cI = { k: 'ice', l: 'ICE LATAM (não valida)', v: r => r.ev?.ice?.day, h: r => { const d = r.ev.ice, p = d.pocL[0]; return `<span class="num">${fDs(d.day)}</span><small>${esc(p ? p.poc.replace(/^AMBIENTE - |^GELADO - /, '') : '')}${p ? ` · ${fmtN(p.k)} de ${fmtN(p.tot)} frentes` : ''}</small>`; } };
   return `<div class="vh"><div><h1>Motor de auditoria</h1><p>Para cada contrato com ponto (ponta de gôndola, ilha ou pilha, geladeira, rack) o motor procura pesquisas dentro da vigência e confere no SOVI do iRED360 se o ponto aparece com o produto do contrato. Contratos JBP são conferidos pela aderência da rede, na tela JBP. Os outros tipos ficam para validação manual. Ajuste o que vale para cada tipo na tela Regras. Pesquisa ICE LATAM não valida: quando só ela mostra o ponto, o contrato fica em “Ponto só na ICE LATAM”, para você validar no último caso.</p></div></div>
-  <div class="two">
+  ${motorBar(AM)}
+  <div class="two" style="margin-top:16px">
     <section class="hud"><div class="hh"><h3>Prontos para lançar OK no SAP</h3><div class="acts"><button class="btn sm" type="button" data-act="copylotes">Copiar lotes</button><button class="btn sm" type="button" data-act="csv" data-k="pronto">Baixar planilha</button></div></div>
       <p class="note" style="margin:-4px 0 10px">No ZFI00135 esses lotes estão em vermelho: lance a decisão para ficarem verdes. ${pr.length} ${pl(pr.length, 'contrato', 'contratos')}, ${fmtRc(sum(pr, r => r.valor || 0))}.</p>
       ${table('pronto', pr, [cL, C.ct, C.cli, C.tipo, cE, C.val, cA], { sort: { k: 'du', d: 1 }, free: true, empty: 'Nenhum contrato com ponto conferido esperando lançamento.' })}</section>
@@ -1922,7 +1989,7 @@ function vMotor() {
   </div>
   ${apvP.length ? `<section class="hud" style="margin-top:16px"><div class="hh"><h3>Aprovados aqui, falta lançar na ZFI</h3><div class="acts"><button class="btn sm" type="button" data-act="apvcopyall">Copiar para a ZFI</button></div></div>
     ${table('apvp', apvP, [cL, C.ct, C.cli, { k: 'apvc', l: 'Tipo do contrato', v: r => APVC[r.apv.cat] || '', h: r => `<b>${esc(APVC[r.apv.cat] || '–')}</b><small>${esc(r.marca)}</small>` }, { k: 'apvo', l: 'O que ele é', v: r => r.apv.op, h: r => `<b>${esc(r.apv.op)}</b>` }, { k: 'apvl', l: 'Onde deve estar', v: r => r.apv.local, h: r => `<b>${esc(r.apv.local)}</b>` }, { k: 'apve', l: 'Aprovado em', v: r => r.apv.em, h: r => `<span class="num">${fD(r.apv.em)}</span>${r.apv.por ? `<small>${esc(r.apv.por)}</small>` : ''}` }], { sort: { k: 'apve', d: -1 }, free: true })}
-    <p class="note">Saem daqui quando o lote aparecer decidido no ZFI00135 (é só carregar o arquivo de novo).</p></section>` : ''}
+    <p class="note">Saem daqui quando o lote aparecer decidido no ZFI00135 (é só carregar o arquivo de novo). Cada aprovação fica gravada no portal e entra na aba BASE VAL da planilha de controle quando ela é aberta.</p></section>` : ''}
   ${iceL.length ? `<section class="hud" style="margin-top:16px"><div class="hh"><h3>Ponto só na pesquisa ICE LATAM</h3><span class="sub">${iceL.length} em aberto · não valida: use só no último caso</span></div>
     <p class="note" style="margin:-4px 0 10px">A ICE LATAM mostra o ponto com o produto do contrato, mas não conta como conferido. Cobre a pesquisa RED; se o prazo acabar sem ela, abra o contrato e use Aprovar. ${iceL.filter(ultimoCaso).length ? `<b style="color:var(--amber)">${iceL.filter(ultimoCaso).length} já ${iceL.filter(ultimoCaso).length > 1 ? 'estão' : 'está'} no último caso.</b>` : ''}</p>
     ${table('ice', iceL, [C.du, C.ct, C.cli, C.tipo, cI, C.acao, C.val, cA], { sort: { k: 'du', d: 1 }, free: true })}</section>` : ''}
@@ -2533,7 +2600,7 @@ function okApv(c, novo) { // página de sucesso com os dados para a ZFI
   const r = A.find(x => x.c === c), a = APV[c]; if (!r || !a) return;
   $('dlg').innerHTML = `<header><div><p><span class="chip ok plain">Aprovado aqui${novo ? '' : ' em ' + fD(a.em)}${a.por ? ' por ' + esc(a.por) : ''}</span></p><h2 id="dlgT">${esc(r.fant || 'Contrato ' + r.c)}</h2><p>Contrato <b class="num">${esc(r.c)}</b>, PDV <b class="num">${esc(r.pdv)}</b>${r.ger ? ', ' + esc(r.ger) : ''}${r.cid ? ', ' + esc(r.cid) : ''}</p></div><div class="acts"><button class="btn x" type="button" data-act="close" aria-label="Fechar">Fechar</button></div></header>
   <div class="body">
-    <div class="okbig" role="status"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="var(--phos)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><div><b>Contrato aprovado com sucesso</b><p>Para aprovar na ZFI, use os dados abaixo.</p></div></div>
+    <div class="okbig" role="status"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="var(--phos)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><div><b>Contrato aprovado com sucesso</b><p>${PORTAL ? 'Ficou gravado no portal: os outros ADM e a gerência já veem, e a planilha de controle traz para a aba BASE VAL ao ser aberta. ' : 'Ficou gravado só neste computador (o Radar está aberto fora do portal). '}Para aprovar na ZFI, use os dados abaixo.</p></div></div>
     <div class="box zfi"><h4>Para aprovar na ZFI</h4><dl class="kv">
       ${r.lot ? `<dt>Lote</dt><dd><b class="num">${esc(r.lot.lote)}</b><small>${esc(r.lot.st || '')}</small></dd>` : ''}
       <dt>Contrato</dt><dd><b class="num">${esc(r.c)}</b></dd>
@@ -2573,6 +2640,9 @@ let qT = 0;
 document.addEventListener('toggle', e => { if (e.target.matches?.('details[data-jbpe]')) UI.jbpE = e.target.open; }, true);
 document.addEventListener('click', async e => {
   const t = e.target;
+  const sp = $('srcpop');
+  if (sp && !sp.hidden && !t.closest('[data-src]') && (!t.closest('#srcpop') || t.closest('[data-go]'))) sp.hidden = true;
+  const sb = t.closest('[data-src]'); if (sb) { srcPop(sb.dataset.src, sb); return; }
   if (t === $('ov')) { closeC(); return; }
   const a = t.closest('[data-act]');
   if (a) { await act(a.dataset.act, a, e); return; }
@@ -2580,7 +2650,7 @@ document.addEventListener('click', async e => {
   const th = t.closest('th[data-sort]');
   if (th) { const [id, k] = th.dataset.sort.split('|'); const st = UI.sorts[id]; UI.sorts[id] = { k, d: st && st.k === k ? -st.d : (['valor', 'v', 'pes', 'ev'].includes(k) ? -1 : 1) }; const y = $('main').scrollTop; render(); $('main').scrollTop = y; return; }
   const g = t.closest('[data-go]'); if (g) { closeC(); go(g.dataset.go); return; }
-  const tsc = t.closest('[data-tsapc]'); if (tsc) { UI.tsapCmd = tsc.dataset.tsapc; render(); return; }
+  const tsc = t.closest('[data-tsapc]'); if (tsc) { UI.tsapCmd = tsc.dataset.tsapc; const y = $('main').scrollTop; render(); $('main').scrollTop = y; return; }
   const ger = t.closest('[data-ger]'); if (ger) { UI.f = { q: '', ger: ger.dataset.ger, ver: '', tipo: '', conta: '', fase: 'aberto', vig: '', tsap: UI.view === 'cmd' ? UI.tsapCmd : '' }; go('ctr'); return; }
   const bf = t.closest('[data-bf]'); if (bf) { UI.baseF = bf.dataset.bf; render(); return; }
   const mt = t.closest('[data-mt]'); if (mt) { UI.mailT = mt.dataset.mt; render(); return; }
@@ -2594,9 +2664,10 @@ document.addEventListener('click', async e => {
   const jg = t.closest('[data-jg]'); if (jg) { const [g, ym] = jg.dataset.jg.split('|'); UI.jbpM = +ym; UI.jbpG = g === 'BAND' ? '' : g; UI.jbpR = ''; UI.jbpF = 'sem'; render(); toLojas(); return; }
   const c = t.closest('[data-c]'); if (c && !t.closest('#dlg')) { openC(c.dataset.c); return; }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('tr[data-c]')) { openC(e.target.dataset.c); return; } if (e.key === 'Enter' && e.target.matches?.('tr[data-jl],tr[data-jr]')) { e.target.click(); return; } if (e.key === 'Escape') { if (!$('ov').hidden) closeC(); else if (MAP.foco) zoomOut(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('tr[data-c]')) { openC(e.target.dataset.c); return; } if (e.key === 'Enter' && e.target.matches?.('tr[data-jl],tr[data-jr]')) { e.target.click(); return; } if (e.key === 'Escape') { const sp = $('srcpop'); if (sp && !sp.hidden) { sp.hidden = true; return; } if (!$('ov').hidden) closeC(); else if (MAP.foco) zoomOut(); } });
 document.addEventListener('input', e => {
   const el = e.target;
+  if (el.dataset.fm === 'q') { UI.fm.q = el.value; clearTimeout(qT); qT = setTimeout(() => { const y = $('main').scrollTop; render(); $('main').scrollTop = y; const n = document.querySelector('[data-fm=q]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 260); return; }
   if (el.dataset.f === 'q') { UI.f.q = el.value; clearTimeout(qT); qT = setTimeout(() => { render(); const n = document.querySelector('[data-f=q]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 260); }
 });
 document.addEventListener('change', e => {
@@ -2612,6 +2683,7 @@ document.addEventListener('change', e => {
     }
     return;
   }
+  if (el.dataset.fm && el.dataset.fm !== 'q') { UI.fm[el.dataset.fm] = el.value; const y = $('main').scrollTop; render(); $('main').scrollTop = y; return; }
   if (f && f !== 'q') { if (f === 'critG') UI.critG = el.value; else if (f === 'valAno') UI.valAno = el.value; else if (f === 'jbpR' || f === 'jbpG') { UI[f] = el.value; const y = $('main').scrollTop; render(); $('main').scrollTop = y; return; } else UI.f[f] = el.value; render(); return; }
   let changed = false;
   if (el.dataset.r) { const k = el.dataset.r; if (k === 'feriados') R.feriados = el.value.split(/\n+/).map(s => s.trim()).filter(Boolean); else if (k === 'portfolio') R.portfolio = el.value.split(/[,\n]+/).map(s => s.trim()).filter(Boolean); else if (k === 'emb') R.emb = el.checked; else if (k === 'meuEmail') R.meuEmail = el.value.trim(); else if (k === 'ferCid') R.ferCid = el.value.split(/\n+/).map(x => x.trim()).filter(Boolean); else if (k.startsWith('ferUF:')) R.ferUF = { ...(R.ferUF || DEF_FER_UF), [k.slice(6)]: el.value.split(/[,;\s]+/).map(x => x.trim()).filter(isDM) }; else R[k] = Math.max(0, +el.value || 0); changed = true; }
@@ -2642,12 +2714,12 @@ async function act(k, el) {
     case 'pick': $('fin').click(); break;
     case 'close': closeC(); break;
     case 'clearf': UI.f = { q: '', ger: '', ver: '', tipo: '', conta: '', fase: '', vig: '' }; render(); break;
-    case 'csv': { const m = { crit: A.filter(r => r.crit), ctr: filtCtr(), pronto: A.filter(r => r.pronto) }[el.dataset.k] || A; download(`contratos-${el.dataset.k}-${fDs(HOJE).replace('/', '-')}.csv`, csvOf(m)); toast('Planilha baixada.'); break; }
+    case 'csv': { const m = { crit: A.filter(r => r.crit), ctr: filtCtr(), pronto: motorL().filter(r => r.pronto) }[el.dataset.k] || A; download(`contratos-${el.dataset.k}-${fDs(HOJE).replace('/', '-')}.csv`, csvOf(m)); toast('Planilha baixada.'); break; }
     case 'copycrit': { const rs = A.filter(r => r.crit && (!UI.critG || r.ger === UI.critG)).sort((a, b) => a.du - b.du); const ok = await copy(csv([['Vence', 'Dias úteis', 'Contrato', 'PDV', 'Cliente', 'Gerência', 'Rota', 'Tipo', 'Produto', 'Situação', 'O que fazer', 'Valor'], ...rs.map(r => [fD(r.fim), r.du, r.c, r.pdv, r.fant, r.ger, r.rota, r.tipo, r.marca, VER[r.ver]?.l, r.acao, r.valor ?? ''])]).replace(/;/g, '\t')); toast(ok ? `${rs.length} contratos copiados. Cole no Excel.` : 'Não deu para copiar neste navegador.'); break; }
     case 'mailcrit': UI.mailT = 'crit'; go('mail'); break;
     case 'mailrota': UI.mailT = 'rota'; go('mail'); break;
     case 'mailger': UI.mailG = el.dataset.g; UI.mailT = 'aberto'; closeC(); go('mail'); break;
-    case 'copylotes': { const rs = A.filter(r => r.pronto); const ok = await copy(rs.map(r => [r.lot?.lote || '', r.c, r.pdv, r.fant, VER[r.ver].l].join('\t')).join('\n')); toast(ok ? `${rs.length} lotes copiados (lote, contrato, PDV, cliente).` : 'Não deu para copiar.'); break; }
+    case 'copylotes': { const rs = motorL().filter(r => r.pronto); const ok = await copy(rs.map(r => [r.lot?.lote || '', r.c, r.pdv, r.fant, VER[r.ver].l].join('\t')).join('\n')); toast(ok ? `${rs.length} lotes copiados (lote, contrato, PDV, cliente).` : 'Não deu para copiar.'); break; }
     case 'copyrota': { const rs = A.filter(r => r.fase === 'aberto' && r.semRota && ponto(r) && r.ver !== 'futuro').sort((a, b) => (a.du ?? 999) - (b.du ?? 999)); const ok = await copy([['PDV', 'Cliente', 'Gerência', 'Rota', 'Cidade', 'Na base', 'Contrato', 'Tipo', 'Vence'].join('\t'), ...rs.map(r => [r.pdv, r.fant, r.ger, r.rota, r.cid, r.inBase ? 'sim' : 'não', r.c, r.tipo, fD(r.fim)].join('\t'))].join('\n')); toast(ok ? `${rs.length} PDVs copiados. Cole no Excel ou no pedido de programação.` : 'Não deu para copiar.'); break; }
     case 'mailopen': case 'mailcopy': case 'mailrcp': case 'mailsent': {
       const g = UI.mailG, t = UI.mailT, rs = mailRows(g, t), to = mailTo(g), cc = MAILX[g]?.cc || (R.meuEmail ? [R.meuEmail] : []), subj = $('subj')?.value || '';
@@ -2664,6 +2736,7 @@ async function act(k, el) {
     case 'copysum': { const r = A.find(x => x.c === el.dataset.c2); const ok = await copy(resumo(r)); toast(ok ? 'Resumo copiado.' : 'Não deu para copiar.'); break; }
     case 'jbpcsv': { const J = IX?.jbp; if (!J?.lojas.size) { toast('Ainda não há lojas JBP carregadas.'); break; } const ms = J.months, pc = v => v == null ? '' : String(Math.round(v * 1000) / 10).replace('.', ','); const L = jbpLojas().sort((a, b) => a.rede.localeCompare(b.rede, 'pt-BR') || a.f.localeCompare(b.f, 'pt-BR')); download(`jbp-lojas-${fDs(HOJE).replace('/', '-')}.csv`, csv([['Rede', 'PDV', 'Loja', 'Gerência', 'Rota', 'Canal', ...ms.map(ym => ymTxt(ym) + ' (%)'), 'Média (%)', 'Roteirizado'], ...L.map(r => [r.rede, r.p, r.f, r.ger, r.rota, CANL[r.can] || r.can, ...ms.map(ym => pc(r.m[ym]?.v)), pc(r.avg), r.rotAt.length ? r.rotAt.map(x => firstName(x.n)).join(', ') : 'sem rota'])])); toast('Planilha baixada.'); break; }
     case 'jbpsem': { const J = IX?.jbp; if (!J?.lojas.size) { toast('Ainda não há lojas JBP carregadas.'); break; } const sel = jbpSel(); const L = jbpLojas().filter(r => !r.m[sel]).sort((a, b) => a.ger.localeCompare(b.ger, 'pt-BR') || a.f.localeCompare(b.f, 'pt-BR')); const ok = await copy([['PDV', 'Loja', 'Rede', 'Gerência', 'Rota', 'Roteirizado'].join('\t'), ...L.map(r => [r.p, r.f, r.rede, r.ger, r.rota, r.rotAt.length ? r.rotAt.map(x => firstName(x.n)).join(', ') : 'SEM ROTA'].join('\t'))].join('\n')); toast(ok ? `${L.length} lojas sem pesquisa em ${ymTxt(sel)} copiadas. Cole no Excel.` : 'Não deu para copiar.'); break; }
+    case 'fmclear': UI.fm = { q: '', ger: '', tipo: '', conta: '' }; UI.tsapCmd = 'ZPO'; render(); break;
     case 'f135': UI.f = { q: '', ger: '', ver: '', tipo: '', conta: '', fase: '', vig: '' }; break;
     case 'apv': openApv(el.dataset.c2); break;
     case 'apvback': openC($('dlg').dataset.c); break;
@@ -2671,7 +2744,7 @@ async function act(k, el) {
     case 'apvcopy': { const r = A.find(x => x.c === el.dataset.c2); if (!r?.apv) break; const ok = await copy(zfiTxt(r)); toast(ok ? 'Dados da aprovação copiados.' : 'Não deu para copiar.'); break; }
     case 'apvundo': { const c = el.dataset.c2; if (PORTAL) { el.disabled = true; try { const { error } = await SB.from('contratos_aprov').delete().eq('contrato', c); if (error) throw error; } catch (e) { el.disabled = false; toast('Não consegui desfazer no portal: ' + sbErr(e), 6500); break; } } delete APV[c]; lsSet('rc-aprov', APV); analisar(); const y = $('main').scrollTop; render(); $('main').scrollTop = y; openC(c); toast('Aprovação desfeita: o contrato voltou a ficar em aberto.'); break; }
     case 'pubnow': { const m = await publicar(true); if (m != null) await snapSalva(true); break; }
-    case 'apvcopyall': { const rs = A.filter(r => r.apvPend); const ok = await copy([['Lote', 'Contrato', 'PDV', 'Cliente', 'Tipo do contrato', 'O que ele é', 'Onde deve estar', 'Aprovado em'].join('\t'), ...rs.map(r => [r.lot?.lote || '', r.c, r.pdv, r.fant, APVC[r.apv.cat] || '', r.apv.op, r.apv.local, fD(r.apv.em)].join('\t'))].join('\n')); toast(ok ? `${rs.length} ${pl(rs.length, 'aprovação copiada', 'aprovações copiadas')}. Cole no Excel.` : 'Não deu para copiar.'); break; }
+    case 'apvcopyall': { const rs = motorL().filter(r => r.apvPend); const ok = await copy([['Lote', 'Contrato', 'PDV', 'Cliente', 'Tipo do contrato', 'O que ele é', 'Onde deve estar', 'Aprovado em'].join('\t'), ...rs.map(r => [r.lot?.lote || '', r.c, r.pdv, r.fant, APVC[r.apv.cat] || '', r.apv.op, r.apv.local, fD(r.apv.em)].join('\t'))].join('\n')); toast(ok ? `${rs.length} ${pl(rs.length, 'aprovação copiada', 'aprovações copiadas')}. Cole no Excel.` : 'Não deu para copiar.'); break; }
   }
 }
 function confirmInline(el, msg) { if (el.dataset.armed) { delete el.dataset.armed; return true; } el.dataset.armed = 1; const old = el.textContent; el.textContent = msg; setTimeout(() => { if (el.isConnected) { delete el.dataset.armed; el.textContent = old; } }, 4000); return false; }
