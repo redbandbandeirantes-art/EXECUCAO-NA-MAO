@@ -2300,7 +2300,7 @@ function vArq() {
   const f = DS?.files || {};
   const items = EXPECT.map(([k, l, d]) => { const got = Object.values(f).filter(x => x.kind === k || (k === 'mailcom' && x.kind === 'mailctl')); return `<div class="fi ${got.length ? 'on' : ''}"><span class="ic">${got.length ? '✓' : '–'}</span><div><b>${esc(l)}</b><span>${got.length ? got.map(x => `${esc(x.file)}, aba ${esc(x.sheet)}: ${fmtN(x.rows)} linhas, lido em ${new Date(x.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`).join('<br>') : esc(d)}</span></div></div>`; }).join('');
   return `<div class="vh"><div><h1>Arquivos</h1><p>Solte de uma vez a planilha de controle (ou as exportações ZFI004 e ZFI00135), a base de clientes do mês e as exportações do iRED360. ${PORTAL ? 'Os arquivos são lidos aqui no navegador. Depois da leitura, o Radar publica no portal só o resumo de cada contrato, para cada gerência ver os dela.' : 'Os arquivos são lidos aqui no navegador: nada é enviado para a internet.'} Cada arquivo novo substitui o do mesmo tipo e mês.</p></div><div class="acts">${DS ? '<button class="btn" type="button" data-act="wipe">Apagar os dados deste computador</button>' : ''}</div></div>
-  ${PORTAL ? pubBox() : ''}<div class="arq-g"><label class="dz" id="dz" data-act="pick"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="1.5" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg><b>Solte os arquivos aqui</b><span class="muted">ou clique para escolher (.xlsx e .xlsm, pode ser vários de uma vez)</span></label>${roboBox()}</div>
+  ${PORTAL ? pubBox() + planBox() : ''}<div class="arq-g"><label class="dz" id="dz" data-act="pick"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="1.5" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg><b>Solte os arquivos aqui</b><span class="muted">ou clique para escolher (.xlsx e .xlsm, pode ser vários de uma vez)</span></label>${roboBox()}</div>
   <div class="flist">${items}</div>
   ${DS?.lastReport ? `<section class="hud quiet" style="margin-top:16px"><div class="hh"><h3>Última leitura</h3><span class="sub">${new Date(DS.at).toLocaleString('pt-BR')}</span></div><div class="tw free"><table><thead><tr><th>Arquivo</th><th>Aba</th><th>Lido como</th><th class="n">Linhas</th><th class="n">Tempo</th></tr></thead><tbody>${DS.lastReport.map(r => `<tr><td>${esc(r.file)}</td><td>${esc(r.sheet)}</td><td>${esc(KLAB[r.kind] || r.kind)}${r.skip ? ' (repetida, ignorada)' : ''}</td><td class="n num">${fmtN(r.rows)}</td><td class="n num">${r.ms != null ? (r.ms / 1000).toFixed(1) + ' s' : ''}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
 }
@@ -2712,6 +2712,7 @@ document.addEventListener('change', e => {
 async function act(k, el) {
   switch (k) {
     case 'pick': $('fin').click(); break;
+    case 'plancheck': planCarrega(false); break;
     case 'close': closeC(); break;
     case 'clearf': UI.f = { q: '', ger: '', ver: '', tipo: '', conta: '', fase: '', vig: '' }; render(); break;
     case 'csv': { const m = { crit: A.filter(r => r.crit), ctr: filtCtr(), pronto: motorL().filter(r => r.pronto) }[el.dataset.k] || A; download(`contratos-${el.dataset.k}-${fDs(HOJE).replace('/', '-')}.csv`, csvOf(m)); toast('Planilha baixada.'); break; }
@@ -2854,7 +2855,7 @@ function boot(force) {
 const SB_URL = 'https://yvweqpydwxhtziepemhi.supabase.co', SB_KEY = 'sb_publishable_I1Pnft0na_kVQ4-3N1DM-g_vBwG3yAd'; // chave pública (nunca a service_role)
 const SB_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js';
 const PERFIL_ROT = { master: 'ADM Master', admin: 'Administrador' };
-const PUB_KINDS = ['c004', 'l135', 'ctl', 'base', 'bscli', 'estr']; // arquivos que mudam o que as gerências veem
+const PUB_KINDS = ['c004', 'l135', 'ctl', 'base', 'bscli', 'estr', 'rot', 'val', 'prog']; // arquivos que mudam o que as gerências veem
 let SB = null, APVSYNC = 0;
 const EU = { email: '', nome: '', perfil: '' };
 const PUB = { meta: null, busy: false, err: '', aviso: '', apvErr: '' };
@@ -3017,7 +3018,7 @@ function pubBox() {
 // e da base: contratos, lotes, anotações da planilha, validações, base, rota do iRED, e-mails e estrutura.
 // Qualquer ADM Master ou Administrador que abrir o Radar recebe esses dados sozinho. Pesquisas e SOVI vêm do robô.
 const SNAP_PATH = 'acao/radar-dados.json.gz';
-const SNAP_KINDS = ['c004', 'l135', 'ctl', 'val', 'mailcom', 'prog', 'base', 'estr', 'rot', 'bscli'];
+const SNAP_KINDS = ['c004', 'l135', 'ctl', 'val', 'mailcom', 'mailctl', 'prog', 'base', 'estr', 'rot', 'bscli'];
 const SNAP = { busy: false, err: '', carregando: false };
 const gzBlob = async s => new Blob([await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()]);
 const gunzTxt = async b => new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).text();
@@ -3045,6 +3046,64 @@ async function snapSalva(force) {
   } catch (e) { const m = sbErr(e); SNAP.err = /row-level|policy|permission|unauthorized|403/i.test(m) ? 'O portal não deixou guardar os dados: falta rodar no Supabase o arquivo 3_supabase_acao_dados.sql.' : 'Não guardei os dados no portal: ' + m; }
   finally { SNAP.busy = false; if (UI.view === 'arq') render(); }
 }
+// ---------------------------------------------------------------- planilhas do Excel no portal
+// A planilha de controle e a base de pesquisa mandam para o portal, ao salvar, só as abas que o Radar lê
+// (dados/acao/planilhas/<controle|base>/<aba>.xlsx). O Radar aberto pelo portal pega sozinho as abas novas:
+// ao abrir, a cada 5 minutos e quando a aba do navegador volta a ficar visível.
+const PLAN_DIRS = { controle: 'Planilha de controle', base: 'Base de pesquisa' };
+const PLAN_LIDO = 'rc-plan-lido'; // { caminho: data } das abas já lidas neste navegador
+const PLAN = { busy: false, err: '', ult: 0, lista: [] };
+const planAba = n => n.replace(/\.xlsx$/i, '').replace(/_/g, ' ');
+const planNome = (tipo, n) => `${PLAN_DIRS[tipo]} (portal) - ${planAba(n)}.xlsx`;
+async function planCarrega(quieto) {
+  if (!PORTAL || !SB || PLAN.busy || ROBO.carregando || SNAP.carregando || !$('proc').hidden) return;
+  PLAN.busy = true; PLAN.err = ''; if (UI.view === 'arq') render();
+  try {
+    const lido = lsGet(PLAN_LIDO, {}), lista = [], novos = [];
+    for (const tipo of Object.keys(PLAN_DIRS)) {
+      const { data, error } = await SB.storage.from('dados').list('acao/planilhas/' + tipo, { limit: 100 });
+      if (error) throw error;
+      (data || []).filter(o => /\.xlsx$/i.test(o.name || '')).forEach(o => {
+        const em = Date.parse(o.updated_at || o.created_at || '') || 0, path = `acao/planilhas/${tipo}/${o.name}`, nome = planNome(tipo, o.name);
+        // já lida neste navegador, ou já veio nos dados publicados por outro ADM
+        const ja = (lido[path] || 0) >= em || Object.values(DS?.files || {}).some(f => f.file === nome && (f.mod || 0) >= em);
+        const x = { tipo, path, nome, em, ja }; lista.push(x); if (!ja) novos.push(x);
+      });
+    }
+    PLAN.lista = lista; PLAN.ult = Date.now();
+    if (!novos.length) { if (!quieto) toast('O Radar já está com o que foi salvo nas planilhas.', 3500); return; }
+    novos.sort((a, b) => (a.tipo === 'controle' ? 0 : 1) - (b.tipo === 'controle' ? 0 : 1) || a.em - b.em); // controle antes, base depois
+    const files = [];
+    for (const a of novos) {
+      const { data, error } = await SB.storage.from('dados').download(a.path);
+      if (error || !data) throw new Error('não consegui baixar ' + a.nome + (error ? ' (' + sbErr(error) + ')' : ''));
+      files.push(new File([data], a.nome, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', lastModified: a.em }));
+    }
+    toast(`Atualizando com o que foi salvo nas planilhas: ${novos.map(a => planAba(a.path.split('/').pop())).join(', ')}…`, 3500);
+    const ok = await new Promise(res => processFiles(files, res));
+    if (ok) { const l = lsGet(PLAN_LIDO, {}); novos.forEach(a => { l[a.path] = a.em; a.ja = true; }); lsSet(PLAN_LIDO, l); }
+  } catch (e) {
+    const m = sbErr(e);
+    PLAN.err = /row-level|policy|permission|unauthorized|403/i.test(m) ? 'O portal não deixou ler as planilhas: falta rodar no Supabase o arquivo 6_supabase_base.sql.' : 'Não consegui pegar as planilhas do portal: ' + m;
+    if (!quieto) toast(PLAN.err, 6500);
+  }
+  finally { PLAN.busy = false; if (UI.view === 'arq') render(); }
+}
+function planInicio() {
+  planCarrega(true);
+  setInterval(() => { if (!document.hidden) planCarrega(true); }, 5 * 60e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - PLAN.ult > 60e3) planCarrega(true); });
+}
+function planBox() {
+  const L = [...(PLAN.lista || [])].sort((a, b) => a.tipo.localeCompare(b.tipo) || a.path.localeCompare(b.path));
+  const linhas = L.map(x => `<tr><td>${esc(PLAN_DIRS[x.tipo])}</td><td>${esc(planAba(x.path.split('/').pop()))}</td><td>${esc(fDH(x.em))} <span class="muted">(${esc(haQuanto(x.em))})</span></td><td>${x.ja ? '<span class="chip ok">no Radar</span>' : '<span class="chip info">chegando</span>'}</td></tr>`).join('');
+  return `<section class="hud quiet" style="margin-bottom:16px"><div class="hh"><h3>Planilhas salvas no Excel</h3><span class="sub">${PLAN.busy ? 'conferindo…' : PLAN.ult ? 'conferido ' + esc(haQuanto(PLAN.ult)) : ''}</span></div>
+  <p class="muted" style="margin:0 0 10px">A planilha de controle e a base de pesquisa mandam para o portal, quando são salvas, as abas que o Radar usa. O Radar pega sozinho: ao abrir e a cada 5 minutos.</p>
+  ${PLAN.err ? `<p class="pubwarn">${esc(PLAN.err)}</p>` : ''}
+  ${linhas ? `<div class="tw free"><table><thead><tr><th>Planilha</th><th>Aba</th><th>Salva em</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table></div>` : `<p class="muted" style="margin:0">${PLAN.ult ? 'Ainda não chegou nenhuma aba: salve no Excel a planilha de controle ou a base (as que têm a macro do portal).' : 'Conferindo…'}</p>`}
+  <div class="acts" style="margin-top:10px"><button class="btn sm" type="button" data-act="plancheck"${PLAN.busy ? ' disabled' : ''}>Conferir agora</button></div></section>`;
+}
+
 // abre o Radar: se o portal tem dados mais novos que este navegador, baixa e usa
 async function snapCarrega() {
   const sn = snapInfo(); if (!sn || typeof DecompressionStream === 'undefined') return;
@@ -3075,7 +3134,7 @@ async function snapCarrega() {
   render(); boot(false);
   const d = await IDB.get();
   if (d) { DS = d; try { buildIX(); analisar(); } catch (e) { console.error(e); toast('Os dados guardados estão num formato antigo. Carregue os arquivos de novo.'); DS = null; A = []; } render(); }
-  if (PORTAL) { await portalInicio(); roboInicio(); }
+  if (PORTAL) { await portalInicio(); roboInicio(); planInicio(); }
 })();
 
 </script>
