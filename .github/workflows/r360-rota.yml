@@ -68,6 +68,7 @@ jobs:
           const TOKEN = process.env.TELEGRAM_TOKEN || '';
           const EVENTO = process.env.GITHUB_EVENT_NAME || '';
           const PAUSA = +(process.env.PAUSA_MS || 6000);
+          const SITE = /^[\w.-]+\/[\w.-]+$/.test(process.env.GITHUB_REPOSITORY || '') ? `https://${process.env.GITHUB_REPOSITORY.split('/')[0]}.github.io/${process.env.GITHUB_REPOSITORY.split('/')[1]}/` : ''; // endereço do painel
           const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
           const log = (...a) => console.log('[rota]', ...a);
@@ -109,9 +110,9 @@ jobs:
               try { await vai(tipo); } catch (e) { if (tipo !== 'application/json' && /mime|content.?type|415|422/i.test(String(e.corpo || e.message))) await vai('application/octet-stream'); else throw e; }
             },
           };
-          async function responder(chat, texto) { // resposta no Telegram para quem apertou Roteirizar
+          async function responder(chat, texto, teclado) { // resposta no Telegram para quem apertou Roteirizar
             if (!TOKEN || !chat) return;
-            try { await rede(`${TG}/bot${TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: String(chat), text: texto.slice(0, 4000), disable_web_page_preview: true }) }); } catch (e) { log('telegram:', e.message); }
+            try { await rede(`${TG}/bot${TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: String(chat), text: texto.slice(0, 4000), disable_web_page_preview: true, ...(teclado ? { reply_markup: teclado } : {}) }) }); } catch (e) { log('telegram:', e.message); }
           }
           async function avisarAdmins(texto) {
             if (!TOKEN) return;
@@ -149,9 +150,9 @@ jobs:
               const L = XLSX.utils.sheet_to_json(wb.Sheets[nome], { header: 1, raw: true, defval: null });
               for (let h = 0; h < Math.min(L.length, 10); h++) {
                 const H = (L[h] || []).map(norm); if (!['PDV', 'COLABORADOR', 'CANAL', 'ATIVO'].every(c => H.includes(c))) continue;
-                const I = { p: H.indexOf('PDV'), m: H.indexOf('MATRICULA'), c: H.indexOf('CANAL'), d: H.indexOf('DATA'), a: H.indexOf('ATIVO') };
+                const I = { p: H.indexOf('PDV'), m: H.indexOf('MATRICULA'), c: H.indexOf('CANAL'), d: H.indexOf('DATA'), a: H.indexOf('ATIVO'), n: H.indexOf('COLABORADOR'), f: H.indexOf('CLIENTE'), s: H.indexOf('SINCRONIZADO'), nr: H.indexOf('COLABORADOR ROTEIRIZACAO'), dr: H.indexOf('DATA ROTEIRIZACAO') };
                 const linhas = [];
-                for (let i = h + 1; i < L.length; i++) { const r = L[i]; if (!r || r[I.p] == null || r[I.p] === '') continue; linhas.push({ p: so(r[I.p]), m: so(r[I.m]), ap: /PONTUA/.test(norm(r[I.c])), at: /^S/.test(norm(r[I.a])), d: dataDe(r[I.d]) }); }
+                for (let i = h + 1; i < L.length; i++) { const r = L[i]; if (!r || r[I.p] == null || r[I.p] === '') continue; linhas.push({ p: so(r[I.p]), m: so(r[I.m]), ap: /PONTUA/.test(norm(r[I.c])), at: /^S/.test(norm(r[I.a])), d: dataDe(r[I.d]), n: r[I.n], f: r[I.f], sc: /^S/.test(norm(r[I.s])), nr: r[I.nr], dr: diaDe(r[I.dr]) }); }
                 return { bytes: b, linhas };
               }
             }
@@ -163,8 +164,24 @@ jobs:
             const s = String(v || ''); let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
             m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : '';
           }
-          const apDoMes = (rota, dia) => { const c = {}; rota.linhas.forEach(x => { if (x.ap && x.at && (!x.d || x.d.slice(0, 7) >= dia.slice(0, 7))) c[x.p] = (c[x.p] || 0) + 1; }); return c; }; // linhas de Acao pontual por PDV
+          const diaDe = v => v instanceof Date && !isNaN(v) ? `${mesDe(v)}-${String(v.getDate()).padStart(2, '0')}` : dataDe(v); // coluna com hora
+          const curto = s => { const t = String(s == null ? '' : s).trim().toLowerCase().split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)); return t.length > 1 ? t[0] + ' ' + t[t.length - 1] : t[0] || ''; };
+          const doMes = (x, dia) => x.ap && x.at && (!x.d || x.d.slice(0, 7) >= dia.slice(0, 7));
+          // PDV que já está na rota: quem está, quem roteirizou, quando e se já pesquisou. O Radar e o Telegram mostram isso e o ADM confirma se manda mesmo assim
+          function quemEsta(rota, p, dia) {
+            const L = rota.linhas.filter(x => x.p === p && doMes(x, dia)).sort((a, b) => (b.dr || '').localeCompare(a.dr || '')), tx = v => String(v == null ? '' : v).trim().slice(0, 80);
+            return { p, f: tx(L[0] && L[0].f), q: L.length, L: L.slice(0, 5).map(x => ({ m: x.m, n: tx(x.n), nr: tx(x.nr), dr: x.dr || '', sc: x.sc })) };
+          }
+          function txtConfirma(quem, itens) { // texto do Telegram, um bloco por PDV
+            return quem.slice(0, 12).map(w => {
+              const it = itens.find(x => x.p === w.p) || {}, vis = [], L = w.L.filter(x => !vis.includes(x.m) && vis.push(x.m)).slice(0, 3), mesma = w.L.some(x => x.m === it.m);
+              return `\n\n📍 ${w.f ? `${w.f} (${w.p})` : 'PDV ' + w.p}\nJá na rota: ${L.map(x => { const sc = w.L.some(y => y.m === x.m && y.sc); return `${curto(x.n)} ${x.m}`.trim() + (x.nr || x.dr ? `, roteirizado${x.nr ? ' por ' + curto(x.nr) : ''}${x.dr ? ' em ' + br(x.dr).slice(0, 5) : ''}` : '') + (sc ? ', já pesquisado' : ', falta pesquisar'); }).join('\n+ ')}\nVocê mandou: ${`${curto(it.n)} ${it.m || ''}`.trim()} (${mesma ? 'mesma pessoa' : 'outra matrícula'})`;
+            }).join('') + (quem.length > 12 ? `\n\n… e mais ${quem.length - 12}` : '');
+          }
+          const botoes = id => ({ inline_keyboard: [[{ text: '✅ Mandar mesmo assim', callback_data: 'rtf:' + id }, { text: 'Deixar como está', callback_data: 'rtk:' + id }], ...(SITE ? [[{ text: 'Ver no Radar', url: SITE + 'contratos.html?tela=rz' }]] : [])] });
+          const apDoMes = (rota, dia) => { const c = {}; rota.linhas.forEach(x => { if (doMes(x, dia)) c[x.p] = (c[x.p] || 0) + 1; }); return c; }; // linhas de Acao pontual por PDV
           const contaAP = (rota, dia) => { const c = {}; rota.linhas.forEach(x => { if (x.ap && x.at && x.d === dia) c[x.p + '|' + x.m] = (c[x.p + '|' + x.m] || 0) + 1; }); return c; };
+          const guarda = async rota => { try { await guardaRota(rota); return true; } catch (e) { log('guardar a rota:', e.message); return false; } };
           const guardaRota = async rota => { await store.gravar(PASTA + 'Clientes_Associados.xlsx', Buffer.from(rota.bytes), XLSX_MIME); await fechaIndicacoes(rota); };
           const mesDe = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
           const agora = () => process.env.HOJE ? new Date(process.env.HOJE) : new Date();
@@ -200,9 +217,9 @@ jobs:
 
             // alguem roteirizou este PDV no iRED360 depois da ultima atualizacao do Radar: nao manda, senao a rota sai em dobro
             const novo = todos.filter(x => x.k != null && (jaTem[x.p] || 0) > x.k), jaP = [...new Set(novo.map(x => x.p))];
-            const txtJa = () => `${pl(jaP.length, 'o PDV', 'os PDVs')} ${jaP.slice(0, 8).join(', ')}${jaP.length > 8 ? '…' : ''} ${pl(jaP.length, 'ganhou', 'ganharam')} rota nova no iRED360 depois da última atualização do Radar`;
+            const quem = jaP.slice(0, 200).map(p => quemEsta(atual, p, dia)), jaTxt = `${jaP.length} ${pl(jaP.length, 'PDV já está', 'PDVs já estão')} na rota do iRED360: confirme se é para mandar mesmo assim`;
             let itens = todos.filter(x => !novo.includes(x)), faltaP = [], faltaM = [];
-            if (!itens.length) { await guardaRota(atual); throw Object.assign(new Error(`não mandei nada para não roteirizar em dobro: ${txtJa()}. Já atualizei a rota aqui`), { res: { modulo: M.name, dia, mandou: todos.length, subiu: 0, entrou: 0, fora: todos.map(x => x.p), pdvs: [], matriculas: [], ja: jaP } }); }
+            if (!itens.length) { await guarda(atual); throw Object.assign(new Error(jaTxt), { rota: atual, quem, res: { modulo: M.name, dia, mandou: todos.length, subiu: 0, entrou: 0, fora: todos.map(x => x.p), pdvs: [], matriculas: [], ja: jaP, quem } }); }
             for (let volta = 0; ; volta++) {
               await passo(40 + volta * 5, `Subindo a planilha (${itens.length} ${pl(itens.length, 'linha', 'linhas')})`);
               const fd = new FormData(); fd.append('file', new Blob([montaXlsx(itens)], { type: XLSX_MIME }), 'iRED360-template-compartilhar-base.xlsx');
@@ -246,15 +263,16 @@ jobs:
               const dep = contaAP(rota, dia); entrou = Object.entries(quer).reduce((s, [k, n]) => s + Math.max(0, Math.min(n, (dep[k] || 0) - (antes[k] || 0))), 0);
               if (entrou >= itens.length) break;
             }
-            if (rota) await guardaRota(rota);
-            const res = { modulo: M.name, dia, mandou: todos.length, subiu: itens.length, entrou, fora: fora.map(x => x.p), pdvs: faltaP, matriculas: faltaM, ja: jaP };
-            if (caiu && !entrou) throw Object.assign(new Error(caiu + (rota ? '. Conferi e a rota não entrou' : '. Não consegui conferir se entrou: olhe no iRED360 antes de mandar de novo')), { res });
+            const guardou = rota ? await guarda(rota) : true;
+            const res = { modulo: M.name, dia, mandou: todos.length, subiu: itens.length, entrou, fora: fora.map(x => x.p), pdvs: faltaP, matriculas: faltaM, ja: jaP, quem };
+            if (caiu && !entrou) throw Object.assign(new Error(caiu + (rota ? '. Conferi e a rota não entrou' : '. Não consegui conferir se entrou: olhe no iRED360 antes de mandar de novo')), { res, rota: rota || atual });
             const av = [];
-            if (novo.length) av.push(`${novo.length} ${pl(novo.length, 'PDV ficou', 'PDVs ficaram')} de fora para não sair em dobro: ${txtJa()}`);
             const nc = fora.length - novo.length;
             if (nc) av.push(`${nc} ${pl(nc, 'PDV ficou', 'PDVs ficaram')} de fora: o iRED360 não conhece ${[faltaP.length ? 'PDV ' + faltaP.slice(0, 8).join(', ') : '', faltaM.length ? 'matrícula ' + faltaM.slice(0, 8).join(', ') : ''].filter(Boolean).join(' e ')}`);
             if (entrou < itens.length) av.push(entrou ? `o relatório do iRED360 mostrou ${entrou} de ${itens.length} linhas. Confira no portal` : 'o iRED360 confirmou, mas o relatório ainda não mostrou a rota. Atualize daqui a pouco antes de mandar de novo');
-            return { res, txt: `${itens.length} ${pl(itens.length, 'PDV roteirizado', 'PDVs roteirizados')} em ${M.name} para ${br(dia)}`, msg: av.join('. ') || null };
+            if (!guardou) av.push('não consegui guardar a rota nova para o Radar. Clique em Atualizar rota antes de mandar de novo');
+            res.av = av.join('. '); if (jaP.length) av.push(jaTxt); // av = os outros avisos; quem já estava na rota o Radar mostra à parte
+            return { res, quem, rota: rota || atual, txt: `${itens.length} ${pl(itens.length, 'PDV roteirizado', 'PDVs roteirizados')} em ${M.name} para ${br(dia)}`, msg: av.join('. ') || null };
           }
 
           async function main() {
@@ -283,8 +301,12 @@ jobs:
               const tok = await iredLogin();
               if (ped && ped.acao === 'roteirizar') {
                 const r = await roteirizar(tok, ped, passo);
-                await fim({ status: 'ok', txt: r.txt, msg: r.msg, resultado: r.res }); log('pronto:', r.txt, r.msg || '');
-                await responder(ped.chat_id, `✅ ${r.txt}.${r.res.entrou >= r.res.subiu ? ' Conferi no iRED360: entrou tudo.' : ''}${r.msg ? '\n⚠️ ' + r.msg + '.' : ''}`);
+                for (let i = 0; ; i++) {
+                  try { await fim({ status: 'ok', txt: r.txt, msg: r.msg, resultado: r.res }); break; }
+                  catch (e) { log('avisar o Radar:', e.message); if (i >= 3) throw Object.assign(new Error('a rota entrou no iRED360, mas não consegui avisar o Radar. Atualize a rota antes de mandar de novo'), { res: r.res, rota: r.rota }); await espera(PAUSA * (i + 1)); }
+                }
+                log('pronto:', r.txt, r.msg || ''); if (r.res.fora.length) await fechaIndicacoes(r.rota);
+                await responder(ped.chat_id, `✅ ${r.txt}.${r.res.entrou >= r.res.subiu ? ' Conferi no iRED360: entrou tudo.' : ''}${r.res.av ? '\n⚠️ ' + r.res.av + '.' : ''}${r.quem.length ? `\n\n✋ ${pl(r.quem.length, '1 PDV já estava na rota. Confirme', r.quem.length + ' PDVs já estavam na rota. Confirme')} se é para mandar mesmo assim:${txtConfirma(r.quem, ped.itens.map(x => ({ p: so(x.p), m: so(x.m), n: x.n })))}` : ''}`, r.quem.length ? botoes(id) : null);
                 return;
               }
               await passo(45, 'Baixando a rota do iRED360');
@@ -302,10 +324,11 @@ jobs:
                 }
               }
             } catch (e) {
-              const m = e.message || String(e); log('erro:', m);
+              const m = e.message || String(e), ja = !!(e.res && e.res.ja && e.res.ja.length && !e.res.subiu); log(ja ? 'já estava na rota:' : 'erro:', m);
               try { await fim({ status: 'erro', pct: null, txt: 'Não deu certo', msg: m, resultado: e.res || null }); } catch (e2) { log('status:', e2.message); }
-              if (ped && ped.acao === 'roteirizar') await responder(ped.chat_id, `❌ Não consegui roteirizar: ${m}.\nAs indicações voltaram para o Radar, em Roteirização.`);
-              process.exitCode = 1;
+              if (e.rota) await fechaIndicacoes(e.rota); // o banco devolveu as indicacoes: as que ja estao na rota saem da lista
+              if (ped && ped.acao === 'roteirizar') await responder(ped.chat_id, ja ? `✋ Preciso da sua confirmação. ${pl(e.quem.length, 'Este PDV já está', 'Estes PDVs já estão')} na rota:${txtConfirma(e.quem, ped.itens.map(x => ({ p: so(x.p), m: so(x.m), n: x.n })))}\n\nSe mandar, quem já está continua na rota.` : `❌ Não consegui roteirizar: ${m}.\nAs indicações voltaram para o Radar, em Roteirização.`, ja ? botoes(id) : null);
+              if (!ja) process.exitCode = 1;
             }
           }
           main().catch(e => { console.error(e); process.exitCode = 1; });
