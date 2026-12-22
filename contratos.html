@@ -74,6 +74,7 @@ button.src:focus-visible{outline:2px solid var(--ion);outline-offset:2px}
 .rail{position:fixed;top:var(--top);left:0;bottom:0;width:var(--rail);z-index:15;display:flex;flex-direction:column;gap:2px;padding:10px 8px;border-right:1px solid var(--line);background:rgba(4,10,22,.82);overflow-y:auto}
 .rail button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px;border:0;border-radius:10px;background:none;color:var(--txt2);cursor:pointer;font-size:12px;font-weight:600;line-height:1.1;text-align:center}
 .rail button svg{width:22px;height:22px}
+.rail .lb{font-size:11px;letter-spacing:-.1px;white-space:nowrap}
 .rail button:hover{color:var(--txt);background:rgba(79,227,255,.07)}
 .rail button.on{color:var(--ion);background:rgba(79,227,255,.12);box-shadow:inset 3px 0 0 var(--ion)}
 .rail .badge{position:absolute;top:4px;right:10px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--ember);color:#fff;font:700 11px/19px var(--disp);box-shadow:0 0 10px rgba(255,59,84,.6)}
@@ -105,6 +106,7 @@ main:focus{outline:none}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .kpi{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(7,19,41,.7);cursor:pointer;text-align:left;color:inherit;min-width:0}
 .kpi:hover{border-color:var(--line2);background:rgba(12,34,70,.7)}
+.kpi[aria-pressed=true]{border-color:var(--ion);background:rgba(79,227,255,.1)}
 .kpi .rg{flex:none}
 .kpi b{display:block;font:600 26px/1 var(--disp);font-variant-numeric:tabular-nums}
 .kpi span{display:block;font-size:13px;color:var(--txt2);margin-top:4px;line-height:1.25}
@@ -214,6 +216,7 @@ main:focus{outline:none}
 .fbt .fq{flex:1 1 240px;min-width:200px}.fbt .fq input[type=search]{width:100%;min-width:0;flex:none}
 .tw{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:calc(100vh - 290px)}
 .tw.free{max-height:none}
+.tw.apt th,.tw.apt td{padding-left:7px;padding-right:7px}.tw.apt th{white-space:normal;vertical-align:bottom}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 th{position:sticky;top:0;z-index:1;background:#0a1d3b;color:var(--txt2);font-weight:600;font-size:12.5px;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line2);white-space:nowrap;cursor:pointer;user-select:none}
 th.n,td.n{text-align:right}
@@ -478,9 +481,50 @@ textarea.inp{width:100%;min-height:72px;resize:vertical}
 .gate b{font:600 22px/1.25 var(--disp);color:#e9f9ff}
 .gate p{margin:0;color:var(--txt2)}
 .gate a.btn{text-decoration:none}
+.gform{display:flex;flex-direction:column;gap:12px;width:min(360px,calc(100vw - 48px));text-align:left;margin-top:4px}
+.gform label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--txt2)}
+.gform .inp{width:100%;min-height:42px;font-size:15px}
+.gform .btn.pri{justify-content:center;min-height:42px}
+.gform .gerr{color:var(--ember);font-size:13.5px;font-weight:600}
+.gform .gerr[hidden]{display:none}
+.gform .gou{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}
 .pubst{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 .pubwarn{margin:0 0 12px;padding:10px 12px;border:1px solid rgba(255,194,75,.45);border-radius:10px;background:var(--warn-bg);color:var(--amber);font-size:14px}
 .pubbox .acts a.btn{text-decoration:none}
+.rail .badge.w{background:var(--amber);color:#1d1400;box-shadow:0 0 10px rgba(255,194,75,.5)}
+.rzav{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border:1px solid var(--line2);border-radius:4px 14px 4px 14px;background:rgba(9,26,54,.6)}
+.rzav>div{flex:1 1 320px}
+.rzav b{display:block;font:600 18px/1.25 var(--disp)}
+.rzav span{font-size:14px;color:var(--txt2)}
+.rzav.ok{border-color:rgba(54,245,176,.5);background:var(--ok-bg)}
+.rzav.crit{border-color:rgba(255,59,84,.6);background:var(--crit-bg)}
+.rzav.warn{border-color:rgba(255,194,75,.5);background:var(--warn-bg)}
+.lk{padding:0;border:0;background:none;color:var(--ion);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(79,227,255,.35);text-underline-offset:2px}.lk:hover{text-decoration-color:currentColor}
+.grp .lk{margin-left:10px;font:600 13px var(--body)}
+.pvc{display:block}.pvc+.pvc{margin-top:6px}.pvc em{font-style:normal;font-size:12.5px;color:var(--txt2)}.pvc .lk{font-weight:500;color:var(--txt2)}.pvc .lk:hover{color:var(--ion)}
+.wpq{display:block;max-width:250px;line-height:1.35}
+.rzh3{margin:0 0 8px;font:600 18px/1.2 var(--disp)}
+.semcur tbody tr{cursor:default}
+.rzmodo{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt2)}
+.rzmodo select{min-height:32px;padding:4px 8px;font-size:13px}
+.rzck{width:20px;height:20px;margin:2px 0;accent-color:var(--ion);cursor:pointer}
+.rzq{width:240px;max-width:100%;min-height:34px;padding:5px 8px;font-size:13px}
+.rzbar{position:sticky;bottom:-32px;z-index:3;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;margin-top:12px;padding:12px 14px;border:1px solid var(--ion);border-radius:12px;background:#0a1d3b;box-shadow:0 -10px 24px rgba(3,8,20,.55)}
+.rzbar .rzt{flex:1 1 230px;align-self:center}
+.rzbar .rzt b{display:block;font:600 18px/1.2 var(--disp)}
+.rzbar .rzt span{font-size:13px;color:var(--txt2)}.rzbar .rzt b span{font-size:inherit;color:inherit}
+.rzbar em{font-style:normal;font-weight:600;color:var(--amber)}
+.rzbar .fsl{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:700;color:var(--txt2)}
+.rzcx{margin:0 0 16px;border-color:rgba(54,245,176,.5)}
+.rzcx ul{list-style:none;margin:0;padding:0}
+.rzcx li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(190px,auto);gap:10px 18px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.rzcx li:first-child{border-top:0;padding-top:0}.rzcx li:last-child{padding-bottom:0}
+.rzcx b{display:block;font-weight:600;font-size:15px}.rzcx small{display:block;font-size:12.5px;color:var(--txt2);line-height:1.4}
+.cxq .muted{font-size:12.5px}.cxo{color:var(--txt)!important}.cxe{text-align:right}.cxe .acts{justify-content:flex-end;margin-top:6px}
+.rznl{display:grid;gap:6px;font-size:14px;color:var(--txt2)}
+.rzbad{margin:0;color:var(--ember);border-color:rgba(255,59,84,.45);background:var(--crit-bg)}
+.rzhist{margin-top:16px}.rzhist summary{cursor:pointer;font:600 16px var(--disp)}.rzhist .tw{margin-top:10px}.rzhist tbody tr{cursor:default}
+@media (max-width:760px){.rzbar{position:static}.rzbar .acts{width:100%}.rzbar .btn{flex:1 1 auto;justify-content:center}.rzcx li{grid-template-columns:1fr}.cxe{text-align:left}.cxe .acts{justify-content:flex-start}}
 @media (max-width:760px){.who .me{display:none}.top.portal .clock{display:none}}
 </style>
 </head>
@@ -832,15 +876,22 @@ function mkProc(kind, ctx) {
       header(m) { H = m; I = { pv: col('PV'), f: col('FANTASIA'), g: col('GERENCIA'), s: col('SUPERVISÃO', 'SUPERVISAO'), r: col('ROTA'), m: col('MATRICULA'), seg: col('SEGMENTO'), end: col('ENDEREÇO', 'ENDERECO'), b: col('BAIRRO'), cid: col('CIDADE'), lat: col('Latitude [Geografia]', 'LATITUDE'), lng: col('Longitude [Geografia]', 'LONGITUDE'), pq: col('PESQUISADO') }; out.base = out.base || {}; },
       row(r) { const p = pdvKey(r[I.pv]); if (!p || p.length < 5) return; out.base[p] = { f: sv(r[I.f]), g: sv(r[I.g]), s: sv(r[I.s]), r: sv(r[I.r]), m: sv(r[I.m]), seg: sv(r[I.seg]), end: sv(r[I.end]), b: sv(r[I.b]), cid: sv(r[I.cid]), lat: coord(r[I.lat]), lng: coord(r[I.lng]), pq: sv(r[I.pq]) }; }
     };
-    case 'rot': return {
-      header(m) { H = m; I = { r: col('rota'), m: col('matricula'), n: col('colaborador'), pv: col('pdv'), cli: col('cliente'), mun: col('municipio'), lat: col('latitude'), lng: col('longitude'), canal: col('canal'), d: col('data'), at: col('ativo'), mr: col('matricula_roteirizacao', 'matricula roteirizacao'), nr: col('colaborador_roteirizacao', 'colaborador roteirizacao'), dr: col('data_roteirizacao', 'data roteirizacao'), mod: col('MODULO') }; out.rot = out.rot || {}; },
-      row(r) {
-        const p = pdvKey(r[I.pv]); if (!p || p.length < 5) return; const ro = sv(r[I.r]); if (!ro && !sv(r[I.n])) return;
-        const a = out.rot[p] || (out.rot[p] = []);
-        const o = { r: ro, m: sv(r[I.m]), n: sv(r[I.n]), at: /^s/i.test(sv(r[I.at])), d: toDay(r[I.d]), nr: sv(r[I.nr]), dr: toDay(sv(r[I.dr]).slice(0, 10)), mod: I.mod >= 0 ? sv(r[I.mod]) : '', cli: sv(r[I.cli]), mun: sv(r[I.mun]), lat: coord(r[I.lat]), lng: coord(r[I.lng]) };
-        if (!a.some(x => x.r === o.r && x.m === o.m)) a.push(o);
-      }
-    };
+    case 'rot': { // cada arquivo traz a rota do mês inteira: vindo mais de um (controle, base, robô), fica só o mais novo
+      const M = {}; let n = 0, ult = 0, direto = false;
+      return {
+        // a base tem duas colunas DATA: a primeira é da planilha de vocês e a última é a do iRED360 (dia da rota)
+        header(m, raw) { H = m; I = { r: col('rota'), m: col('matricula'), n: col('colaborador'), pv: col('pdv'), cli: col('cliente'), mun: col('municipio'), lat: col('latitude'), lng: col('longitude'), canal: col('canal'), d: (raw || []).map(nrm).lastIndexOf('DATA'), at: col('ativo'), mr: col('matricula_roteirizacao', 'matricula roteirizacao'), nr: col('colaborador_roteirizacao', 'colaborador roteirizacao'), dr: col('data_roteirizacao', 'data roteirizacao'), mod: col('MODULO'), sc: col('sincronizado') }; direto = !('CHAVE' in m) && I.mod < 0; },
+        row(r) {
+          const p = pdvKey(r[I.pv]); if (!p || p.length < 5) return; const ro = sv(r[I.r]); if (!ro && !sv(r[I.n])) return;
+          // o módulo vem no fim do canal ("SUPERMERCADO (AS 5-19CK) - AÇÃO PONTUAL"), igual à coluna MODULO da planilha de controle
+          const cn = nrm(sv(r[I.canal]) + ' ' + (I.mod >= 0 ? sv(r[I.mod]) : '')), mod = /PONTUA|ACOES COMERCIAIS/.test(cn) ? 'Ação pontual' : /\bICE\b/.test(cn) ? 'ICE LATAM' : 'RED';
+          const dt = sv(r[I.dr]), q = /^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(dt), dr = toDay(dt.slice(0, 10)), h = q ? new Date(+q[3], +q[2] - 1, +q[1], +q[4], +q[5], +(q[6] || 0)).getTime() : dr != null ? dr * 864e5 : 0;
+          if (h > ult) ult = h; n++;
+          (M[p] || (M[p] = [])).push({ r: ro, m: sv(r[I.m]), n: sv(r[I.n]), at: /^s/i.test(sv(r[I.at])), sc: /^s/i.test(sv(r[I.sc])), d: toDay(r[I.d]), nr: sv(r[I.nr]), dr, mod, cli: sv(r[I.cli]), mun: sv(r[I.mun]), lat: coord(r[I.lat]), lng: coord(r[I.lng]) });
+        },
+        // ref = de quando é a rota: a data do arquivo, se ele veio direto do iRED360; a última roteirização que aparece nele, se é a aba de uma planilha (ela pode ter sido salva hoje com a rota da semana passada)
+        finish() { const inf = { ref: direto ? ctx.fileDate || ult : ult, ult, direto, n }; if (out.rot && (out.rotInfo?.ref || 0) > inf.ref) { this.skip = true; return; } out.rot = M; out.rotInfo = inf; }
+      }; }
     case 'prog': return {
       header(m) { H = m; I = { mes: col('MÊS', 'MES'), pv: col('PV'), f: col('FANTASIA'), sol: col('SOLICITANTE'), d: col('DATA'), r: col('ROTEIRIZAÇÃO', 'ROTEIRIZACAO') }; out.prog = out.prog || []; },
       row(r) { const p = pdvKey(r[I.pv]); if (!p) return; out.prog.push({ pdv: p, f: sv(r[I.f]), sol: sv(r[I.sol]), d: toDay(r[I.d]), r: sv(r[I.r]) }); }
@@ -954,7 +1005,7 @@ async function processAll(files, want, post, keep, codes) {
       ctx.want = s.size ? s : null;
     }
     seenKind[j.kind] = j.b.file.name;
-    ctx.fileName = j.b.file.name;
+    ctx.fileName = j.b.file.name; ctx.fileDate = j.b.file.lastModified || 0;
     const sst = await j.b.getSST();
     const pr = mkProc(j.kind, ctx); if (!pr) continue;
     let i = -1, hdrDone = false;
@@ -966,7 +1017,8 @@ async function processAll(files, want, post, keep, codes) {
       pr.row(r);
     }, p => post({ t: 'step', file: j.b.file.name, sheet: j.sheet.name, kind: j.kind, p }));
     if (pr.finish) pr.finish();
-    report.push({ file: j.b.file.name, sheet: j.sheet.name, kind: j.kind, rows: n, ms: Date.now() - t0 });
+    if (j.kind === 'rot' && !pr.skip) report.forEach(x => { if (x.kind === 'rot') x.skip = true; }); // a rota deste arquivo é a mais nova
+    report.push({ file: j.b.file.name, sheet: j.sheet.name, kind: j.kind, rows: n, ms: Date.now() - t0, ...(pr.skip ? { skip: true } : {}) });
   }
   return { data: ctx.out, report };
 }
@@ -1010,7 +1062,11 @@ const sum = (a, f) => a.reduce((s, x) => s + (f ? f(x) : x), 0);
 // ---------------------------------------------------------------- datas (dias desde 1970, UTC)
 const dayOf = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5);
 const dObj = d => new Date(d * 864e5);
-const PORTAL = location.protocol !== 'file:'; // aberto do portal (http/https) ou como arquivo no computador
+const LOCAL = location.protocol === 'file:'; // aberto como arquivo no computador
+let PORTAL = !LOCAL; // ligado ao portal: no site, sempre; no computador, depois de entrar com o login do painel
+const SITE = 'https://redbandbandeirantes-art.github.io/EXECUCAO-NA-MAO/';
+const irPara = p => (LOCAL ? SITE : './') + p; // os links do painel também funcionam com o arquivo aberto do computador
+const APVK = () => LOCAL && PORTAL ? 'rc-aprov-portal' : 'rc-aprov'; // no computador, as aprovações do portal não apagam as que foram feitas sem ele
 const HOJE = (() => { const n = new Date(); return dayOf(n.getFullYear(), n.getMonth() + 1, n.getDate()); })();
 const fD = d => { if (d == null) return '–'; const x = dObj(d); return String(x.getUTCDate()).padStart(2, '0') + '/' + String(x.getUTCMonth() + 1).padStart(2, '0') + '/' + x.getUTCFullYear(); };
 const fDs = d => { if (d == null) return '–'; const x = dObj(d); return String(x.getUTCDate()).padStart(2, '0') + '/' + String(x.getUTCMonth() + 1).padStart(2, '0'); };
@@ -1182,15 +1238,33 @@ const IDB = {
   async put(v) { try { const db = await this.open(); await new Promise((ok, ko) => { const t = db.transaction('ds', 'readwrite'); t.objectStore('ds').put(v, 'ds'); t.oncomplete = ok; t.onerror = () => ko(t.error); }); return true; } catch (e) { console.warn(e); return false; } },
   async del() { try { const db = await this.open(); await new Promise(ok => { const t = db.transaction('ds', 'readwrite'); t.objectStore('ds').delete('ds'); t.oncomplete = ok; t.onerror = ok; }); } catch (e) { } }
 };
+const ROTV = 3; // leitura da aba Clientes Associados: a 2 trouxe o módulo e se a pesquisa foi feita; a 3, o dia da rota e de quando ela é
+const rotRef = d => d?.rot && (d.files?.rot?.v || 0) >= ROTV ? d.rotInfo?.ref || 0 : -1; // de quando é a rota que está nos dados
+// memória da rota (nomes, quem fez a última Ação pontual do PDV, última linha de cada contrato): junta duas, ficando com o mais novo
+function memJunta(a, b) {
+  const o = { g: { ...(a?.g || {}), ...(b?.g || {}) }, ap: { ...(a?.ap || {}) }, c: { ...(a?.c || {}) } };
+  Object.entries(b?.ap || {}).forEach(([p, x]) => { if (!o.ap[p] || (x[1] || 0) >= (o.ap[p][1] || 0)) o.ap[p] = x; });
+  Object.entries(b?.c || {}).forEach(([c, x]) => { const y = o.c[c]; if (!y || x[0] > y[0] || (x[0] === y[0] && (x[4] || 0) >= (y[4] || 0))) o.c[c] = x; });
+  return o;
+}
+function memRota(d) {
+  const n = { g: {}, ap: {}, c: {} };
+  Object.entries(d.rot || {}).forEach(([p, L]) => L.forEach(x => { const m = soMat(x.m); if (!m) return; if (x.n) n.g[m] = x.n; if (x.at && x.mod === MODAP && (!n.ap[p] || (x.dr || 0) >= n.ap[p][1])) n.ap[p] = [m, x.dr || 0]; }));
+  return memJunta(d.rotMem, n);
+}
 const compTag = n => /ICE/i.test(n) ? 'ICE' : /GPS|PESQUISA.?COMPLETA/i.test(n) ? 'GPS' : 'RED';
 function mergeDS(old, nw, report) {
   const d = old ? { ...old } : {};
-  for (const k of ['c004', 'l135', 'ctl', 'val', 'mailctl', 'mailcom', 'prog', 'base', 'estr', 'rot']) if (nw[k]) d[k] = nw[k];
+  for (const k of ['c004', 'l135', 'ctl', 'val', 'mailctl', 'mailcom', 'prog', 'base', 'estr']) if (nw[k]) d[k] = nw[k];
+  if (nw.rot) {
+    if (rotRef(d) > (nw.rotInfo?.ref || 0)) { d.rotVelha = nw.rotInfo?.ref || 1; report.forEach(r => { if (r.kind === 'rot') r.skip = true; }); } // o Radar já tem uma rota mais nova que a deste arquivo
+    else { d.rot = nw.rot; d.rotInfo = nw.rotInfo || {}; d.rotVelha = 0; d.rotMem = memRota(d); }
+  } else d.rotVelha = 0;
   if (nw.bscli) d.bscli = Object.assign({}, d.bscli || {}, nw.bscli);
   if (nw.sovi) d.sovi = (d.sovi || []).filter(o => !nw.sovi.some(n => n.mod === o.mod && n.months.some(m => o.months.includes(m)))).concat(nw.sovi);
   if (nw.comp) d.comp = (d.comp || []).filter(o => !nw.comp.some(n => compTag(n.name) === compTag(o.name) && n.months.some(m => o.months.includes(m)))).concat(nw.comp);
   const files = { ...(d.files || {}) }; const now = Date.now();
-  report.forEach(r => { if (r.skip) return; const k = r.kind + (r.kind === 'sovi' || r.kind === 'comp' ? ':' + r.file : ''); files[k] = { kind: r.kind, file: r.file, sheet: r.sheet, rows: r.rows, at: now }; });
+  report.forEach(r => { if (r.skip) return; const k = r.kind + (r.kind === 'sovi' || r.kind === 'comp' ? ':' + r.file : ''); files[k] = { kind: r.kind, file: r.file, sheet: r.sheet, rows: r.rows, at: now }; if (r.kind === 'rot') files[k].v = ROTV; });
   // tira registros de SOVI/completa que foram substituídos
   for (const k in files) { const f = files[k]; if (f.kind === 'sovi' && !(d.sovi || []).some(s => s.name === f.file)) delete files[k]; if (f.kind === 'comp' && !(d.comp || []).some(s => s.name === f.file)) delete files[k]; }
   d.files = files; d.at = now;
@@ -1372,7 +1446,7 @@ function analisar() {
       cons: k?.cons || es?.v || '', supN: k?.supN || es?.sn || '', gcN: k?.gcN || es?.gn || '', seg: ct.seg || k?.seg || b?.seg || '', ka: k?.ka || '',
       tipo: ct.tipo || t?.descr || (ct.tipoCt === 'ZPR' && ct.desc) || ct.prodZ || '', marca: ct.marca || t?.esp || ct.prodZ || '', emb: ct.emb || '', valor: ct.valor, conta: ct.conta || '', tipoCt: ct.tipoCt || '', usuario: ct.usuario || '', criacao: ct.criacao,
       ini: ct.ini ?? t?.ini ?? null, fim: ct.fim ?? t?.venc ?? null, stDoc: ct.stDoc || '', stAud: ct.stAud || t?.resSap || '', obsSap: ct.obs || '', sopag: ct.sopag, vsopag: ct.vsopag, dsopag: ct.dsopag, pago: ct.pago || '', noPrazo: ct.noPrazo || '',
-      lot, lots: IX.lots.get(ct.c) || [], ctl: t || null, val: val || null, inBase: !!b, rot, rotAt: rot.filter(x => x.at), prog: IX.prog.get(pdv) || null,
+      lot, lots: IX.lots.get(ct.c) || [], ctl: t || null, val: val || null, inBase: !!b, rot, rotAt: rotPdv(rot), prog: IX.prog.get(pdv) || null,
     };
     r.tipoN = nrm(r.tipo); r.marcaN = nrm(r.marca);
     r.rule = tipoRule(r.tipoN); r.mr = marcaRule(r.marcaN); r.embMl = R.emb ? embInfo(r.emb) : null;
@@ -1425,14 +1499,66 @@ function analisar() {
     r.crit = r.fase === 'aberto' && r.du != null && r.du <= R.antecedencia && r.du >= -R.janela && ver !== 'futuro';
     r.velho = r.fase === 'aberto' && r.du != null && r.du < -R.janela;
     r.pronto = r.fase === 'aberto' && (ver === 'ok' || ver === 'ressalva');
-    r.semRota = !r.rotAt.length;
-    // o que fazer
-    r.acao = acaoDe(r);
+    r.semRota = !r.rotAt.some(x => x.vale);
     r.note = NOTES[r.c] || '';
     out.push(r);
   });
+  rotMemo(out);
+  out.forEach(r => { r.rz = rzDe(r); r.acao = acaoDe(r); }); // roteirização e o que fazer
   A = out;
 }
+// ---------------------------------------------------------------- roteirização (aba Clientes Associados do iRED360)
+// Mesma regra da aba ENVIOS da planilha de controle: Ação pontual se o PDV está nesse módulo; senão, RED; senão, sem rota.
+// A rota ICE LATAM não valida contrato, então sozinha não conta. A linha fica "sincronizado = Sim" quando a pesquisa dela foi feita.
+const MODAP = 'Ação pontual';
+const rotNova = () => (DS?.files?.rot?.v || 0) >= ROTV;
+const rotViva = x => x.d == null || ymOf(x.d) >= ymOf(HOJE); // a rota vale até o último dia do mês dela; virou o mês, não vale mais
+const soMat = m => String(m ?? '').replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+/, '');
+const RZ_NAO = /^JBP|ESPACO PLUS|^META|PLAN ACELER|EXECUCAO/; // tipos que não costumam ir para a rota de Ação pontual
+// Ação pontual do PDV vista por um contrato. Uma pesquisa vale para todos os contratos do PDV, então não importa quantas linhas ele tem na rota.
+function apEstado(r, L) { // L = linhas de Ação pontual do PDV no mês; f = já pesquisado
+  if (!L.length) return null;
+  const F = L.filter(x => x.sc), ini = r.ini ?? r.criacao, val = F.some(x => ini == null || x.dr == null || x.dr >= ini);
+  // a pesquisa feita é de uma linha de antes do contrato e já roteirizaram de novo: a visita que vale é a que falta
+  const nova = !val && L.some(x => !x.sc && (r.criacao == null || x.dr == null || x.dr >= r.criacao));
+  const f = F.length && !nova ? 1 : 0, P = f ? F : L.filter(x => !x.sc);
+  return { f, P, antes: !!f && !val, dr: Math.max(0, ...P.map(x => x.dr || 0)) || null };
+}
+// guarda, por contrato em aberto, quem estava na rota e se já pesquisou: é o que sobra quando o mês vira e a rota do iRED360 zera
+function rotMemo(rs) {
+  const mem = DS.rotMem || (DS.rotMem = { g: {}, ap: {}, c: {} }), novo = {}, nova = rotNova();
+  rs.forEach(r => {
+    if (r.fase !== 'aberto') return; const a = mem.c?.[r.c]; if (a) novo[r.c] = a; if (!nova) return;
+    const ap = r.rot.filter(x => x.at && x.mod === MODAP); if (!ap.length) return;
+    const ym = Math.max(...ap.map(x => ymOf(x.d ?? HOJE))), e = apEstado(r, ap.filter(x => ymOf(x.d ?? HOJE) === ym)), x = e.P[0];
+    if (x && (!a || ym >= a[0])) novo[r.c] = [ym, soMat(x.m), x.n, e.f, e.dr || 0];
+  });
+  mem.c = novo;
+}
+function rotPdv(L, pri = MODAP) { // uma linha por pessoa e rota; em cada módulo: q = vezes roteirizado, f = pesquisas feitas, dr = última roteirização
+  const m = new Map();
+  (L || []).filter(x => x.at && rotViva(x)).forEach(x => {
+    const k = x.r + '|' + x.m; let o = m.get(k); if (!o) m.set(k, o = { r: x.r, m: x.m, n: x.n, mods: {} });
+    const y = o.mods[x.mod] || (o.mods[x.mod] = { q: 0, f: 0, dr: null }); y.q++; if (x.sc) y.f++; if (x.dr != null && (y.dr == null || x.dr > y.dr)) y.dr = x.dr;
+  });
+  const out = [...m.values()]; out.forEach(o => { o.vale = Object.keys(o.mods).some(k => k !== 'ICE LATAM'); });
+  return out.sort((a, b) => (a.mods[pri] ? 0 : a.vale ? 1 : 2) - (b.mods[pri] ? 0 : b.vale ? 1 : 2));
+}
+function rzDe(r) { // st: ap (o PDV está na Ação pontual), red (só no RED), sem (sem rota), nd (falta ler a aba)
+  if (!rotNova()) return { st: 'nd', L: [], q: 0, f: 0 };
+  const e = apEstado(r, r.rot.filter(x => x.at && x.mod === MODAP && rotViva(x)));
+  if (e) {
+    const M = new Map(); e.P.forEach(x => { const k = x.r + '|' + x.m, y = M.get(k); if (!y) M.set(k, { r: x.r, m: x.m, n: x.n, vale: true, mods: { [MODAP]: { q: 1, f: e.f, dr: x.dr } } }); else if ((x.dr || 0) > (y.mods[MODAP].dr || 0)) y.mods[MODAP].dr = x.dr; });
+    return { st: 'ap', L: [...M.values()], q: 1, f: e.f, antes: e.antes };
+  }
+  const red = r.rotAt.filter(y => y.mods.RED), m = r.fase === 'aberto' ? DS.rotMem?.c?.[r.c] : null; // redF: o RED deste mês já passou no PDV
+  return { st: red.length ? 'red' : 'sem', L: red, q: 0, f: 0, redF: red.length > 0 && red.every(y => y.mods.RED.f >= y.mods.RED.q), mem: m ? { ym: m[0], m: m[1], n: m[2], f: m[3], dr: m[4] || null, venceu: m[0] < ymOf(HOJE) } : null };
+}
+const apTxt = z => z.f ? 'já pesquisado' : 'falta pesquisar'; // uma visita basta, mesmo que o PDV tenha várias linhas
+const apQuem = z => { const p = z.L.filter(x => z.f ? x.mods[MODAP].f : x.mods[MODAP].f < x.mods[MODAP].q); return firstName((p[0] || z.L[0])?.n); };
+const apFeita = r => r.rz?.st === 'ap' && r.rz.f > 0;
+const memFeita = r => r.rz?.mem?.f ? r.rz.mem : null; // já pesquisado na Ação pontual, numa rota que venceu ou de onde ele saiu
+const apFoi = r => apFeita(r) || !!memFeita(r), apFoiQuem = r => memFeita(r) ? firstName(memFeita(r).n) : apQuem(r.rz);
 const mesesTxt = l => !l.length ? '' : l.length === 1 ? ymTxt(l[0]) : l.length === 2 ? ymTxt(l[0]) + ' e ' + ymTxt(l[1]) : ymTxt(l[0]) + ' a ' + ymTxt(l[l.length - 1]);
 // pesquisa ICE LATAM: não valida; vira aviso para o último caso (prazo no fim ou vigência acabada)
 const iceSemSovi = r => r.pes.filter(p => /ICE/.test(p.src) && !(r.ev?.dias || []).some(d => d.ice && d.day === p.d));
@@ -1442,7 +1568,17 @@ function iceAcao(r) {
   if (ultimoCaso(r)) return `Último caso: sem pesquisa RED que valide, a ICE LATAM de ${dI} mostra o ponto. Se for usar, valide manualmente (Aprovar)`;
   if (bst) return `Pedir nova pesquisa RED (a de ${fDs(bst.day)} não mostrou o ponto). A ICE LATAM de ${dI} mostra, mas não vale`;
   if (pesV.length) return `Carregar o SOVI da pesquisa de ${fDs(pesV[pesV.length - 1].d)}. A ICE LATAM de ${dI} mostra o ponto, mas não vale`;
-  return `${r.semRota ? (r.inBase ? 'Roteirizar o PDV no iRED360' : 'Programar rota: PDV fora da base de pesquisa') : `Cobrar a pesquisa RED de ${firstName(r.rotAt[0]?.n) || 'quem tem o PDV na rota'}`}. A ICE LATAM de ${dI} mostra o ponto, mas não vale`;
+  return `${cobrar(r)}. A ICE LATAM de ${dI} mostra o ponto, mas não vale`;
+}
+// quem precisa pesquisar (ou o que conferir) quando o contrato ainda não tem pesquisa RED na vigência
+function cobrar(r) {
+  const z = r.rz, mf = memFeita(r);
+  if (rzEnv(r)) return 'Esperar aparecer na rota: já foi mandado ao iRED360';
+  if (mf) return `Conferir no iRED360 a foto da Ação pontual de ${mesYm(mf.ym)} (${firstName(mf.n)} já pesquisou)`;
+  if (r.semRota) return r.inBase ? 'Roteirizar o PDV no iRED360' : 'Programar rota: PDV fora da base de pesquisa';
+  if (z?.st === 'red' && z.redF && rzViva(r)) return 'Roteirizar na Ação pontual: o RED deste mês já passou no PDV';
+  if (z?.st === 'ap') return z.f ? `Conferir no iRED360 a foto da Ação pontual (${apQuem(z)} já pesquisou${z.f < z.q ? `, ${z.f} de ${z.q}` : ''})` : `Cobrar a pesquisa de Ação pontual de ${apQuem(z) || 'quem tem o PDV na rota'}`;
+  return `Cobrar a pesquisa${z?.st === 'red' ? ' RED' : ''} de ${firstName(r.rotAt.find(x => x.vale)?.n) || 'quem tem o PDV na rota'}`;
 }
 function acaoDe(r) {
   if (r.rule.key === 'jbp' && r.fase === 'aberto') {
@@ -1463,11 +1599,11 @@ function acaoDe(r) {
   switch (r.ver) {
     case 'ok': return r.lot ? `Lançar OK no SAP (lote ${r.lot.lote})` : 'Lançar OK no SAP';
     case 'ressalva': return 'Lançar OK no SAP e registrar a ressalva';
-    case 'sem_ponto': case 'sem_prod': return r.du != null && r.du >= 0 ? 'Pedir nova pesquisa antes do vencimento ou reprovar' : 'Reprovar no SAP';
+    case 'sem_ponto': case 'sem_prod': return apFoi(r) ? `Antes de reprovar, conferir no iRED360 a foto da Ação pontual (${apFoiQuem(r)} já pesquisou)` : r.du != null && r.du >= 0 ? 'Pedir nova pesquisa antes do vencimento ou reprovar' : 'Reprovar no SAP';
     case 'ice': return iceAcao(r);
-    case 'vencido': { const si = iceSemSovi(r); return si.length ? `Último caso: teve pesquisa ICE LATAM em ${si.map(p => fDs(p.d)).join(', ')}. Carregue o SOVI ICE para ver se tem o ponto; se não, reprovar no SAP` : 'Reprovar no SAP (sem pesquisa na vigência)'; }
+    case 'vencido': { const si = iceSemSovi(r); return si.length ? `Último caso: teve pesquisa ICE LATAM em ${si.map(p => fDs(p.d)).join(', ')}. Carregue o SOVI ICE para ver se tem o ponto; se não, reprovar no SAP` : apFoi(r) ? `Antes de reprovar, conferir no iRED360 a foto da Ação pontual (${apFoiQuem(r)} já pesquisou)` : 'Reprovar no SAP (sem pesquisa na vigência)'; }
     case 'pesq': return 'Carregar o SOVI do dia da pesquisa ou conferir a foto no iRED360';
-    case 'aguardando': { const si = iceSemSovi(r); return (r.semRota ? (r.inBase ? 'Roteirizar o PDV no iRED360' : 'Programar rota: PDV fora da base de pesquisa') : `Cobrar a pesquisa de ${firstName(r.rotAt[0]?.n) || 'quem tem o PDV na rota'}`) + (si.length ? ` (a ICE LATAM de ${si.map(p => fDs(p.d)).join(', ')} não vale)` : ''); }
+    case 'aguardando': { const si = iceSemSovi(r); return cobrar(r) + (si.length ? ` (a ICE LATAM de ${si.map(p => fDs(p.d)).join(', ')} não vale)` : ''); }
     case 'manual': return 'Validar manualmente e lançar no SAP';
     case 'futuro': return 'Aguardar o início da vigência';
     default: return 'Conferir as datas do contrato';
@@ -1483,6 +1619,7 @@ const IC = {
   alert: '<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',
   doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
   cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  pin: '<path d="M12 21.5c4.4-4.6 7-8.2 7-11.8A7 7 0 005 9.7c0 3.6 2.6 7.2 7 11.8z"/><path d="M8.9 9.8l2.2 2.2 4-4.2"/>',
   route: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h6.5"/>',
   coin: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
@@ -1492,14 +1629,15 @@ const IC = {
   ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 };
 const ico = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const VIEWS = [['cmd', 'Comando', 'radar'], ['crit', 'Críticos', 'alert'], ['ctr', 'Contratos', 'doc'], ['motor', 'Motor', 'cpu'], ['jbp', 'JBP', 'jbp'], ['base', 'Base e rota', 'route'], ['valor', 'Valores', 'coin'], ['mail', 'E-mails', 'mail'], '-', ['regras', 'Regras', 'sliders'], ['arq', 'Arquivos', 'upload']];
-const UI = { view: lsGet('rc-view', 'cmd'), tsapCmd: 'ZPO', fm: { q: '', ger: '', tipo: '', conta: '' }, f: { q: '', ger: '', ver: '', tipo: '', conta: '', fase: 'aberto', vig: '' }, sorts: {}, mailG: '', mailT: 'crit', baseF: 'semrota', critG: '', valAno: '', jbpM: 0, jbpR: '', jbpG: '', jbpF: 'todas', jbpE: false };
+const VIEWS = [['cmd', 'Comando', 'radar'], ['crit', 'Críticos', 'alert'], ['ctr', 'Contratos', 'doc'], ['rz', '<span class="lb">Roteirização</span>', 'pin'], ['motor', 'Motor', 'cpu'], ['jbp', 'JBP', 'jbp'], ['base', 'Base e rota', 'route'], ['valor', 'Valores', 'coin'], ['mail', 'E-mails', 'mail'], '-', ['regras', 'Regras', 'sliders'], ['arq', 'Arquivos', 'upload']];
+const UI = { view: lsGet('rc-view', 'cmd'), tsapCmd: 'ZPO', fm: { q: '', ger: '', tipo: '', conta: '' }, f: { q: '', ger: '', ver: '', tipo: '', conta: '', fase: 'aberto', vig: '' }, sorts: {}, mailG: '', mailT: 'crit', baseF: 'semrota', critG: '', rz: { q: '', ger: '', quem: '', st: '', vig: 'viva', tsap: 'ZPO' }, rzs: { on: {}, m: {}, modo: '', dia: '', outra: '' }, valAno: '', jbpM: 0, jbpR: '', jbpG: '', jbpF: 'todas', jbpE: false };
+{ const t = new URLSearchParams(location.search).get('tela'); if (t && VIEWS.some(v => v[0] === t)) UI.view = t; } // link do aviso do Telegram: abre direto na tela
 if (!VIEWS.some(v => v[0] === UI.view)) UI.view = 'cmd';
 
 // ---------------------------------------------------------------- moldura
 function renderRail() {
-  const nc = A.filter(r => r.crit).length;
-  $('rail').innerHTML = VIEWS.map(v => v === '-' ? '<hr>' : `<button type="button" data-go="${v[0]}" class="${UI.view === v[0] ? 'on' : ''}" aria-current="${UI.view === v[0] ? 'page' : 'false'}">${ico(v[2])}${v[1]}${v[0] === 'crit' && nc ? `<span class="badge">${nc}</span>` : ''}</button>`).join('');
+  const nc = A.filter(r => r.crit).length, rm = rzMes(), nz = rm?.ind || rm?.fila.length || 0;
+  $('rail').innerHTML = VIEWS.map(v => v === '-' ? '<hr>' : `<button type="button" data-go="${v[0]}" class="${UI.view === v[0] ? 'on' : ''}" aria-current="${UI.view === v[0] ? 'page' : 'false'}">${ico(v[2])}${v[1]}${v[0] === 'crit' && nc ? `<span class="badge">${nc}</span>` : v[0] === 'rz' && nz ? `<span class="badge ${rm.ind ? '' : 'w'}" title="${rm.ind ? 'A gerência indicou: roteirizar ou não' : 'PDVs que precisam de rota de Ação pontual'}">${nz}</span>` : ''}</button>`).join('');
 }
 let SRCI = {};
 const fDH = ms => { if (!ms) return '–'; const d = new Date(ms); return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
@@ -1549,7 +1687,7 @@ function tick() { const n = new Date(); $('clk').textContent = n.toLocaleTimeStr
 function go(v) { UI.view = v; lsSet('rc-view', v); render(); $('main').scrollTop = 0; }
 function render() {
   renderRail(); renderSrcs();
-  const fn = { cmd: vCmd, crit: vCrit, ctr: vCtr, motor: vMotor, jbp: vJbp, base: vBase, valor: vValor, mail: vMail, regras: vRegras, arq: vArq }[UI.view] || vCmd;
+  const fn = { cmd: vCmd, crit: vCrit, ctr: vCtr, rz: vRz, motor: vMotor, jbp: vJbp, base: vBase, valor: vValor, mail: vMail, regras: vRegras, arq: vArq }[UI.view] || vCmd;
   $('main').innerHTML = fn();
   if (UI.view === 'cmd') mountMap();
   if (UI.view === 'mail') mountMail();
@@ -1564,8 +1702,23 @@ async function copy(text, html) {
 }
 function download(name, text, type = 'text/csv;charset=utf-8') { const b = new Blob(['﻿' + text], { type }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 const csv = rows => rows.map(r => r.map(v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\r\n');
-const CSVCOLS = [['Contrato', r => r.c], ['PDV', r => r.pdv], ['Cliente', r => r.fant], ['Razão social', r => r.razao], ['Gerência', r => r.ger], ['Supervisão', r => r.sup], ['Rota', r => r.rota], ['Cidade', r => r.cid], ['Tipo', r => r.tipo], ['Produto', r => r.marca], ['Embalagem', r => r.emb], ['Início', r => fD(r.ini)], ['Fim', r => fD(r.fim)], ['Dias úteis', r => r.du], ['Situação', r => VER[r.ver]?.l], ['Fase', r => FASE[r.fase]], ['Lote SAP', r => r.lot?.lote || ''], ['Status SAP', r => r.lot?.st || ''], ['Resultado SAP', r => r.stAud], ['Pesquisas na vigência', r => r.pes.map(p => fDs(p.d) + (p.src === 'ICE' ? ' (ICE)' : '')).join(' ')], ['Na base', r => r.inBase ? 'sim' : 'não'], ['Roteirizado', r => r.rotAt.map(x => x.n + ' (' + x.r + ')').join(', ')], ['O que fazer', r => r.acao], ['Valor', r => r.valor == null ? '' : String(r.valor).replace('.', ',')], ['Conta', r => r.conta], ['Tipo SAP', r => r.tipoCt], ['Anotação', r => r.note], ['Aprovado aqui em', r => r.apv ? fD(r.apv.em) : ''], ['Aprovado por', r => r.apv?.por || ''], ['Tipo do contrato (aprovação)', r => r.apv ? APVC[r.apv.cat] || '' : ''], ['O que ele é (ZFI)', r => r.apv?.op || ''], ['Onde deve estar (ZFI)', r => r.apv?.local || '']];
+const CSVCOLS = [['Contrato', r => r.c], ['PDV', r => r.pdv], ['Cliente', r => r.fant], ['Razão social', r => r.razao], ['Gerência', r => r.ger], ['Supervisão', r => r.sup], ['Rota', r => r.rota], ['Cidade', r => r.cid], ['Tipo', r => r.tipo], ['Produto', r => r.marca], ['Embalagem', r => r.emb], ['Início', r => fD(r.ini)], ['Fim', r => fD(r.fim)], ['Dias úteis', r => r.du], ['Situação', r => VER[r.ver]?.l], ['Fase', r => FASE[r.fase]], ['Lote SAP', r => r.lot?.lote || ''], ['Status SAP', r => r.lot?.st || ''], ['Resultado SAP', r => r.stAud], ['Pesquisas na vigência', r => r.pes.map(p => fDs(p.d) + (p.src === 'ICE' ? ' (ICE)' : '')).join(' ')], ['Na base', r => r.inBase ? 'sim' : 'não'], ['Roteirizado', r => r.rotAt.map(x => x.n + ' (' + x.r + ')').join(', ')], ['O que fazer', r => r.acao], ['Valor', r => r.valor == null ? '' : String(r.valor).replace('.', ',')], ['Conta', r => r.conta], ['Tipo SAP', r => r.tipoCt], ['Anotação', r => r.note], ['Aprovado aqui em', r => r.apv ? fD(r.apv.em) : ''], ['Aprovado por', r => r.apv?.por || ''], ['Tipo do contrato (aprovação)', r => r.apv ? APVC[r.apv.cat] || '' : ''], ['O que ele é (ZFI)', r => r.apv?.op || ''], ['Onde deve estar (ZFI)', r => r.apv?.local || ''], ['Roteirização', r => rzTxt(r)], ['Pesquisa da Ação pontual', r => r.fase === 'aberto' && r.rz.st === 'ap' ? apTxt(r.rz) : ''], ['Quem pesquisa a Ação pontual', r => r.fase === 'aberto' && r.rz.st === 'ap' ? r.rz.L.map(x => `${x.n} (${x.r})`).join(', ') : ''], ['Roteirizado na Ação pontual em', r => r.fase === 'aberto' && r.rz.st === 'ap' ? fD(Math.max(...r.rz.L.map(x => x.mods[MODAP].dr || 0)) || null) : ''], ['Precisa roteirizar', r => r.fase === 'aberto' && naFila(r) ? (rzNao(r) ? 'conferir: ' + rzNao(r) : 'sim: ' + rzPq(r)) : '']];
 const csvOf = rows => csv([CSVCOLS.map(c => c[0]), ...rows.map(r => CSVCOLS.map(c => c[1](r)))]);
+// Roteirização: o contrato em aberto está na rota de Ação pontual do iRED360?
+const RZF = { ap: ['Na Ação pontual', r => r.rz.st === 'ap'], falta: ['Na Ação pontual, falta pesquisar', r => r.rz.st === 'ap' && !r.rz.f && !r.pronto], tem: ['Na Ação pontual, já pesquisado', r => r.rz.st === 'ap' && (r.rz.f > 0 || r.pronto)], fora: ['Fora da Ação pontual', r => r.rz.st === 'red' || r.rz.st === 'sem'], red: ['Só no RED', r => r.rz.st === 'red'], sem: ['Sem rota', r => r.rz.st === 'sem'], fila: ['Precisa roteirizar', r => naFila(r) && !rzNao(r)], passa: ['Passa do mês, vai precisar de rota nova', r => passaMes(r)] };
+const rzTxt = r => r.fase !== 'aberto' ? '' : rzEnv(r) ? 'Mandado ao iRED360' : ({ ap: 'Ação pontual', red: 'Só no RED', sem: 'Sem rota' })[r.rz.st] || '';
+const rzChip = r => {
+  const z = r.rz, quem = L => esc(uniq(L.map(x => firstName(x.n)).filter(Boolean)).slice(0, 2).join(', '));
+  if (r.fase !== 'aberto') return '<span class="dim" title="Só mostro a roteirização dos contratos em aberto">–</span>';
+  if (z.st === 'nd') return '<span class="dim" title="Falta ler a aba Clientes Associados da base de pesquisa">–</span>';
+  const en = rzEnv(r); if (en) return `<span class="chip info">Mandado ao iRED360</span><small>${rtViva(en) ? 'o robô está subindo' : 'em ' + esc(quando(en.fim_em)) + ', falta aparecer na rota'}</small>`;
+  if (z.st === 'sem') return `<span class="chip crit">Sem rota</span><small>${r.inBase ? 'está na base de pesquisa' : 'fora da base de pesquisa'}</small>`;
+  if (z.st === 'red') return `<span class="chip warn">Só no RED</span><small>${quem(z.L)}</small>`;
+  return `<span class="chip ${z.f ? 'ok' : 'info'}">Ação pontual</span><small>${apTxt(z)}: ${quem(z.L)}${z.antes ? '<br><span style="color:var(--amber)">rota de antes do contrato: confira a data</span>' : ''}</small>`;
+};
+// quem tem o PDV na rota e em que módulo (dossiê, Base e rota, JBP e e-mail)
+const rotMods = (x, fd) => ['Ação pontual', 'RED', 'ICE LATAM', ''].filter(k => x.mods[k]).map(k => { const y = x.mods[k], ex = [y.dr != null ? 'desde ' + fd(y.dr) : '', k === MODAP ? apTxt(y) : ''].filter(Boolean).join(', '); return [k, ex].filter(Boolean).join(' '); }).join('; ');
+const quemPesq = r => r.rotAt.filter(x => x.vale).map(x => `${firstName(x.n)} (${x.r}${x.mods[MODAP] ? ', Ação pontual' : ''})`).join(', ');
 const verChip = r => `<span class="chip ${VER[r.ver]?.c || 'off'}">${esc(VER[r.ver]?.l || r.ver)}</span>`;
 // ZPO e ZPR com cores diferentes (o tipo de contrato do SAP)
 const tsapTag = r => r.tipoCt ? `<span title="Tipo de contrato no SAP" style="display:inline-block;padding:0 5px;margin-right:6px;border-radius:5px;font:700 10px/16px ui-monospace,Consolas,monospace;color:#fff;background:${r.tipoCt === 'ZPR' ? '#7B61FF' : r.tipoCt === 'ZPO' ? '#1592B0' : '#6B7399'}">${esc(r.tipoCt)}</span>` : '';
@@ -1582,7 +1735,7 @@ function table(id, rows, cols, opt = {}) {
   const sorted = rows.slice().sort((a, b) => { const x = col.v(a), y = col.v(b); if (x == null || x === '') return 1; if (y == null || y === '') return -1; return (typeof x === 'string' ? x.localeCompare(y, 'pt-BR', { numeric: true }) : x - y) * st.d; });
   const max = opt.max || 600;
   const rowsH = (opt.group ? groupRows(sorted, opt.group, cols.length) : sorted.slice(0, max).map(r => trOf(r, cols, opt.at))).join('');
-  return `<div class="tw ${opt.free ? 'free' : ''}"><table><thead><tr>${cols.map(c => `<th scope="col" data-sort="${id}|${c.k}" class="${c.n ? 'n' : ''}" ${c.k === st.k ? `data-dir="${st.d > 0 ? 'asc' : 'desc'}"` : ''}>${c.l}</th>`).join('')}</tr></thead><tbody>${rowsH || `<tr><td colspan="${cols.length}" class="empty">${opt.empty || 'Nada por aqui.'}</td></tr>`}</tbody></table></div>${sorted.length > max && !opt.group ? `<p class="note">Mostrando ${fmtN(max)} de ${fmtN(sorted.length)}. Use a busca ou os filtros para achar o resto.</p>` : ''}`;
+  return `<div class="tw ${opt.free ? 'free' : ''}${cols.length > 10 ? ' apt' : ''}"><table><thead><tr>${cols.map(c => `<th scope="col" data-sort="${id}|${c.k}" class="${c.n ? 'n' : ''}" ${c.k === st.k ? `data-dir="${st.d > 0 ? 'asc' : 'desc'}"` : ''}>${c.l}</th>`).join('')}</tr></thead><tbody>${rowsH || `<tr><td colspan="${cols.length}" class="empty">${opt.empty || 'Nada por aqui.'}</td></tr>`}</tbody></table></div>${sorted.length > max && !opt.group ? `<p class="note">Mostrando ${fmtN(max)} de ${fmtN(sorted.length)}. Use a busca ou os filtros para achar o resto.</p>` : ''}`;
 }
 const trOf = (r, cols, at) => `<tr ${at ? at(r) : `data-c="${esc(r.c)}"`} tabindex="0">${cols.map(c => `<td class="${c.n ? 'n' : ''}">${c.h(r)}</td>`).join('')}</tr>`;
 function groupRows(rows, g, n) { const out = []; g.forEach(([lab, f, cls]) => { const sub = rows.filter(f); if (!sub.length) return; out.push(`<tr class="grp ${cls || ''}"><td colspan="${n}">${lab} <span class="muted">(${sub.length})</span></td></tr>`); sub.forEach(r => out.push(trOf(r, g.cols))); }); return out; }
@@ -1593,6 +1746,7 @@ const C = {
   ger: { k: 'ger', l: 'Gerência', v: r => r.ger + r.rota, h: r => `<b>${esc(r.ger || '–')}</b><small>${esc(r.rota ? 'rota ' + r.rota : '')}</small>` },
   tipo: { k: 'tipo', l: 'Contrato de', v: r => r.tipo + r.marca, h: r => `<b>${esc(r.tipo || '–')}</b><small>${tsapTag(r)}${esc([r.marca !== r.tipo ? r.marca : '', r.embMl ? r.emb : ''].filter(Boolean).join(', '))}</small>` },
   vig: { k: 'fim', l: 'Vigência', v: r => r.fim, h: r => `<span class="num">${fDs(r.ini)} a ${fDs(r.fim)}</span><small>${esc(String(r.fim != null ? dObj(r.fim).getUTCFullYear() : ''))}</small>` },
+  rz: { k: 'rz', l: 'Roteirização', v: r => r.fase !== 'aberto' || r.rz.st === 'nd' ? null : ({ sem: 0, red: 1 })[r.rz.st] ?? (!r.rz.f ? 2 : r.rz.f < r.rz.q ? 3 : 4), h: rzChip },
   pes: { k: 'pes', l: 'Pesquisa na vigência', v: r => r.pes.length ? r.pes[r.pes.length - 1].d : null, h: r => `<span class="num">${pesTxt(r)}</span>` },
   ver: { k: 'ver', l: 'Situação', v: r => r.ver, h: r => verChip(r) + (r.diverg ? '<small style="color:var(--amber)">diverge do SAP</small>' : '') },
   fase: { k: 'fase', l: 'SAP', v: r => r.fase + r.sap, h: faseChip },
@@ -1635,6 +1789,8 @@ function tsapSw() {
   const n = k => A.filter(r => r.fase === 'aberto' && (!k || (r.tipoCt || '') === k)).length, sem = A.filter(r => r.fase === 'aberto' && !r.tipoCt).length;
   return `<div class="tsw" role="group" aria-label="Tipo de contrato no SAP"><span>Contratos em aberto</span>${['ZPO', 'ZPR', ''].map(k => `<button type="button" class="${UI.tsapCmd === k ? 'on' : ''}" data-tsapc="${k}" aria-pressed="${UI.tsapCmd === k}">${k ? tsapTag({ tipoCt: k }) : 'Todos'}<b class="num">${fmtN(n(k))}</b></button>`).join('')}${UI.tsapCmd && sem ? `<em>${fmtN(sem)} sem tipo no SAP ${pl(sem, 'aparece', 'aparecem')} só em Todos</em>` : ''}</div>`;
 }
+let TRAZ = false; // ligado ao portal e ainda sem nenhum contrato neste navegador
+const trazendo = () => TRAZ && PORTAL && !A.length;
 function vCmd() {
   const AA = AC(), TS = UI.tsapCmd ? ' ' + UI.tsapCmd : '';
   const ab = AA.filter(r => r.fase === 'aberto'), crit = AA.filter(r => r.crit), pr = AA.filter(r => r.pronto);
@@ -1644,7 +1800,7 @@ function vCmd() {
   const v = rs => sum(rs, r => r.valor || 0);
   const has = !!DS && A.length;
   const kp = (go, p, col, n, lab, sub) => `<button class="kpi" type="button" data-go="${go}">${ring(p, col)}<div><b class="num">${has ? fmtN(n) : '–'}</b><span>${lab}</span>${sub ? `<em>${sub}</em>` : ''}</div></button>`;
-  const head = has ? `Hoje, ${fD(HOJE)}: ${fmtN(ab.length)} ${pl(ab.length, 'contrato' + TS + ' em aberto', 'contratos' + TS + ' em aberto')} somando ${fmtRc(v(ab))}. ${crit.length ? `${fmtN(crit.length)} ${pl(crit.length, 'vence', 'vencem')} em até ${R.antecedencia} dias úteis` : 'Nenhum vence nos próximos dias úteis'}${pr.length ? ` e ${fmtN(pr.length)} já ${pl(pr.length, 'pode', 'podem')} ser ${pl(pr.length, 'lançado', 'lançados')} como OK.` : '.'}` : 'Solte aqui os arquivos do SAP, a base de clientes e as exportações do iRED360. Tudo é lido neste computador.';
+  const head = has ? `Hoje, ${fD(HOJE)}: ${fmtN(ab.length)} ${pl(ab.length, 'contrato' + TS + ' em aberto', 'contratos' + TS + ' em aberto')} somando ${fmtRc(v(ab))}. ${crit.length ? `${fmtN(crit.length)} ${pl(crit.length, 'vence', 'vencem')} em até ${R.antecedencia} dias úteis` : 'Nenhum vence nos próximos dias úteis'}${pr.length ? ` e ${fmtN(pr.length)} já ${pl(pr.length, 'pode', 'podem')} ser ${pl(pr.length, 'lançado', 'lançados')} como OK.` : '.'}` : trazendo() ? 'Buscando os contratos no portal…' : 'Solte aqui os arquivos do SAP, a base de clientes e as exportações do iRED360. Tudo é lido neste computador.';
   const ger = uniq(ab.map(r => r.ger).filter(Boolean)).map(g => { const rs = ab.filter(r => r.ger === g); return { g, n: rs.length, c: rs.filter(r => r.crit).length, ok: rs.filter(r => r.pronto).length, w: rs.filter(r => ['aguardando', 'pesq', 'ice'].includes(r.ver)).length, bad: rs.filter(r => ['sem_ponto', 'sem_prod', 'vencido', 'jbp_baixo'].includes(r.ver)).length, m: rs.filter(r => ['manual', 'jbp', 'jbp_dados'].includes(r.ver)).length }; }).sort((a, b) => b.c - a.c || b.n - a.n);
   const mxg = Math.max(1, ...ger.map(x => x.n));
   const nxt = ab.filter(r => r.du != null && r.du >= 0 && r.ver !== 'futuro').sort((a, b) => a.du - b.du || (b.valor || 0) - (a.valor || 0)).slice(0, 40);
@@ -1657,6 +1813,7 @@ function vCmd() {
   const valRows = vk.map(k => ({ k, rs: ab.filter(r => r.ver === k) })).filter(x => v(x.rs) > 0).map(x => ({ lab: VER[x.k].l, segs: [{ v: v(x.rs), c: CV[x.k] }], tt: `<b>${VER[x.k].l}</b><br>${fmtR(v(x.rs))} em ${x.rs.length} ${pl(x.rs.length, 'contrato', 'contratos')}` }));
   return `
   <div class="vh"><div><h1>Comando</h1><p>${head}</p>${has ? tsapSw() : ''}</div><div class="acts">${has ? `<button class="btn" type="button" data-go="crit">${ico('alert', 18)} Ver críticos</button><button class="btn" type="button" data-go="mail">${ico('mail', 18)} Avisar gerências</button>` : `<button class="btn pri" type="button" data-act="pick">${ico('upload', 18)} Escolher arquivos</button>`}</div></div>
+  ${has ? rzAviso('cmd') : ''}
   <div class="kpis">
     ${kp('ctr', audit, 'var(--ion)', ab.length, 'Contratos em aberto', has ? `${fmtRc(v(ab))} · ${Math.round(audit * 100)}% do ano já auditado` : '')}
     ${kp('crit', ab.length ? crit.length / ab.length : 0, 'var(--ember)', crit.length, `Vencem em até ${R.antecedencia} dias úteis`, has ? `${fmtRc(v(crit))} em risco` : '')}
@@ -1673,7 +1830,7 @@ function vCmd() {
       <div class="mapside" id="mapSide"></div>
     </section>
     <div class="grid" style="align-content:start">
-      ${has ? '' : `<section class="hud"><div class="hh"><h3>Para começar</h3></div><p class="muted" style="margin:0 0 10px">Solte de uma vez, em qualquer lugar da tela:</p><ul class="start">${EXPECT.filter(x => ['c004', 'base', 'sovi', 'comp'].includes(x[0])).map(x => `<li><b>${esc(x[1])}</b><span>${esc(x[2])}</span></li>`).join('')}</ul><button class="btn pri" type="button" data-act="pick" style="margin-top:12px">${ico('upload', 18)} Escolher arquivos</button><p class="note">Nada sai deste computador: os arquivos são lidos aqui mesmo, no navegador.</p></section>`}
+      ${has ? '' : trazendo() ? `<section class="hud"><div class="hh"><h3>Trazendo os dados do portal…</h3></div><p class="muted" style="margin:0">Contratos, base, rotas e as pesquisas do robô chegam sozinhos. Neste navegador é a primeira vez, então leva cerca de 1 ou 2 minutos. Depois abre na hora.</p></section>` : `<section class="hud"><div class="hh"><h3>Para começar</h3></div>${LOCAL && !PORTAL ? '<p class="muted" style="margin:0 0 10px">Entre com o login do painel e os dados vêm sozinhos:</p><button class="btn pri" type="button" data-act="entrar" style="margin:0 0 16px">Entrar no portal</button>' : ''}<p class="muted" style="margin:0 0 10px">${LOCAL && !PORTAL ? 'Ou solte os arquivos' : 'Solte de uma vez'}, em qualquer lugar da tela:</p><ul class="start">${EXPECT.filter(x => ['c004', 'base', 'sovi', 'comp'].includes(x[0])).map(x => `<li><b>${esc(x[1])}</b><span>${esc(x[2])}</span></li>`).join('')}</ul><button class="btn pri" type="button" data-act="pick" style="margin-top:12px">${ico('upload', 18)} Escolher arquivos</button><p class="note">Nada sai deste computador: os arquivos são lidos aqui mesmo, no navegador.</p></section>`}
       <section class="hud" ${has ? '' : 'hidden'}><div class="hh"><h3>Gerências</h3><span class="sub">em aberto, críticos à direita</span></div>
         <div class="tele">${ger.length ? ger.map(x => `<button class="tl" type="button" data-ger="${esc(x.g)}"><b>${esc(x.g.replace('GC. ', ''))}</b><span class="bar" style="width:${Math.max(8, x.n / mxg * 100)}%">${[[x.ok, CV.ok], [x.w, CV.aguardando], [x.bad, CV.sem_ponto], [x.m, CV.manual]].map(([n, c]) => n ? `<i style="flex:${n};background:${c}"></i>` : '').join('')}</span><small class="${x.c ? 'c' : ''}">${x.n}${x.c ? ' / ' + x.c : ''}</small></button>`).join('') : '<p class="muted">Sem contratos em aberto.</p>'}</div>
         ${ger.length ? `<div style="margin-top:10px">${legend([[CV.ok, 'confere'], [CV.aguardando, 'esperando pesquisa'], [CV.sem_ponto, 'sem ponto ou vencido'], [CV.manual, 'manual e JBP']])}</div>` : ''}
@@ -1907,7 +2064,7 @@ function vCrit() {
   const gers = uniq(rs.map(r => r.ger).filter(Boolean)).sort();
   if (UI.critG) rs = rs.filter(r => r.ger === UI.critG);
   const N = R.antecedencia;
-  const cols2 = [C.du, C.ct, C.cli, C.ger, C.tipo, C.vig, C.pes, C.ver, C.acao, C.val];
+  const cols2 = [C.du, C.ct, C.cli, C.ger, C.tipo, C.vig, C.rz, C.pes, C.ver, C.acao, C.val];
   const grp = [['Venceram e seguem em aberto', r => r.du < 0, ''], ['Vencem hoje', r => r.du === 0, ''], ['Vencem em 1 ou 2 dias úteis', r => r.du > 0 && r.du <= 2, 'w'], [`Vencem em 3 a ${N} dias úteis`, r => r.du > 2, 'n']]; grp.cols = cols2;
   const semP = rs.filter(r => ['aguardando', 'vencido', 'pesq', 'ice'].includes(r.ver)).length, lan = rs.filter(r => r.pronto).length, man = rs.filter(r => r.ver === 'manual').length;
   return `<div class="vh"><div><h1>Críticos</h1><p>Contratos em aberto que vencem em até ${N} dias úteis, ou que venceram há até ${R.janela} dias úteis e ninguém lançou. ${fmtN(rs.length)} ${pl(rs.length, 'contrato', 'contratos')} (${fmtRc(sum(rs, r => r.valor || 0))}): ${semP} sem pesquisa conferida, ${lan} prontos para lançar OK e ${man} de validação manual.</p></div>
@@ -1918,18 +2075,21 @@ function vCrit() {
 }
 
 // ---------------------------------------------------------------- CONTRATOS
-function filtCtr() {
+function filtCtr(semRz) {
   const f = UI.f, q = nrm(f.q);
-  return A.filter(r => (!f.fase || (f.fase === 'criado' ? soCriado(r) : r.fase === f.fase)) && (!f.ver || r.ver === f.ver) && (!f.ger || r.ger === f.ger) && (!f.tipo || r.tipo === f.tipo) && (!f.conta || r.conta === f.conta) && (!f.tsap || r.tipoCt === f.tsap)
+  return A.filter(r => (semRz || !f.rz || (r.fase === 'aberto' && RZF[f.rz][1](r))) && (!f.fase || (f.fase === 'criado' ? soCriado(r) : r.fase === f.fase)) && (!f.ver || r.ver === f.ver) && (!f.ger || r.ger === f.ger) && (!f.tipo || r.tipo === f.tipo) && (!f.conta || r.conta === f.conta) && (!f.tsap || r.tipoCt === f.tsap)
     && (!f.vig || (f.vig === 'ativo' ? r.ini != null && r.ini <= HOJE && r.fim >= HOJE : f.vig === 'mes' ? r.fim != null && dObj(r.fim).getUTCMonth() === dObj(HOJE).getUTCMonth() && dObj(r.fim).getUTCFullYear() === dObj(HOJE).getUTCFullYear() : f.vig === 'div' ? r.diverg : true))
     && (!q || nrm([r.c, r.pdv, r.fant, r.razao, r.cid, r.ka, r.rota, r.lot?.lote].join(' ')).includes(q)));
 }
 function vCtr() {
   if (!A.length) return `<div class="vh"><div><h1>Contratos</h1></div></div>` + emptyData();
   const rs = filtCtr(); const f = UI.f;
-  const TITF = { fase: 'Fase no SAP', ver: 'Situação', ger: 'Gerência', tipo: 'Tipo de contrato', conta: 'Conta', tsap: 'Tipo SAP', vig: 'Vigência' };
+  const ab = filtCtr(true).filter(r => r.fase === 'aberto'), nz = k => ab.filter(RZF[k][1]).length;
+  const rzRes = !ab.length || !rotNova() ? '' : ` Roteirização ${ab.length === 1 ? 'do que está' : 'dos ' + fmtN(ab.length)} em aberto: ${fmtN(nz('ap'))} na Ação pontual (${fmtN(nz('falta'))} sem pesquisa ainda), ${fmtN(nz('red'))} só no RED e ${fmtN(nz('sem'))} sem rota.`;
+  const TITF = { rz: 'Roteirização', fase: 'Fase no SAP', ver: 'Situação', ger: 'Gerência', tipo: 'Tipo de contrato', conta: 'Conta', tsap: 'Tipo SAP', vig: 'Vigência' };
   const opt = (k, vals, lab, labF) => `<label class="fsl"><span>${TITF[k] || lab}</span><select data-f="${k}" aria-label="${TITF[k] || lab}"><option value="">${lab}</option>${vals.map(v => `<option value="${esc(v)}" ${f[k] === v ? 'selected' : ''}>${esc(labF ? labF(v) : v)}</option>`).join('')}</select></label>`;
-  return `<div class="vh"><div><h1>Contratos</h1><p>${fmtN(rs.length)} ${pl(rs.length, 'contrato', 'contratos')} no filtro, somando ${fmtRc(sum(rs, r => r.valor || 0))}. Clique numa linha para ver o dossiê do contrato.</p></div><div class="acts"><button class="btn" type="button" data-act="csv" data-k="ctr">Baixar planilha</button></div></div>
+  return `<div class="vh"><div><h1>Contratos</h1><p>${fmtN(rs.length)} ${pl(rs.length, 'contrato', 'contratos')} no filtro, somando ${fmtRc(sum(rs, r => r.valor || 0))}.${rzRes} Clique numa linha para ver o dossiê do contrato.</p></div><div class="acts"><button class="btn" type="button" data-act="csv" data-k="ctr">Baixar planilha</button></div></div>
+  ${rotNova() ? '' : `<p class="pubwarn" style="margin:0 0 12px">${PORTAL && (PLAN.busy || !PLAN.ult) ? 'Lendo de novo a aba Clientes Associados para mostrar a roteirização de Ação pontual…' : 'Para ver a coluna Roteirização, salve a base de pesquisa no Excel ou solte aqui o arquivo dela (aba Clientes Associados).'}</p>`}
   <div class="fbar fbt"><label class="fsl fq"><span>Busca</span><input type="search" data-f="q" value="${esc(f.q)}" placeholder="Buscar contrato, PDV, cliente, rede, rota ou lote" aria-label="Buscar"></label>
     ${opt('fase', ['aberto', 'criado', 'encerrado', 'cancelado'], 'Todas as fases', v => v === 'criado' ? 'Só criado no SAP (liberar)' : FASE[v])}
     ${opt('ver', Object.keys(VER), 'Todas as situações', v => VER[v].l)}
@@ -1937,9 +2097,379 @@ function vCtr() {
     ${opt('tipo', uniq(A.map(r => r.tipo).filter(Boolean)).sort(), 'Todos os tipos')}
     ${opt('conta', uniq(A.map(r => r.conta).filter(Boolean)).sort(), 'Todas as contas')}
     ${opt('tsap', uniq(['ZPO', 'ZPR'].concat(A.map(r => r.tipoCt).filter(Boolean))).sort(), 'ZPO e ZPR', v => 'Só ' + v)}
+    ${opt('rz', Object.keys(RZF), 'Todas', v => `${RZF[v][0]} (${fmtN(nz(v))})`)}
     ${opt('vig', ['ativo', 'mes', 'div'], 'Qualquer vigência', v => ({ ativo: 'Vigentes hoje', mes: 'Vencem neste mês', div: 'Divergem do SAP' })[v])}
     <button class="btn sm" type="button" data-act="clearf">Limpar filtros</button></div>
-  ${table('ctr', rs, [C.du, C.ct, C.cli, C.ger, C.tipo, C.vig, C.pes, C.ver, C.fase, C.val], { sort: { k: 'du', d: 1 } })}`;
+  ${table('ctr', rs, [C.du, C.ct, C.cli, C.ger, C.tipo, C.vig, C.rz, C.pes, C.ver, C.fase, C.val], { sort: { k: 'du', d: 1 } })}`;
+}
+
+// ---------------------------------------------------------------- ROTEIRIZAÇÃO (contratos em aberto x rota de Ação pontual do iRED360)
+// A conta é por PDV: uma pesquisa que mostra o ponto valida todos os contratos do PDV. Por isso sobe uma linha por PDV, e não uma por contrato.
+const rzViva = r => r.fim != null && r.fim >= HOJE; // a vigência não acabou: ainda dá tempo de roteirizar e pesquisar
+const fimMes = d => { const x = dObj(d); return dayOf(x.getUTCFullYear(), x.getUTCMonth() + 2, 1) - 1; }; // último dia do mês: é o dia que vocês usam na rota
+const mesNome = d => MESF[dObj(d).getUTCMonth()];
+const mesYm = ym => MESF[ym % 100 - 1];
+const apLinhas = pdv => (DS?.rot?.[pdv] || []).filter(x => x.at && x.mod === MODAP && rotViva(x)).length; // linhas de Ação pontual do PDV na rota deste mês
+
+// motivo para deixar desmarcado na fila (dá para marcar na mão)
+function rzNao(r) {
+  const m = memFeita(r), v = r.rz?.st !== 'ap' && !rzEnv(r) && RT.foi.get(r.pdv);
+  if (r.rule.key === 'jbp') return 'JBP: vale a aderência da rede';
+  if (RZ_NAO.test(r.tipoN)) return 'tipo que vocês não costumam roteirizar';
+  if (soCriado(r)) return 'só criado no SAP, falta liberar';
+  if (r.pronto) return `o ponto já apareceu na pesquisa${r.ev?.best ? ' de ' + fDs(r.ev.best.day) : ''}`;
+  if (m) return `já pesquisado na Ação pontual de ${mesYm(m.ym)} (${firstName(m.n)}): confira a foto antes`;
+  if (v) return `já mandado em ${quando(v.fim_em)} e não está na rota: confira no iRED360 antes`;
+  if (r.ini != null && r.ini > HOJE) return r.ini > fimMes(HOJE) ? `só começa em ${fDs(r.ini)}: roteirize depois que virar o mês` : `a vigência só começa em ${fDs(r.ini)}`;
+  return '';
+}
+const rzEnv = r => { // já mandado pelo botão neste mês e a rota ainda não mostrou
+  const p = r.rz?.st !== 'ap' ? RT.env.get(r.pdv) : null;
+  return p && (rtViva(p) || (p.status === 'ok' && rotRef(DS) <= Date.parse(p.fim_em || p.atualizado_em) + 10 * 60e3)) ? p : null;
+};
+const naFila = r => r.fase === 'aberto' && rzViva(r) && (r.rz.st === 'red' || r.rz.st === 'sem') && !rzEnv(r);
+const passaMes = r => r.fase === 'aberto' && r.rz.st === 'ap' && !r.rz.f && r.fim != null && r.fim > fimMes(HOJE) && !rzNao(r);
+function rzPq(r) { // por que precisa de rota
+  const z = r.rz, m = z.mem;
+  if (m) return m.venceu ? `a rota de ${mesYm(m.ym)} (${firstName(m.n)}) venceu` : `estava na rota de ${firstName(m.n)} e saiu`;
+  if (z.st === 'red') return z.redF ? 'só tem rota RED, e o RED deste mês já passou' : 'só tem rota RED, que ainda vai passar';
+  return r.inBase ? 'sem rota no iRED360' : 'sem rota e fora da base de pesquisa';
+}
+
+// ---- pessoas: nome de cada matrícula que aparece na rota, na estrutura comercial ou na rota do mês passado
+let GEN = { ds: null, at: 0, g: {}, ger: null };
+function gente() {
+  if (GEN.ds === DS && GEN.at === (DS?.at || 0)) return GEN.g;
+  const g = {}; Object.values(DS?.estr || {}).forEach(e => { const m = soMat(e.mv); if (m && e.v && !/SEM VENDEDOR/i.test(e.v)) g[m] = e.v; });
+  Object.entries(DS?.rotMem?.g || {}).forEach(([m, n]) => { g[soMat(m)] = n; });
+  GEN = { ds: DS, at: DS?.at || 0, g, ger: null }; return g;
+}
+const nomeMat = m => { const n = gente()[m]; return n ? firstName(n) : 'matrícula ' + m; };
+function genteGer() { // quem trabalha em cada gerência: quem tem PDV dela na rota e os consultores dela
+  gente(); if (GEN.ger) return GEN.ger;
+  const G = {}, poe = (g, m, n) => { g = gNorm(g || ''); m = soMat(m); if (g && m && n && !/SEM VENDEDOR/i.test(n)) (G[g] || (G[g] = {}))[m] = n; };
+  Object.entries(DS.rot || {}).forEach(([p, L]) => { const g = DS.base?.[p]?.g || DS.bscli?.[p]?.gc; if (g) L.forEach(x => { if (x.at) poe(g, x.m, x.n); }); });
+  Object.values(DS.estr || {}).forEach(e => poe(e.g, e.mv, e.v));
+  return GEN.ger = Object.fromEntries(Object.entries(G).map(([g, o]) => [g, Object.entries(o).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR')).slice(0, 200)]));
+}
+function rzSug(o) { // quem costuma ir: quem fez a última Ação pontual do PDV, o colaborador dele na base, o consultor da rota e quem faz o RED
+  const out = [], add = (m, de, k) => { m = soMat(m); if (!m) return; const x = out.find(y => y.m === m); if (x) x.ks.push(k); else out.push({ m, de, ks: [k] }); }, r = o.r; // a mesma pessoa pode ser o colaborador e o consultor
+  const u = r.rot.filter(x => x.at && x.mod === MODAP).sort((a, b) => (b.dr || 0) - (a.dr || 0))[0];
+  add(u ? u.m : DS.rotMem?.ap?.[o.pdv]?.[0], 'fez a última Ação pontual', 'ult');
+  add(DS.base?.[o.pdv]?.m, 'colaborador do PDV na base', 'base');
+  const e = DS.estr?.[DS.bscli?.[o.pdv]?.r || r.rotaSap]; if (e && !/SEM VENDEDOR/i.test(e.v || '')) add(e.mv, 'consultor da rota', 'cons');
+  r.rotAt.filter(x => x.mods.RED).forEach(x => add(x.m, 'faz o RED', 'red'));
+  return out;
+}
+function rzQuem(o) { if (UI.rzs.m[o.pdv]) return UI.rzs.m[o.pdv]; const s = rzSug(o); return (s.find(x => x.ks.includes(UI.rzs.modo)) || s[0])?.m || ''; }
+const rzDia = () => { const d = UI.rzs.dia ? isoDay(UI.rzs.dia) : null; return d != null && d >= HOJE ? d : fimMes(HOJE); };
+
+// ---- contratos -> PDVs
+function rzGrupo(L) {
+  const M = new Map(); L.forEach(r => (M.get(r.pdv) || M.set(r.pdv, []).get(r.pdv)).push(r));
+  return [...M.values()].map(rs => { rs = rs.slice().sort((a, b) => (a.fim ?? 1e9) - (b.fim ?? 1e9)); const r = rs[0]; return { pdv: r.pdv, c: r.c, r, rs, fase: r.fase, du: r.du, fim: r.fim, ate: Math.max(...rs.map(x => x.fim ?? 0)), fant: r.fant, razao: r.razao, cid: r.cid, ger: r.ger, rota: r.rota, valor: sum(rs, x => x.valor || 0), rz: r.rz }; });
+}
+const rzTsap = r => !UI.rz.tsap || (r.tipoCt || '') === UI.rz.tsap;
+function rzLista(semSt) {
+  const f = UI.rz, q = nrm(f.q);
+  return A.filter(r => r.fase === 'aberto' && rzTsap(r) && (f.vig === 'todos' || rzViva(r)) && (!f.ger || r.ger === f.ger) && (!f.quem || (r.rz.st === 'ap' && r.rz.L.some(x => x.n === f.quem))) && (semSt || !f.st || RZF[f.st][1](r))
+    && (!q || nrm([r.c, r.pdv, r.fant, r.razao, r.cid, r.rota, r.tipo, ...r.rz.L.map(x => x.n)].join(' ')).includes(q)));
+}
+// fila: um PDV por linha. tp = por que está ali: sem (ninguém vai passar), red (o RED ainda vai), ger (esperando a gerência), nao (deixei desmarcado)
+function rzFila() {
+  return rzGrupo(rzLista(true).filter(naFila)).filter(o => RT.ind.get(o.pdv)?.status !== 'indicado').map(o => {
+    const n = o.rs.map(rzNao), i = RT.ind.get(o.pdv);
+    o.nao = n.every(Boolean) ? uniq(n).join('; ') : ''; o.ind = i || null;
+    o.tp = i?.status === 'aberto' ? 'ger' : o.nao ? 'nao' : o.rz.st === 'red' && !o.rz.redF && !o.rz.mem ? 'red' : 'sem'; return o;
+  });
+}
+const rzOn = o => UI.rzs.on[o.pdv] ?? (o.tp === 'sem' || o.tp === 'red');
+const rzMarcados = () => rzFila().filter(rzOn);
+// uma linha da planilha: k = linhas que o Radar conhecia (se o robô achar mais, alguém roteirizou na mão); d = já foi mandado neste mês e precisa ir de novo
+const rzItem = (o, m) => ({ p: o.pdv, m, n: gente()[m] || o.nomeM || '', k: apLinhas(o.pdv), ...(RT.foi.has(o.pdv) ? { d: true } : {}), c: o.rs.map(r => r.c), f: o.fant || 'PDV ' + o.pdv });
+const rzInds = () => [...RT.ind.values()].filter(x => x.status === 'indicado');
+
+// o que o Radar precisa avisar sobre a rota do mês
+function rzMes() {
+  if (!DS || !A.length || !rotNova()) return null;
+  let vivas = 0, venc = null; Object.values(DS.rot || {}).forEach(L => L.forEach(x => { if (!x.at || x.mod !== MODAP) return; if (rotViva(x)) vivas++; else if (x.d != null && (venc == null || x.d > venc)) venc = x.d; }));
+  const fila = uniq(A.filter(r => r.tipoCt !== 'ZPR' && naFila(r) && !rzNao(r)).map(r => r.pdv)), passa = uniq(A.filter(r => r.tipoCt !== 'ZPR' && passaMes(r)).map(r => r.pdv));
+  const com = p => RT.ind.get(p)?.status; // o que já está com a gerência não é com você agora
+  return { zerou: !vivas, venc, fila: fila.filter(p => !['aberto', 'indicado'].includes(com(p))), esp: fila.filter(p => com(p) === 'aberto').length, passa, dias: fimMes(HOJE) - HOJE, ind: rzInds().length };
+}
+function rzAviso(tela) {
+  const m = rzMes(); if (!m) return '';
+  const n = m.fila.length, esp = m.esp ? ` ${fmtN(m.esp)} ${pl(m.esp, 'está', 'estão')} com a gerência.` : '', ir = (st, t, pri) => tela === 'rz' && !st ? '' : `<button class="btn sm ${pri ? 'pri' : ''}" type="button" data-rzgo="${st}">${t}</button>`;
+  let h = '';
+  if (m.ind && tela !== 'rz') h += `<div class="rzav ok" role="status"><div><b>A gerência indicou quem pesquisa ${fmtN(m.ind)} ${pl(m.ind, 'PDV', 'PDVs')}</b><span>Decida se roteiriza ou não.</span></div>${ir('', 'Ver e decidir', true)}</div>`;
+  if (m.zerou) { if (n) h += `<div class="rzav crit" role="status"><div><b>${m.venc ? `Virou o mês: a rota de ${mesNome(m.venc)} venceu em ${fDs(m.venc)}` : `A rota de Ação pontual de ${mesNome(HOJE)} está vazia no iRED360`}</b><span>${fmtN(n)} ${pl(n, 'PDV continua com contrato na vigência e precisa ser roteirizado', 'PDVs continuam com contrato na vigência e precisam ser roteirizados')} de novo.${esp}</span></div>${ir('', 'Roteirizar agora', true)}</div>`; return h; }
+  if (n && tela !== 'rz') h += `<div class="rzav warn" role="status"><div><b>${fmtN(n)} ${pl(n, 'PDV precisa', 'PDVs precisam')} de rota de Ação pontual</b><span>${pl(n, 'Tem', 'Têm')} contrato na vigência, sem o ponto comprovado e fora da rota.${esp}</span></div>${ir('', 'Ver a fila')}</div>`;
+  if (m.passa.length && m.dias <= (tela === 'rz' ? 15 : 3)) { const k = m.passa.length; h += `<div class="rzav" role="status"><div><b>Em ${fDs(fimMes(HOJE))} a rota do iRED360 zera</b><span>${fmtN(k)} ${pl(k, 'PDV que ainda não foi pesquisado tem', 'PDVs que ainda não foram pesquisados têm')} contrato que passa para ${mesNome(fimMes(HOJE) + 1)}: ${pl(k, 'vai precisar', 'vão precisar')} de rota nova. Eu aviso aqui quando virar.</span></div>${ir('passa', 'Ver quais')}</div>`; }
+  return h;
+}
+
+// ---- pedaços da tela
+const PVC = {
+  cli: { k: 'fant', l: 'Cliente', v: o => o.fant, h: o => `<b>${esc(o.fant || '–')}</b><small>PDV <span class="num">${esc(o.pdv)}</span>${o.cid ? ', ' + esc(o.cid) : ''}</small>` },
+  cts: { k: 'cts', l: 'Contratos', v: o => o.rs.length, h: o => { const g = new Map(); o.rs.forEach(r => { const k = r.tipo || 'Sem tipo'; (g.get(k) || g.set(k, []).get(k)).push(r); }); return [...g].map(([t, L]) => `<span class="pvc"><b>${esc(t)}</b>${L.length > 1 ? ` <em>${L.length} contratos</em>` : ''}<small>${tsapTag(L[0])}${L.slice(0, 3).map(r => `<button type="button" class="lk num" data-c="${esc(r.c)}" title="Abrir o contrato">${esc(r.c)}</button>`).join(' ')}${L.length > 3 ? ` e mais ${L.length - 3}` : ''}</small></span>`).join(''); } },
+  vig: { k: 'ate', l: 'Vigência até', v: o => o.ate, h: o => `<span class="num">${fDs(o.fim)}${o.ate > (o.fim ?? 0) ? ' e ' + fDs(o.ate) : ''}</span>` },
+};
+function rzQuemCel(o) {
+  const m = rzQuem(o), s = rzSug(o), g = gente();
+  if (o.ind?.status === 'aberto') return `<span class="chip info plain">Com a gerência</span><small>pedido em ${esc(quando(o.ind.pedido_em))} <button type="button" class="lk" data-act="gertira" data-id="${esc(o.ind.id)}">tirar</button></small>`;
+  if (UI.rzs.outra === o.pdv) return `<input class="inp rzq" type="text" list="rzGente" data-rzout="${esc(o.pdv)}" placeholder="Nome ou matrícula" aria-label="Outra pessoa para o PDV ${esc(o.pdv)}">`;
+  const cur = { ult: 'fez a última', base: 'base', cons: 'consultor', red: 'faz o RED' }, op = (x, de) => `<option value="${esc(x)}" ${x === m ? 'selected' : ''}>${esc((g[x] ? firstName(g[x]) + ' ' : '') + x)}${de ? ' · ' + esc(de) : ''}</option>`;
+  return `<select class="inp rzq" data-rzq="${esc(o.pdv)}" aria-label="Quem pesquisa o PDV ${esc(o.pdv)}">${m ? '' : '<option value="">Escolha a pessoa</option>'}${m && !s.some(x => x.m === m) ? op(m, 'escolhido por você') : ''}${s.map(x => op(x.m, x.ks.map(k => cur[k]).join(' e '))).join('')}<option value="outra">Outra pessoa…</option></select>${o.ind?.status === 'recusado' ? `<small>você não roteirizou ${esc(firstName(o.ind.nome) || o.ind.matricula || '')}</small>` : ''}`;
+}
+function rzBar() {
+  const L = rzMarcados(), sem = L.filter(o => !rzQuem(o)).length, pes = uniq(L.map(rzQuem).filter(Boolean)).length, ct = sum(L, o => o.rs.length), d = rzDia(), mst = roboMaster() || !PORTAL, anda = RT.cur?.acao === 'roteirizar';
+  return `<div class="rzbar" id="rzBar"><div class="rzt"><b><span class="num">${fmtN(L.length)}</span> ${pl(L.length, 'PDV marcado', 'PDVs marcados')}${L.length ? ` para ${fmtN(pes)} ${pl(pes, 'pessoa', 'pessoas')}` : ''}</b><span>${sem ? `<em>${fmtN(sem)} sem pessoa: escolha quem vai</em>` : `${fmtN(ct)} ${pl(ct, 'contrato', 'contratos')}, uma linha por PDV`}</span></div>
+    <label class="fsl"><span>Dia da rota</span><input class="inp" type="date" id="rzDia" value="${dayISO(d)}" min="${dayISO(HOJE)}" max="${dayISO(fimMes(HOJE))}"></label>
+    <div class="acts"><button class="btn" type="button" data-act="rzxlsx" ${L.length && !sem ? '' : 'disabled'} title="Planilha no padrão do iRED360 (PDV e MATRICULA), para subir na mão">Baixar planilha</button>
+    ${PORTAL ? `<button class="btn" type="button" data-act="gerpede" ${L.length ? '' : 'disabled'} title="A gerência diz quem vai pesquisar e a resposta volta para você">Pedir matrícula para a gerência</button>
+    <button class="btn pri" type="button" data-act="rzir" ${L.length && !sem && mst && !anda ? '' : 'disabled'} ${mst ? '' : 'title="Só o ADM Master roteiriza no iRED360"'}>${anda ? 'Robô trabalhando…' : 'Roteirizar no iRED360'}</button>` : ''}</div></div>`;
+}
+const rzBarRe = () => { const b = $('rzBar'); if (b) b.outerHTML = rzBar(); };
+const rzRe = () => { if (UI.view !== 'rz') return; const y = $('main').scrollTop; render(); $('main').scrollTop = y; };
+function rzMarca(el) { UI.rzs.on[el.dataset.rzon] = el.checked; rzBarRe(); }
+function rzOutra(el) { // "21618 LEANDRO TAVARES", "21618" ou o nome
+  const t = el.value.trim(), g = gente(), num = /^\d{2,8}/.exec(t), nm = nrm(t), ach = num ? [soMat(num[0])] : nm ? Object.keys(g).filter(m => nrm(g[m]).includes(nm)) : [];
+  if (!t) { UI.rzs.outra = ''; rzRe(); return; }
+  if (ach.length !== 1) { toast(ach.length ? 'Tem mais de uma pessoa com esse nome. Escolha na lista ou digite a matrícula.' : 'Não achei essa pessoa. Digite a matrícula.', 4500); return; }
+  UI.rzs.m[el.dataset.rzout] = ach[0]; UI.rzs.outra = ''; rzRe();
+}
+
+// ---- chegou da gerência
+function rzCaixa() {
+  const L = rzInds().sort((a, b) => Date.parse(b.indicado_em) - Date.parse(a.indicado_em)); if (!L.length) return '';
+  const mst = roboMaster(), anda = RT.cur?.acao === 'roteirizar', ok = L.filter(x => !apLinhas(x.pdv) || apLinhas(x.pdv) <= (x.k || 0));
+  return `<section class="hud rzcx" aria-label="Indicações da gerência"><div class="hh"><h3>A gerência indicou ${fmtN(L.length)} ${pl(L.length, 'PDV', 'PDVs')}</h3>${mst && ok.length > 1 ? `<button class="btn sm pri" type="button" data-act="indok" ${anda ? 'disabled' : ''}>Roteirizar os ${fmtN(ok.length)}</button>` : ''}</div>
+    <ul>${L.map(x => { const ja = !ok.includes(x), cts = Array.isArray(x.contratos) ? x.contratos : [], g = gente()[soMat(x.matricula)];
+    return `<li><div class="cxp"><b>${esc(x.cliente || 'PDV ' + x.pdv)}</b><small>PDV <span class="num">${esc(x.pdv)}</span>${x.cidade ? ', ' + esc(x.cidade) : ''} · ${esc(x.ger)}</small><small>${cts.slice(0, 3).map(c => `<button type="button" class="lk" data-c="${esc(c.c)}">${esc(c.t || c.c)}</button>`).join(', ')}${cts.length > 3 ? ` e mais ${cts.length - 3}` : ''}${x.prazo ? ', vence em ' + fDs(isoDay(x.prazo)) : ''}</small></div>
+      <div class="cxq"><span class="muted">Quem vai</span><b>${esc(x.nome || g || 'Sem nome no cadastro')}</b><small>matrícula <span class="num">${esc(x.matricula || '')}</span>${g || x.nome ? '' : ', não está nas listas do Radar'}</small>${x.obs ? `<small class="cxo">“${esc(x.obs)}”</small>` : ''}</div>
+      <div class="cxe"><small>${esc(firstName(x.indicado_por) || x.indicado_por || '')}, ${esc(quando(x.indicado_em))}</small>${ja ? `<small>Este PDV já entrou na rota.</small><div class="acts"><button class="btn sm" type="button" data-act="gertira" data-id="${esc(x.id)}">Tirar da lista</button></div>`
+      : `<div class="acts"><button class="btn sm" type="button" data-act="indnao" data-id="${esc(x.id)}">Não</button><button class="btn sm pri" type="button" data-act="indok" data-id="${esc(x.id)}" ${mst && !anda ? '' : 'disabled'} ${mst ? '' : 'title="Só o ADM Master roteiriza no iRED360"'}>Roteirizar</button></div>`}</div></li>`; }).join('')}</ul></section>`;
+}
+const indItem = x => ({ p: x.pdv, m: soMat(x.matricula), n: x.nome || gente()[soMat(x.matricula)] || '', k: apLinhas(x.pdv), ...(RT.foi.has(x.pdv) ? { d: true } : {}), c: (Array.isArray(x.contratos) ? x.contratos : []).map(c => String(c.c)), f: x.cliente || 'PDV ' + x.pdv });
+
+// ---- tela
+function vRz() {
+  const cab = (p, acts) => `<div class="vh"><div><h1>Roteirização</h1><p>${p}</p></div>${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
+  const intro = 'Quais PDVs com contrato estão na rota de Ação pontual do iRED360 e quais precisam ir.';
+  if (!A.length) return cab(intro) + emptyData();
+  if (!rotNova()) return cab(intro) + `<p class="pubwarn">${PORTAL && (PLAN.busy || !PLAN.ult) ? 'Lendo a rota do iRED360…' : 'Falta a rota: salve a base de pesquisa no Excel ou solte aqui o arquivo dela (aba Clientes Associados).'}</p>`;
+  const f = UI.rz, L = rzLista(true), fila = rzFila(), pra = fila.filter(o => o.tp !== 'nao'), fr = DS.files.rot, inf = DS.rotInfo || {};
+  const pv = k => { const S = L.filter(RZF[k][1]); return [uniq(S.map(r => r.pdv)).length, S.length]; }, nPv = uniq(L.map(r => r.pdv)).length, ct = n => `${fmtN(n)} ${pl(n, 'contrato', 'contratos')}`;
+  const verFila = !f.st || f.st === 'fila', verRota = f.st !== 'fila', prox = mesNome(fimMes(HOJE) + 1);
+  const kp = (st, cor, q, lab, sub) => `<button class="kpi" type="button" data-rzst="${st}" aria-pressed="${f.st === st}">${ring(nPv ? q / nPv : 0, cor)}<div><b class="num">${fmtN(q)}</b><span>${lab}</span><em>${sub}</em></div></button>`;
+  const lista = v => uniq(v.filter(Boolean)).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+  const sel = (k, lab, todos, vals, txt) => `<label class="fsl"><span>${lab}</span><select data-frz="${k}" aria-label="${lab}">${todos ? `<option value="">${todos}</option>` : ''}${vals.map(v => `<option value="${esc(v)}" ${f[k] === v ? 'selected' : ''}>${esc(txt ? txt(v) : v)}</option>`).join('')}</select></label>`;
+  const base = A.filter(r => r.fase === 'aberto' && rzTsap(r) && (f.vig === 'todos' || rzViva(r))), quem = {};
+  rzGrupo(base.filter(r => r.rz.st === 'ap' && (!f.ger || r.ger === f.ger))).forEach(o => uniq(o.rs.flatMap(r => r.rz.L.map(x => x.n))).forEach(n => { const q = quem[n] || (quem[n] = { t: 0, p: 0 }); q.t++; if (o.rs.some(r => !r.rz.f && !r.pronto && r.rz.L.some(x => x.n === n))) q.p++; }));
+  const kFila = [pra.length, sum(pra, o => o.rs.length)], kAp = pv('ap'), kFa = pv('falta'), kTe = pv('tem'), kPa = pv('passa');
+
+  // fila
+  const colF = [
+    { k: 'on', l: '', v: o => rzOn(o) ? 0 : 1, h: o => `<input type="checkbox" class="rzck" data-rzon="${esc(o.pdv)}" ${rzOn(o) ? 'checked' : ''} aria-label="Marcar o PDV ${esc(o.pdv)}">` },
+    C.du, PVC.cli, C.ger, PVC.cts, PVC.vig,
+    { k: 'pq', l: 'Por que', v: o => rzPq(o.r), h: o => `<span class="wpq">${esc(uniq(o.rs.map(rzPq)).join('; '))}</span>${o.nao ? `<small style="color:var(--amber)">${esc(o.nao)}</small>` : ''}` },
+    { k: 'qm', l: 'Quem vai pesquisar', v: o => nomeMat(rzQuem(o)), h: rzQuemCel }, C.val];
+  const bt = (tp, L) => { const on = L.every(rzOn); return `<button type="button" class="lk" data-rzgrp="${tp}" data-on="${on ? 0 : 1}">${on ? 'desmarcar' : 'marcar'} este grupo</button>`; };
+  const gr = (tp, t, c) => { const L = fila.filter(o => o.tp === tp); return L.length ? [[`${t} ${bt(tp, L)}`, o => o.tp === tp, c]] : []; };
+  const grF = [...gr('sem', 'Ninguém vai passar no PDV', ''), ...gr('red', 'Só no RED, que ainda vai passar este mês', 'w'), ...gr('ger', 'Esperando a gerência indicar', 'n'), ...gr('nao', 'Deixei desmarcado, confira', 'n')]; grF.cols = colF;
+  const secF = !verFila ? '' : `<section class="hud" style="margin-top:14px"><div class="hh"><h3>Precisa roteirizar</h3><div class="acts">
+      <label class="rzmodo"><span>Quem vai</span><select class="inp" id="rzModo" aria-label="Quem vai pesquisar">${[['', 'Sugestão do Radar'], ['base', 'Colaborador do PDV na base'], ['cons', 'Consultor da rota']].map(([v, t]) => `<option value="${v}" ${UI.rzs.modo === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <button class="btn sm" type="button" data-act="rznenhum">Desmarcar todos</button><button class="btn sm" type="button" data-act="rzcopy" ${fila.length ? '' : 'disabled'}>Copiar lista</button></div></div>
+    ${fila.length ? `${table('rzf', fila, colF, { group: grF, sort: { k: 'du', d: 1 }, free: true })}<datalist id="rzGente">${Object.entries(gente()).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR')).map(([m, nm]) => `<option value="${esc(m + ' ' + nm)}"></option>`).join('')}</datalist>${rzBar()}`
+      : `<p class="muted" style="margin:0">${f.q || f.ger ? 'Nenhum PDV para roteirizar nesse filtro.' : '✓ Nenhum PDV com contrato na vigência está fora da rota de Ação pontual.'}</p>`}</section>`;
+
+  // quem já está na rota
+  const S = verRota ? rzLista().filter(r => !naFila(r)) : [], R0 = [['env', r => !!rzEnv(r)], ['falta', RZF.falta[1]], ['tem', RZF.tem[1]], ['venc', r => !rzEnv(r) && r.rz.st !== 'ap']], rota = R0.flatMap(([k, t]) => rzGrupo(S.filter(t)).map(o => ({ ...o, g: k })));
+  const emQ = o => o.rz.st === 'ap' ? Math.max(0, ...o.rz.L.map(x => x.mods[MODAP]?.dr || 0)) || null : null;
+  const colR = [C.du, PVC.cli, C.ger, PVC.cts, PVC.vig, { k: 'rz', l: 'Roteirização', v: o => o.g, h: o => o.rz.st === 'ap' ? `<span class="chip ${o.rz.f || o.r.pronto ? 'ok' : 'info'}">${o.rz.f ? 'Já pesquisado' : o.r.pronto ? 'Ponto comprovado' : 'Falta pesquisar'}</span>${!o.rz.f && o.r.pronto && o.r.ev?.best ? `<small>pela pesquisa de ${fDs(o.r.ev.best.day)}</small>` : ''}${o.rz.antes ? '<small style="color:var(--amber)">rota de antes do contrato: confira a data</small>' : ''}` : rzChip(o.r) },
+    { k: 'quem', l: 'Quem está na rota', v: o => o.rz.L[0]?.n || '', h: o => o.rz.L.length ? o.rz.L.slice(0, 3).map(x => `<b>${esc(firstName(x.n))}</b><small>${esc(x.r)}</small>`).join('') : '<span class="dim">–</span>' },
+    { k: 'em', l: 'Na rota desde', v: emQ, h: o => `<span class="num">${emQ(o) ? fDs(emQ(o)) : '–'}</span>${o.rs.some(passaMes) ? `<small style="color:var(--amber)">refazer em ${prox}</small>` : ''}` },
+    { k: 'pes', l: 'Pesquisa RED na vigência', v: o => Math.max(0, ...o.rs.flatMap(r => r.pes.map(p => p.d))) || null, h: o => `<span class="num">${pesTxt(o.rs.reduce((a, b) => b.pes.length > a.pes.length ? b : a))}</span>` }, C.val];
+  const grR = [['Mandado ao iRED360, esperando aparecer na rota', o => o.g === 'env', 'w'], ['Na rota, falta pesquisar', o => o.g === 'falta', 'n'], ['Na rota, já pesquisado ou comprovado', o => o.g === 'tem', 'n'], ['Vencidos, ainda em aberto no SAP', o => o.g === 'venc', '']]; grR.cols = colR;
+  const dif = f.q || f.ger || f.quem || f.st || f.vig !== 'viva' || f.tsap !== 'ZPO', at = RT.cur?.acao === 'atualizar';
+  const orig = /^iRED360 \(portal\)/.test(fr.file || '') ? `Rota baixada do iRED360 em ${esc(fDH(fr.mod || fr.at))}.` : `Rota da base de pesquisa salva em ${esc(fDH(fr.mod || fr.at))}${inf.ult ? ` (última roteirização dela: ${esc(fDH(inf.ult))})` : ''}.`;
+  return cab(`${fmtN(nPv)} ${pl(nPv, 'PDV tem', 'PDVs têm')} contrato em aberto${f.vig === 'todos' ? '' : ' na vigência'}. Uma pesquisa que mostra o ponto vale para todos os contratos do PDV, então a conta aqui é por PDV. ${orig}`,
+    `${PORTAL ? `<button class="btn" type="button" data-act="rzatual" ${RT.cur ? 'disabled' : ''}>${at ? 'Atualizando a rota…' : 'Atualizar rota agora'}</button>` : ''}<button class="btn" type="button" data-act="csv" data-k="roteirizacao">Baixar lista</button>`)
+  + rzAviso('rz') + (RT.semSql && PORTAL ? '<p class="pubwarn">Para os botões Roteirizar e Pedir matrícula funcionarem, falta rodar no Supabase o arquivo 7_supabase_roteirizar.sql.</p>' : '') + rzCaixa() + `
+  <div class="kpis">
+    ${kp('', 'var(--ion)', nPv, 'PDVs com contrato em aberto', `${ct(L.length)}, ${fmtRc(sum(L, r => r.valor || 0))}`)}
+    ${kp('fila', 'var(--ember)', kFila[0], 'Precisam de rota', ct(kFila[1]))}
+    ${kp('ap', 'var(--plasma)', kAp[0], 'Na rota de Ação pontual', ct(kAp[1]))}
+    ${kp('falta', 'var(--ion)', kFa[0], 'Falta pesquisar', ct(kFa[1]))}
+    ${kp('tem', 'var(--phos)', kTe[0], 'Já pesquisados', ct(kTe[1]))}
+    ${kp('passa', 'var(--amber)', kPa[0], `Passam para ${prox}`, 'vão precisar de rota nova')}
+  </div>
+  <div class="fbar fbt" style="margin-top:14px"><label class="fsl fq"><span>Busca</span><input type="search" data-frz="q" value="${esc(f.q)}" placeholder="PDV, cliente, contrato, cidade ou quem está na rota" aria-label="Buscar na roteirização"></label>
+    ${sel('ger', 'Gerência', 'Todas', lista(base.map(r => r.ger)))}
+    ${sel('quem', 'Quem pesquisa a Ação pontual', 'Todos', Object.keys(quem).sort((a, b) => quem[b].p - quem[a].p || a.localeCompare(b, 'pt-BR')), v => `${firstName(v)}: ${quem[v]?.p ?? 0} ${pl(quem[v]?.p ?? 0, 'pendente', 'pendentes')} de ${quem[v]?.t ?? 0}`)}
+    ${sel('tsap', 'Tipo SAP', 'ZPO e ZPR', ['ZPO', 'ZPR'], v => 'Só ' + v)}
+    ${sel('vig', 'Vigência', '', ['viva', 'todos'], v => v === 'viva' ? 'Ainda na vigência' : 'Todos em aberto, com os vencidos')}
+    ${dif ? '<button class="btn sm" type="button" data-act="rzclear">Limpar filtros</button>' : ''}</div>
+  ${secF}
+  ${verRota && (rota.length || f.st) ? `<section style="margin-top:18px">${verFila ? '<h3 class="rzh3">Já na rota de Ação pontual</h3>' : ''}${table('rz', rota, colR, { group: grR, sort: { k: 'du', d: 1 }, empty: 'Nenhum PDV nesse filtro.' })}</section>` : ''}
+  ${rzHist()}`;
+}
+function rzHist() {
+  const L = RT.peds.filter(p => p.acao === 'roteirizar').slice(0, 15); if (!L.length) return '';
+  const st = p => p.status === 'ok' ? `<span class="chip ${p.msg ? 'warn' : 'ok'}">${p.msg ? 'Entrou, confira' : 'Entrou na rota'}</span>` : p.status === 'erro' ? '<span class="chip crit">Não deu certo</span>' : rtViva(p) ? '<span class="chip info">Em andamento</span>' : '<span class="chip off">Sem resposta</span>';
+  return `<details class="hud quiet rzhist"><summary>Últimas roteirizações pelo Radar</summary><div class="tw free"><table><thead><tr><th>Quando</th><th>Quem mandou</th><th class="n">PDVs</th><th>Dia da rota</th><th>Situação</th></tr></thead><tbody>${L.map(p => `<tr><td class="num">${esc(quando(p.pedido_em))}</td><td>${esc(p.por_nome || p.por_email || '')}${p.via === 'telegram' ? '<small>pelo Telegram</small>' : ''}</td><td class="n num">${fmtN(p.linhas)}</td><td class="num">${p.dia ? fD(isoDay(p.dia)) : '–'}</td><td>${st(p)}<small>${esc(comAcento(p.msg || p.txt || ''))}</small></td></tr>`).join('')}</tbody></table></div></details>`;
+}
+
+// ---------------------------------------------------------------- Roteirizar no iRED360 (o robô sobe a planilha)
+// O Radar grava o pedido no banco (r360_rota_pedir, só ADM Master) e o robô do GitHub (r360-rota.yml) sobe o xlsx no iRED360,
+// em Compartilhar Base, e confere se entrou. Aqui não tem senha nem acesso ao iRED360.
+// env = PDVs mandados neste mês; foi = os que o robô confirmou; ind = o que está com a gerência ou já voltou dela
+const RT = { peds: [], env: new Map(), foi: new Map(), ind: new Map(), cur: null, t: 0, t0: 0, semSql: false, sobe: [], ultInd: 0 };
+const rtViva = p => { const t = Date.now() - Date.parse(p.atualizado_em || p.pedido_em); return p.status === 'andamento' ? t < 20 * 60e3 : p.status === 'pedido' && t < 4 * 60e3; };
+const comAcento = m => [['So o ADM', 'Só o ADM'], ['So ADM', 'Só ADM'], ['Ja tem uma roteirizacao', 'Já tem uma roteirização'], ['Ja roteirizado neste mes', 'Já roteirizado neste mês'], ['Sao ', 'São '], ['no maximo', 'no máximo'], ['invalido', 'inválido'], ['ate o fim do mes', 'até o fim do mês'], ['matricula validos', 'matrícula válidos'], ['matricula valida', 'matrícula válida'], ['configuracao do robo', 'configuração do robô'], ['O robo nao respondeu', 'O robô não respondeu'], ['O robo parou', 'O robô parou'], ['sem codigo ou sem gerencia', 'sem código ou sem gerência'], ['para a gerencia', 'para a gerência']].reduce((s, [a, b]) => s.replace(a, b), String(m || ''));
+const RT_SQL = 'Falta rodar no Supabase o arquivo 7_supabase_roteirizar.sql.';
+const rtErro = e => { const m = String(e?.message || e || ''); return /r360_(rota|ger)_\w+|acao_rota|schema cache|PGRST20|42P01/i.test(m + ' ' + (e?.code || '')) ? RT_SQL : comAcento(/Failed to fetch|network|Load failed/i.test(m) ? 'Sem internet: não consegui falar com o portal.' : m); };
+async function rotaPedidos() {
+  if (!PORTAL || !SB) return;
+  try { const { data, error } = await SB.from('acao_rota').select('*').order('pedido_em', { ascending: false }).limit(60); if (error) throw error; RT.peds = data || []; RT.semSql = false; }
+  catch (e) { RT.semSql = rtErro(e) === RT_SQL; return; }
+  RT.env = new Map(); RT.foi = new Map(); const mes = ymOf(HOJE);
+  RT.peds.filter(p => p.acao === 'roteirizar' && (p.status === 'ok' || rtViva(p)) && p.dia && ymOf(isoDay(p.dia)) >= mes).reverse().forEach(p => { const fora = new Set(p.resultado?.fora || []); (p.itens || []).forEach(x => { if (fora.has(x.p)) return; RT.env.set(String(x.p), p); if (p.status === 'ok') RT.foi.set(String(x.p), p); }); });
+}
+// o que está com a gerência neste mês. Devolve quantas indicações novas chegaram
+async function gerBusca() {
+  if (!PORTAL || !SB || RT.semSql) return 0;
+  try {
+    const { data, error } = await SB.from('acao_rota_ger').select('*').eq('mes', dayISO(dayOf(dObj(HOJE).getUTCFullYear(), dObj(HOJE).getUTCMonth() + 1, 1))); if (error) throw error;
+    const antes = RT.ind, novas = (data || []).filter(x => x.status === 'indicado' && RT.ultInd && antes.get(x.pdv)?.indicado_em !== x.indicado_em);
+    const mudou = !RT.ultInd || JSON.stringify([...antes.values()].map(x => x.id + x.status + x.atualizado_em).sort()) !== JSON.stringify((data || []).map(x => x.id + x.status + x.atualizado_em).sort());
+    RT.ind = new Map((data || []).map(x => [String(x.pdv), x])); RT.ultInd = Date.now();
+    if (novas.length) { const n1 = uniq(novas.map(x => firstName(x.indicado_por) || x.indicado_por)), g1 = uniq(novas.map(x => x.ger)).join(', '); toast(`${n1.length > 1 ? `${n1.length} pessoas (${g1}) indicaram` : `${n1[0]} (${g1}) indicou`} quem pesquisa ${novas.length} ${pl(novas.length, 'PDV', 'PDVs')}. Veja em Roteirização.`, 8000); }
+    return mudou ? novas.length || -1 : 0;
+  } catch (e) { if (rtErro(e) === RT_SQL) RT.semSql = true; return 0; }
+}
+const rzLivre = () => $('ov').hidden && !document.activeElement?.closest?.('#main input, #main select'); // ninguém está mexendo na tela
+function rzTela() { if ((UI.view === 'rz' || UI.view === 'cmd') && rzLivre()) { const y = $('main').scrollTop; render(); $('main').scrollTop = y; } else renderRail(); }
+async function rotaInicio() {
+  await rotaPedidos(); await gerBusca(); if (DS && RT.env.size) analisar(); rzTela();
+  const p = RT.peds.find(rtViva); if (p) rotaAcompanha(p);
+  const olha = async () => { if (!document.hidden && await gerBusca()) rzTela(); };
+  setInterval(olha, 60e3); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - RT.ultInd > 20e3) olha(); });
+}
+const planLivre = async () => { for (let i = 0; i < 60 && (PLAN.busy || ROBO.carregando || SNAP.carregando || !$('proc').hidden); i++) await new Promise(r => setTimeout(r, 500)); };
+function rotaAcompanha(p) {
+  clearInterval(RT.t); RT.cur = p; RT.t0 = Date.parse(p.pedido_em) || Date.now(); if (rzLivre()) rzRe();
+  let ocup = false;
+  const passo = async () => {
+    if (ocup || !RT.cur) return; ocup = true;
+    try {
+      const { data, error } = await SB.from('acao_rota').select('*').eq('id', RT.cur.id).maybeSingle(); if (error || !data) return;
+      if (data.status !== 'ok' && data.status !== 'erro' && rtViva(data)) { RT.cur = data; rzDlgProg(); return; }
+      const fim = data.status === 'ok' || data.status === 'erro' ? data : { ...data, status: 'erro', msg: 'O robô não respondeu. Confira se o arquivo r360-rota.yml está em .github/workflows no GitHub.' };
+      clearInterval(RT.t); RT.t = 0; await rotaPedidos(); await gerBusca();
+      if (data.status === 'ok' || data.resultado) { await planLivre(); await planCarrega(true); } // a rota nova já está no portal
+      RT.cur = null;
+      if (fim.acao === 'atualizar') toast(fim.status === 'ok' ? fim.txt + '.' : 'Não consegui atualizar a rota: ' + comAcento(fim.msg || 'erro'), 7000);
+      else if (fim.status === 'ok') { (fim.itens || []).forEach(x => { delete UI.rzs.on[x.p]; delete UI.rzs.m[x.p]; }); if ($('ov').hidden) toast(fim.txt + '.', 7000); }
+      else if ($('ov').hidden) toast('Não consegui roteirizar: ' + comAcento(fim.msg || 'erro'), 9000);
+      if (DS) analisar(); rzRe(); renderRail(); rzDlgProg(fim);
+    } catch (e) { console.warn(e); } finally { ocup = false; }
+  };
+  RT.t = setInterval(passo, 2500); passo();
+}
+async function rotaPede() {
+  const L = RT.sobe, dia = dayISO(rzDia()), bs = t => $('dlg').querySelectorAll('button').forEach(b => { b.disabled = t; }), er = t => { const e = $('dlg').querySelector('.rzer'); if (e) { e.textContent = t; e.hidden = !t; } bs(false); };
+  if (!L.length) return; bs(true);
+  try {
+    const { data, error } = await SB.rpc('r360_rota_pedir', { p_itens: L.map(({ f, ...x }) => x), p_dia: dia }); if (error) throw error;
+    rotaAcompanha({ id: data, acao: 'roteirizar', status: 'pedido', pct: 2, txt: 'Chamando o robô', linhas: L.length, dia, pedido_em: new Date().toISOString() }); rzDlgProg(); bs(false); // dá para fechar: o robô continua
+  } catch (e) { er(rtErro(e)); }
+}
+async function rotaAtualiza() {
+  try { const { data, error } = await SB.rpc('r360_rota_atualizar'); if (error) throw error; toast('Pedi ao robô a rota atual do iRED360. Leva cerca de 1 minuto.', 4000); rotaAcompanha({ id: data, acao: 'atualizar', status: 'pedido', pedido_em: new Date().toISOString() }); }
+  catch (e) { toast(rtErro(e), 7000); }
+}
+const dlgCab = (chip, tit, sub) => `<header><div><p><span class="chip info plain">${chip}</span></p><h2 id="dlgT">${tit}</h2><p>${sub}</p></div><button class="btn x" type="button" data-act="close" aria-label="Fechar">Fechar</button></header>`;
+const dlgAbre = (h, foco) => { $('dlg').innerHTML = h; $('ov').hidden = false; $('dlg').dataset.c = ''; setTimeout(() => $('dlg').querySelector(foco)?.focus(), 0); };
+function rzDlg(L) { // confirmação antes de subir
+  RT.sobe = L; const d = rzDia(), por = new Map(); L.forEach(x => (por.get(x.m) || por.set(x.m, []).get(x.m)).push(x));
+  const G = [...por.entries()].sort((a, b) => b[1].length - a[1].length || (a[1][0].n || '').localeCompare(b[1][0].n || '', 'pt-BR')), ct = sum(L, x => x.c.length);
+  dlgAbre(dlgCab('AÇÕES_PONTUAL', 'Roteirizar no iRED360', `${fmtN(L.length)} ${pl(L.length, 'PDV', 'PDVs')} (${fmtN(ct)} ${pl(ct, 'contrato', 'contratos')}) para ${fmtN(G.length)} ${pl(G.length, 'pessoa', 'pessoas')}, dia ${WD[wday(d)]}, ${fD(d)}`) + `
+  <div class="body"><div id="rzProg"><p style="margin:0 0 10px">O robô entra no iRED360, sobe a planilha em Compartilhar Base e confere se a rota entrou. <b>Não dá para desfazer por aqui:</b> para tirar alguém da rota, use Desabilitar Base no portal do iRED360.</p>
+    <div class="tw" style="max-height:44vh"><table class="semcur"><thead><tr><th>Quem vai</th><th>Matrícula</th><th class="n">PDVs</th><th>Onde</th></tr></thead><tbody>${G.map(([m, x]) => `<tr><td><b>${esc(x[0].n || 'Sem nome no cadastro')}</b></td><td class="num">${esc(m)}</td><td class="n num">${x.length}</td><td><small>${x.map(y => esc(y.f)).join(', ')}</small></td></tr>`).join('')}</tbody></table></div>
+    <p class="rzer pubwarn" style="margin:12px 0 0" role="alert" hidden></p>
+    <div class="acts" style="margin-top:14px"><button class="btn pri" type="button" data-act="rzsobe">Confirmar e roteirizar</button><button class="btn" type="button" data-act="rzxlsx" data-dlg="1">Baixar planilha</button><button class="btn" type="button" data-act="close">Cancelar</button></div></div></div>`, '[data-act=rzsobe]');
+}
+function rzDlgProg(fim) {
+  const b = $('rzProg'), p = fim || RT.cur; if (!b || !p || p.acao === 'atualizar' || $('ov').hidden) return;
+  if (p.status === 'ok') { const R0 = p.resultado || {}; b.innerHTML = `<div class="okbig" role="status"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="var(--phos)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><div><b>${esc(p.txt || 'Roteirizado')}</b><p>${R0.entrou >= R0.subiu ? 'Conferi no relatório do iRED360: entrou tudo.' : 'O iRED360 confirmou.'}</p></div></div>${p.msg ? `<p class="pubwarn" style="margin:12px 0 0">${esc(comAcento(p.msg))}</p>` : ''}<div class="acts" style="margin-top:14px"><button class="btn pri" type="button" data-act="close">Fechar</button></div>`; return; }
+  if (p.status === 'erro') { b.innerHTML = `<p class="pubwarn rzbad" role="alert"><b>Não deu certo.</b> ${esc(comAcento(p.msg || 'O robô não explicou o motivo.'))}</p><p class="muted" style="margin:12px 0 0">Nada saiu da fila. Você pode tentar de novo ou baixar a planilha e subir na mão.</p><div class="acts" style="margin-top:14px"><button class="btn" type="button" data-act="rzxlsx" data-dlg="1">Baixar planilha</button><button class="btn pri" type="button" data-act="close">Fechar</button></div>`; return; }
+  const s = Math.max(0, Math.round((Date.now() - RT.t0) / 1000)), pc = Math.max(3, Math.min(99, p.pct || 3));
+  b.innerHTML = `<div class="robo-pb" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${pc}%"></i></div><p class="robo-msg" style="margin-top:10px"><b>${esc(p.status === 'pedido' ? 'Chamando o robô no GitHub…' : (p.txt || 'Trabalhando') + '…')}</b> <span class="num">${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span></p>
+    <p class="muted" style="margin:10px 0 0">${p.status === 'pedido' && s > 120 ? 'O robô está demorando para responder. Se ele não responder em 4 minutos, eu aviso aqui.' : 'Leva cerca de 1 minuto. Pode fechar esta janela: o robô continua e o resultado aparece aqui no Radar.'}</p>`;
+}
+
+// ---- pedir a matrícula para a gerência e decidir o que voltou
+function gerDlg() {
+  const L = rzMarcados(), sem = L.filter(o => !gNorm(o.ger)), vai = L.filter(o => gNorm(o.ger)), por = new Map(); vai.forEach(o => { const g = gNorm(o.ger); (por.get(g) || por.set(g, []).get(g)).push(o); });
+  RT.sobe = vai; const G = [...por.entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
+  dlgAbre(dlgCab('Ação pontual', 'Pedir matrícula para a gerência', `${fmtN(vai.length)} ${pl(vai.length, 'PDV', 'PDVs')} para ${fmtN(G.length)} ${pl(G.length, 'gerência', 'gerências')}`) + `
+  <div class="body"><div id="gerPd"><p style="margin:0 0 10px">Cada gerência recebe os PDVs dela no menu Roteirização da página Ação pontual, com a sugestão do Radar já preenchida. Quando alguém enviar, chega para você no Telegram e aqui, para roteirizar ou não.</p>
+    <div class="tw" style="max-height:40vh"><table class="semcur"><thead><tr><th>Gerência</th><th class="n">PDVs</th><th>Quais</th></tr></thead><tbody>${G.map(([g, x]) => `<tr><td><b>${esc(g)}</b></td><td class="n num">${x.length}</td><td><small>${x.map(o => esc(o.fant || o.pdv)).join(', ')}</small></td></tr>`).join('')}</tbody></table></div>
+    ${sem.length ? `<p class="pubwarn" style="margin:12px 0 0">${fmtN(sem.length)} ${pl(sem.length, 'PDV fica', 'PDVs ficam')} de fora porque não ${pl(sem.length, 'tem', 'têm')} gerência no cadastro: ${esc(sem.map(o => o.fant || o.pdv).join(', '))}.</p>` : ''}
+    <p class="rzer pubwarn" style="margin:12px 0 0" role="alert" hidden></p>
+    <div class="acts" style="margin-top:14px"><button class="btn pri" type="button" data-act="gerenvia" ${vai.length ? '' : 'disabled'}>Mandar para a gerência</button><button class="btn" type="button" data-act="close">Cancelar</button></div></div></div>`, '[data-act=gerenvia]');
+}
+async function gerEnvia() {
+  const L = RT.sobe, g = gente(), GG = genteGer(), gs = uniq(L.map(o => gNorm(o.ger))), bs = t => $('dlg').querySelectorAll('button').forEach(b => { b.disabled = t; });
+  bs(true);
+  try {
+    const itens = L.map(o => ({ p: o.pdv, g: gNorm(o.ger), n: o.fant || '', cid: o.cid || '', rota: o.rota || '', ct: o.rs.slice(0, 60).map(r => ({ c: r.c, t: r.tipo || '', f: dayISO(r.fim) })), f: dayISO(o.fim), pq: uniq(o.rs.map(rzPq)).join('; '), sug: rzSug(o).slice(0, 5).map(x => ({ m: x.m, n: g[x.m] || '', de: x.de })), k: apLinhas(o.pdv) }));
+    const { data, error } = await SB.rpc('r360_ger_pedir', { p_itens: itens, p_gente: Object.fromEntries(gs.map(x => [x, GG[x] || []])) }); if (error) throw error;
+    const sem = data?.sem || [], n = L.length; L.forEach(o => { delete UI.rzs.on[o.pdv]; }); await gerBusca(); rzRe(); renderRail();
+    bs(false); $('gerPd').innerHTML = `<div class="okbig" role="status"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="var(--phos)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><div><b>${fmtN(n)} ${pl(n, 'PDV mandado', 'PDVs mandados')} para a gerência</b><p>${data?.ja ? `${fmtN(data.ja)} já ${pl(data.ja, 'estava', 'estavam')} com ela.` : 'Já aparecem no menu Roteirização dela.'}</p></div></div>
+      ${sem.length ? `<p class="pubwarn" style="margin:12px 0 0">Ninguém vai ver os PDVs de ${esc(sem.join(', '))}: não tem Gerente nem Analista cadastrado nessa gerência. Cadastre em Gestão › Usuários ou roteirize por aqui.</p>` : ''}
+      <div class="acts" style="margin-top:14px"><button class="btn pri" type="button" data-act="geraviso" data-gs="${esc(gs.filter(x => !sem.includes(x)).join('|'))}">Copiar aviso para mandar no grupo</button><button class="btn" type="button" data-act="close">Fechar</button></div>`;
+  } catch (e) { const x = $('dlg').querySelector('.rzer'); if (x) { x.textContent = rtErro(e); x.hidden = false; } bs(false); }
+}
+const gerAviso = gs => `Pessoal da ${gs.length > 1 ? gs.slice(0, -1).join(', ') + ' e ' + gs[gs.length - 1] : gs[0] || 'gerência'}: tem PDV com contrato que está sem rota de Ação pontual.\nEntrem em ${SITE}acao.html?tela=rota, confiram quem vai pesquisar cada um (já deixei uma sugestão) e enviem.`;
+async function gerTira(id) {
+  try { const { error } = await SB.rpc('r360_ger_cancelar', { p_ids: [id] }); if (error) throw error; await gerBusca(); rzRe(); renderRail(); toast('Tirei da lista da gerência.'); } catch (e) { toast(rtErro(e), 7000); }
+}
+function indNaoDlg(id) {
+  const x = rzInds().find(y => y.id === id); if (!x) return;
+  dlgAbre(dlgCab(esc(x.ger), 'Não roteirizar', `${esc(x.cliente || 'PDV ' + x.pdv)}: ${esc(x.nome || '')} ${esc(x.matricula || '')}, indicado por ${esc(firstName(x.indicado_por) || '')}`) + `
+  <div class="body"><label class="rznl">Por quê? A gerência vê o motivo e pode indicar outra pessoa.<input class="inp" id="indMot" maxlength="200" placeholder="Opcional"></label><p class="rzer pubwarn" style="margin:0" role="alert" hidden></p>
+    <div class="acts"><button class="btn pri" type="button" data-act="indnaook" data-id="${esc(id)}">Não roteirizar</button><button class="btn" type="button" data-act="close">Cancelar</button></div></div>`, '#indMot');
+}
+async function indNao(id) {
+  try { const { error } = await SB.rpc('r360_ger_nao', { p_ids: [id], p_motivo: $('indMot')?.value || '' }); if (error) throw error; closeC(); await gerBusca(); rzRe(); renderRail(); toast('Avisei a gerência que este não vai.'); }
+  catch (e) { const x = $('dlg').querySelector('.rzer'); if (x) { x.textContent = rtErro(e); x.hidden = false; } }
+}
+
+// planilha no mesmo padrão do template do portal: aba Sheet1, PDV na coluna A e MATRICULA na B
+function xlsxRota(L) {
+  const te = new TextEncoder(), X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', ns = 'http://schemas.openxmlformats.org/', rel = ns + 'officeDocument/2006/relationships', sm = ns + 'spreadsheetml/2006/main', ct = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const lin = L.map((x, i) => `<row r="${i + 2}"><c r="A${i + 2}"><v>${+x.p}</v></c><c r="B${i + 2}"><v>${+x.m}</v></c></row>`).join('');
+  const F = [
+    ['[Content_Types].xml', `${X}<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${ct}worksheet+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="${ct}sharedStrings+xml"/></Types>`],
+    ['_rels/.rels', `${X}<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `${X}<workbook xmlns="${sm}" xmlns:r="${rel}"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `${X}<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/sharedStrings" Target="sharedStrings.xml"/></Relationships>`],
+    ['xl/sharedStrings.xml', `${X}<sst xmlns="${sm}" count="2" uniqueCount="2"><si><t>PDV</t></si><si><t>MATRICULA</t></si></sst>`],
+    ['xl/worksheets/sheet1.xml', `${X}<worksheet xmlns="${sm}"><dimension ref="A1:B${L.length + 1}"/><cols><col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="14" customWidth="1"/></cols><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row>${lin}</sheetData></worksheet>`]];
+  let T = xlsxRota.T; if (!T) { T = xlsxRota.T = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[i] = c >>> 0; } }
+  const crc = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const u = (n, t) => { const a = new Uint8Array(t); for (let i = 0; i < t; i++) a[i] = n >>> (8 * i); return a; }, hoje = new Date(), dt = ((hoje.getFullYear() - 1980) << 9) | ((hoje.getMonth() + 1) << 5) | hoje.getDate();
+  const partes = [], dir = []; let pos = 0; const poe = (...a) => a.forEach(x => { partes.push(x); pos += x.length; });
+  F.forEach(([nome, txt]) => { const nb = te.encode(nome), b = te.encode(txt), c = crc(b), cab = [u(20, 2), u(0x800, 2), u(0, 2), u(0, 2), u(dt, 2), u(c, 4), u(b.length, 4), u(b.length, 4), u(nb.length, 2), u(0, 2)], ini = pos; poe(u(0x04034b50, 4), ...cab, nb, b); dir.push([u(0x02014b50, 4), u(20, 2), ...cab, u(0, 2), u(0, 2), u(0, 2), u(0, 4), u(ini, 4), nb]); });
+  const di = pos; dir.forEach(d => poe(...d)); const tam = pos - di; poe(u(0x06054b50, 4), u(0, 2), u(0, 2), u(F.length, 2), u(F.length, 2), u(tam, 4), u(di, 4), u(0, 2));
+  return new Blob(partes, { type: ct + 'sheet' });
+}
+function rzBaixa(L) {
+  if (!L.length || L.some(x => !x.m)) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(xlsxRota(L)); a.download = `roteirizar-acao-pontual-${fD(rzDia()).replace(/\//g, '-')}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  toast(`Planilha com ${L.length} ${pl(L.length, 'PDV', 'PDVs')} baixada. No iRED360: Programação de Rota, Importar, Compartilhar Base, módulo AÇÕES_PONTUAL.`, 7000);
 }
 
 // ---------------------------------------------------------------- MOTOR
@@ -2022,7 +2552,7 @@ function jbpLojas() {
   J.lojas.forEach((o, p) => {
     const inf = jInfo(p), m = {}; let can = '';
     J.months.forEach(ym => { const x = J.adh.get(p + '|' + ym); if (x) { m[ym] = x; can = x.can; } });
-    out.push({ p, o, rede: o.ka, ...inf, can: can || canKey(inf.seg), m, avg: mean(Object.values(m).map(x => x.v).filter(v => v != null)), rotAt: (DS.rot?.[p] || []).filter(x => x.at) });
+    out.push({ p, o, rede: o.ka, ...inf, can: can || canKey(inf.seg), m, avg: mean(Object.values(m).map(x => x.v).filter(v => v != null)), rotAt: rotPdv(DS.rot?.[p], 'RED') });
   });
   return out;
 }
@@ -2114,7 +2644,7 @@ function vBase() {
   const ab = A.filter(r => r.fase === 'aberto' && ponto(r) && r.ver !== 'futuro');
   const by = new Map(); ab.forEach(r => { let o = by.get(r.pdv); if (!o) by.set(r.pdv, o = { pdv: r.pdv, c: r.c, rs: [], r }); o.rs.push(r); });
   const P = [...by.values()].map(o => { const r = o.r; const nx = o.rs.reduce((a, b) => (b.fim ?? 1e9) < (a.fim ?? 1e9) ? b : a); return { ...o, fant: r.fant, ger: r.ger, rota: r.rota, cid: r.cid, inBase: r.inBase, rotAt: r.rotAt, rot: r.rot, cons: r.cons, prog: r.prog, n: o.rs.length, fim: nx.fim, du: nx.du, v: sum(o.rs, x => x.valor || 0), conf: o.rs.some(x => x.pronto) }; });
-  const nB = P.filter(p => p.inBase).length, nR = P.filter(p => p.rotAt.length).length, sem = P.filter(p => !p.rotAt.length), fora = P.filter(p => !p.inBase);
+  const nB = P.filter(p => p.inBase).length, temR = p => p.rotAt.some(x => x.vale), nR = P.filter(temR).length, sem = P.filter(p => !temR(p)), fora = P.filter(p => !p.inBase);
   const list = UI.baseF === 'semrota' ? sem : UI.baseF === 'fora' ? fora : P;
   const colsB = [
     { k: 'du', l: 'Próximo vencimento', v: p => p.du, h: p => `<span class="du ${duCls(p.du)}">${p.du == null ? '–' : p.du === 0 ? 'hoje' : p.du}</span><small>${fDs(p.fim)}</small>` },
@@ -2122,7 +2652,7 @@ function vBase() {
     { k: 'fant', l: 'Cliente', v: p => p.fant, h: p => `<b>${esc(p.fant || '–')}</b><small>${esc(p.cid)}</small>` },
     { k: 'ger', l: 'Gerência e rota', v: p => p.ger + p.rota, h: p => `<b>${esc(p.ger || '–')}</b><small>${esc(p.rota ? 'rota ' + p.rota : '')}${p.cons ? ', ' + esc(firstName(p.cons)) : ''}</small>` },
     { k: 'base', l: 'Base de pesquisa', v: p => p.inBase ? 1 : 0, h: p => p.inBase ? '<span class="chip ok">na base</span>' : '<span class="chip warn">fora da base</span>' },
-    { k: 'rot', l: 'Roteirizado no iRED360', v: p => p.rotAt.length ? p.rotAt[0].n : '', h: p => p.rotAt.length ? p.rotAt.map(x => `<b>${esc(firstName(x.n))}</b><small>${esc(x.r)}${x.mod ? ', ' + esc(x.mod) : ''}${x.dr ? ', desde ' + fDs(x.dr) : ''}</small>`).join('') : `<span class="chip crit">sem rota</span>${p.rot.length ? `<small>inativo em ${esc(p.rot[0].r)}</small>` : ''}` },
+    { k: 'rot', l: 'Roteirizado no iRED360', v: p => p.rotAt.length ? p.rotAt[0].n : '', h: p => p.rotAt.length ? p.rotAt.map(x => `<b>${esc(firstName(x.n))}</b><small>${esc(x.r)}: ${esc(rotMods(x, fDs))}</small>`).join('') : `<span class="chip crit">sem rota</span>${p.rot.length ? `<small>${rotViva(p.rot[0]) ? 'inativo em ' + esc(p.rot[0].r) : 'a rota de ' + mesNome(p.rot[0].d) + ' venceu'}</small>` : ''}` },
     { k: 'prog', l: 'Pedido de rota', v: p => p.prog?.d, h: p => p.prog ? `<span class="num">${fDs(p.prog.d)}</span><small>${esc(firstName(p.prog.sol))}${p.prog.r && p.prog.r !== '-' ? ', ' + esc(p.prog.r) : ''}</small>` : '<span class="dim">–</span>' },
     { k: 'v', l: 'Valor em aberto', n: 1, v: p => p.v, h: p => `<span class="num">${p.v ? fmtRc(p.v) : '–'}</span>` },
   ];
@@ -2131,11 +2661,11 @@ function vBase() {
   <div class="kpis">
     <button class="kpi" type="button" data-bf="todos">${ring(1, 'var(--ion)')}<div><b class="num">${fmtN(P.length)}</b><span>PDVs com contrato em aberto</span></div></button>
     <button class="kpi" type="button" data-bf="todos">${ring(P.length ? nB / P.length : 0, 'var(--phos)')}<div><b class="num">${fmtN(nB)}</b><span>Na base de pesquisa</span><em>${fmtN(fora.length)} fora da base</em></div></button>
-    <button class="kpi" type="button" data-bf="todos">${ring(P.length ? nR / P.length : 0, 'var(--plasma)')}<div><b class="num">${fmtN(nR)}</b><span>Roteirizados no iRED360</span></div></button>
+    <button class="kpi" type="button" data-bf="todos">${ring(P.length ? nR / P.length : 0, 'var(--plasma)')}<div><b class="num">${fmtN(nR)}</b><span>Roteirizados no iRED360</span>${rotNova() ? `<em>${fmtN(P.filter(p => p.rotAt.some(x => x.mods[MODAP])).length)} na Ação pontual</em>` : ''}</div></button>
     <button class="kpi" type="button" data-bf="semrota">${ring(P.length ? sem.length / P.length : 0, 'var(--ember)')}<div><b class="num">${fmtN(sem.length)}</b><span>Sem rota</span><em>${fmtRc(sum(sem, p => p.v))} em contratos</em></div></button>
   </div>
   <div class="fbar" style="margin-top:14px"><button class="btn sm" type="button" data-bf="semrota" aria-pressed="${UI.baseF === 'semrota'}">Sem rota (${sem.length})</button><button class="btn sm" type="button" data-bf="fora" aria-pressed="${UI.baseF === 'fora'}">Fora da base (${fora.length})</button><button class="btn sm" type="button" data-bf="todos" aria-pressed="${UI.baseF === 'todos'}">Todos (${P.length})</button>
-    <span class="muted" style="font-size:13px">Base de pesquisa: ${fmtN(Object.keys(DS.base || {}).length)} PDVs. Roteirizados no iRED360: ${fmtN(Object.values(DS.rot || {}).filter(a => a.some(x => x.at)).length)} PDVs.</span></div>
+    <span class="muted" style="font-size:13px">Base de pesquisa: ${fmtN(Object.keys(DS.base || {}).length)} PDVs. Roteirizados no iRED360: ${fmtN(Object.values(DS.rot || {}).filter(a => a.some(x => x.at && rotViva(x))).length)} PDVs.</span></div>
   ${table('base', list, colsB, { sort: { k: 'du', d: 1 }, empty: 'Nenhum PDV nessa lista.' })}`;
 }
 
@@ -2185,10 +2715,10 @@ function mailHTML(g, t, rs) {
   const intro = t === 'crit' ? `Os contratos abaixo vencem em até ${R.antecedencia} dias úteis e ainda não têm a pesquisa que comprova o ponto. Sem a pesquisa dentro da vigência o contrato é reprovado.` : t === 'rota' ? 'Os PDVs abaixo têm contrato de ponto em aberto e não estão em nenhuma rota do iRED360. Precisamos programar a pesquisa antes do vencimento.' : 'Segue a situação dos contratos em aberto da gerência.';
   return `<div style="font:14px Calibri,Arial;color:#1d1b19"><p>Olá, time da ${esc(g)}.</p><p>${intro}</p>
   <table cellspacing="0" cellpadding="0" style="border-collapse:collapse"><thead><tr><th ${th}>Vence</th><th ${th}>Contrato</th><th ${th}>PDV</th><th ${th}>Cliente</th><th ${th}>Rota</th><th ${th}>Ponto e produto</th><th ${th}>Quem pesquisa</th><th ${th}>Situação</th></tr></thead><tbody>
-  ${rs.map(r => `<tr><td ${td}>${fD(r.fim)}<br><b>${esc(duTxt(r.du))}</b></td><td ${td}>${esc(r.c)}</td><td ${td}>${esc(r.pdv)}</td><td ${td}>${esc(r.fant)}<br>${esc(r.cid)}</td><td ${td}>${esc(r.rota)}</td><td ${td}>${esc(r.tipo)}<br>${esc(r.marca)}</td><td ${td}>${r.rotAt.length ? esc(r.rotAt.map(x => firstName(x.n) + ' (' + x.r + ')').join(', ')) : '<b style="color:#C8102E">sem rota</b>'}</td><td ${td}>${esc(VER[r.ver]?.l || '')}${r.pes.length ? '<br>pesquisa em ' + r.pes.map(p => fDs(p.d) + (p.src === 'ICE' ? ' (ICE LATAM, não vale)' : '')).join(', ') : ''}</td></tr>`).join('')}
+  ${rs.map(r => `<tr><td ${td}>${fD(r.fim)}<br><b>${esc(duTxt(r.du))}</b></td><td ${td}>${esc(r.c)}</td><td ${td}>${esc(r.pdv)}</td><td ${td}>${esc(r.fant)}<br>${esc(r.cid)}</td><td ${td}>${esc(r.rota)}</td><td ${td}>${esc(r.tipo)}<br>${esc(r.marca)}</td><td ${td}>${r.semRota ? '<b style="color:#C8102E">sem rota</b>' : esc(quemPesq(r))}</td><td ${td}>${esc(VER[r.ver]?.l || '')}${r.pes.length ? '<br>pesquisa em ' + r.pes.map(p => fDs(p.d) + (p.src === 'ICE' ? ' (ICE LATAM, não vale)' : '')).join(', ') : ''}</td></tr>`).join('')}
   </tbody></table><p>Por favor, confirmem a pesquisa até o vencimento e me avisem se algum PDV não tiver o ponto.</p><p>Obrigado!</p></div>`;
 }
-function mailText(g, t, rs) { return `Olá, time da ${g}.\n\n${t === 'crit' ? `Contratos que vencem em até ${R.antecedencia} dias úteis sem a pesquisa do ponto:` : t === 'rota' ? 'PDVs com contrato em aberto e sem rota no iRED360:' : 'Contratos em aberto:'}\n\n` + rs.map(r => `- ${fDs(r.fim)} (${duTxt(r.du)}) | contrato ${r.c} | PDV ${r.pdv} ${r.fant} | ${r.tipo} ${r.marca} | ${r.rotAt.length ? firstName(r.rotAt[0].n) : 'SEM ROTA'}`).join('\n') + '\n\nPor favor, confirmem a pesquisa até o vencimento.\n'; }
+function mailText(g, t, rs) { return `Olá, time da ${g}.\n\n${t === 'crit' ? `Contratos que vencem em até ${R.antecedencia} dias úteis sem a pesquisa do ponto:` : t === 'rota' ? 'PDVs com contrato em aberto e sem rota no iRED360:' : 'Contratos em aberto:'}\n\n` + rs.map(r => `- ${fDs(r.fim)} (${duTxt(r.du)}) | contrato ${r.c} | PDV ${r.pdv} ${r.fant} | ${r.tipo} ${r.marca} | ${r.semRota ? 'SEM ROTA' : firstName(r.rotAt[0].n) + (r.rotAt[0].mods[MODAP] ? ' (Ação pontual)' : '')}`).join('\n') + '\n\nPor favor, confirmem a pesquisa até o vencimento.\n'; }
 function vMail() {
   if (!A.length) return `<div class="vh"><div><h1>E-mails</h1></div></div>` + emptyData();
   const t = UI.mailT; const gs = uniq(A.filter(r => r.fase === 'aberto').map(r => r.ger).filter(Boolean)).sort().map(g => ({ g, n: mailRows(g, t).length })).sort((a, b) => b.n - a.n || a.g.localeCompare(b.g));
@@ -2291,7 +2821,7 @@ const EXPECT = [
   ['l135', 'Lotes de auditoria (SAP ZFI00135)', 'Aba CONTRATOS TT da planilha de controle ou a exportação da ZFI00135: o que está aberto (vermelho) ou decidido.'],
   ['ctl', 'Planilha de controle', 'Aba CONTRATOS: suas anotações, status e datas de pesquisa já registradas.'],
   ['base', 'Base de pesquisa', 'Aba BASE da base de clientes do mês: quem está na amostra, gerência, rota e localização.'],
-  ['rot', 'Roteirização do iRED360', 'Aba Clientes Associados: quem tem o PDV na rota.'],
+  ['rot', 'Roteirização do iRED360', 'Aba Clientes Associados: quem tem o PDV na rota, em que módulo (Ação pontual, RED ou ICE LATAM) e se já pesquisou.'],
   ['mailcom', 'E-mails das gerências', 'Aba E-mail Comercial da base e aba E-MAILS da planilha de controle.'],
   ['sovi', 'SOVI do iRED360 (RED e ICE)', 'iRED360-sovi: o ponto (POC), o produto e as frentes de cada pesquisa. É o que comprova o contrato.'],
   ['comp', 'Pesquisas do iRED360 (completa)', 'iRED360-complete ou pesquisa-completa: as datas de pesquisa de cada PDV.'],
@@ -2299,7 +2829,7 @@ const EXPECT = [
 function vArq() {
   const f = DS?.files || {};
   const items = EXPECT.map(([k, l, d]) => { const got = Object.values(f).filter(x => x.kind === k || (k === 'mailcom' && x.kind === 'mailctl')); return `<div class="fi ${got.length ? 'on' : ''}"><span class="ic">${got.length ? '✓' : '–'}</span><div><b>${esc(l)}</b><span>${got.length ? got.map(x => `${esc(x.file)}, aba ${esc(x.sheet)}: ${fmtN(x.rows)} linhas, lido em ${new Date(x.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`).join('<br>') : esc(d)}</span></div></div>`; }).join('');
-  return `<div class="vh"><div><h1>Arquivos</h1><p>Solte de uma vez a planilha de controle (ou as exportações ZFI004 e ZFI00135), a base de clientes do mês e as exportações do iRED360. ${PORTAL ? 'Os arquivos são lidos aqui no navegador. Depois da leitura, o Radar publica no portal só o resumo de cada contrato, para cada gerência ver os dela.' : 'Os arquivos são lidos aqui no navegador: nada é enviado para a internet.'} Cada arquivo novo substitui o do mesmo tipo e mês.</p></div><div class="acts">${DS ? '<button class="btn" type="button" data-act="wipe">Apagar os dados deste computador</button>' : ''}</div></div>
+  return `<div class="vh"><div><h1>Arquivos</h1><p>Solte de uma vez a planilha de controle (ou as exportações ZFI004 e ZFI00135), a base de clientes do mês e as exportações do iRED360. ${LOCAL && PORTAL ? 'Os arquivos são lidos aqui no navegador.' : PORTAL ? 'Os arquivos são lidos aqui no navegador. Depois da leitura, o Radar publica no portal só o resumo de cada contrato, para cada gerência ver os dela.' : 'Os arquivos são lidos aqui no navegador: nada é enviado para a internet.'} Cada arquivo novo substitui o do mesmo tipo e mês.</p></div><div class="acts">${DS ? '<button class="btn" type="button" data-act="wipe">Apagar os dados deste computador</button>' : ''}</div></div>
   ${PORTAL ? pubBox() + planBox() : ''}<div class="arq-g"><label class="dz" id="dz" data-act="pick"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="1.5" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg><b>Solte os arquivos aqui</b><span class="muted">ou clique para escolher (.xlsx e .xlsm, pode ser vários de uma vez)</span></label>${roboBox()}</div>
   <div class="flist">${items}</div>
   ${DS?.lastReport ? `<section class="hud quiet" style="margin-top:16px"><div class="hh"><h3>Última leitura</h3><span class="sub">${new Date(DS.at).toLocaleString('pt-BR')}</span></div><div class="tw free"><table><thead><tr><th>Arquivo</th><th>Aba</th><th>Lido como</th><th class="n">Linhas</th><th class="n">Tempo</th></tr></thead><tbody>${DS.lastReport.map(r => `<tr><td>${esc(r.file)}</td><td>${esc(r.sheet)}</td><td>${esc(KLAB[r.kind] || r.kind)}${r.skip ? ' (repetida, ignorada)' : ''}</td><td class="n num">${fmtN(r.rows)}</td><td class="n num">${r.ms != null ? (r.ms / 1000).toFixed(1) + ' s' : ''}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
@@ -2336,8 +2866,8 @@ const ROBO_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" st
 
 function roboBox() {
   if (!PORTAL) return `<section class="hud robo" id="roboBox"><div class="hh"><h3 class="robo-t">${ROBO_SVG}Robô do iRED360</h3></div>
-    <p class="muted" style="margin:0 0 10px">O robô busca sozinho a pesquisa completa e o SOVI no iRED360, mas só funciona com o Radar aberto pelo portal (aqui ele está aberto como arquivo no computador).</p>
-    <a class="btn pri" href="https://redbandbandeirantes-art.github.io/EXECUCAO-NA-MAO/contratos.html">Abrir o Radar pelo portal</a></section>`;
+    <p class="muted" style="margin:0 0 10px">O robô busca sozinho a pesquisa completa e o SOVI no iRED360, mas só funciona com o Radar ligado ao portal.</p>
+    <button class="btn pri" type="button" data-act="entrar">Entrar no portal</button></section>`;
   roboPadrao();
   const cur = roboCur(), L = roboLidos(), P = roboNoPortal(), F = roboFaltaJBP(), meses = roboMeses(), u = ROBO.ult, mestre = roboMaster();
   const andando = u && (u.status === 'pedido' || u.status === 'andamento') && Date.now() - Date.parse(u.atualizado_em || u.pedido_em) < 15 * 60e3;
@@ -2489,7 +3019,7 @@ function openC(c) {
     <div class="dgrid">
       <div class="box"><h4>Contrato no SAP${r.src !== '004' ? ' (sem ZFI004)' : ''}</h4>${kv([['Tipo', esc(r.tipo || '–')], ['Produto', esc(r.marca || '–')], ['Embalagem', esc(r.emb)], ['Valor', r.valor != null ? `<b class="num">${fmtR(r.valor)}</b>` : ''], ['Conta', esc(r.conta)], ['Criado', r.criacao ? fD(r.criacao) + (r.usuario ? ' por ' + esc(r.usuario) : '') : ''], ['Status doc.', esc(r.stDoc)], ['Resultado', esc(r.stAud || 'não lançado')], ['SOPAG', r.sopag ? esc(r.sopag) + (r.vsopag ? ', ' + fmtR(r.vsopag) : '') + (r.dsopag ? ' em ' + fD(r.dsopag) : '') : ''], ['Observação', esc(r.obsSap)]])}</div>
       <div class="box"><h4>Lote de auditoria (ZFI00135)</h4>${lot ? kv([['Lote', `<b class="num">${esc(lot.lote)}</b>`], ['Status', esc(lot.st) + ' <span class="muted">(' + esc(SAPL[r.sap] || '') + ')</span>'], ['Criado', fD(lot.criacao)], ['Data final', fD(lot.final)], ['Autor', esc(lot.autor)], ['Outros lotes', r.lots.length > 1 ? r.lots.slice(1).map(l => esc(l.lote) + ' (' + esc(l.st) + ')').join(', ') : '']]) : '<p class="muted" style="margin:0">Sem lote no 135 para esse contrato.</p>'}</div>
-      <div class="box"><h4>PDV, base e rota</h4>${kv([['Base de pesquisa', r.inBase ? '<span class="chip ok">na base</span>' : '<span class="chip warn">fora da base</span>'], ['Roteirizado', r.rotAt.length ? r.rotAt.map(x => `${esc(firstName(x.n))} <span class="muted">(${esc(x.r)}${x.mod ? ', ' + esc(x.mod) : ''}${x.dr ? ', desde ' + fD(x.dr) : ''})</span>`).join('<br>') : '<span class="chip crit">sem rota no iRED360</span>'], ['Pedido de rota', r.prog ? fD(r.prog.d) + ' por ' + esc(firstName(r.prog.sol)) : ''], ['Consultor', esc(firstName(r.cons))], ['Supervisão', esc([r.sup, firstName(r.supN)].filter(Boolean).join(', '))], ['Gerente', esc(firstName(r.gcN))], ['Segmento', esc(r.seg)], ['Rede', esc(r.ka && r.ka !== 'INDETERMINADO' ? r.ka : '')], ['Endereço', esc([r.bairro, r.cid].filter(Boolean).join(', '))]])}</div>
+      <div class="box"><h4>PDV, base e rota</h4>${kv([['Base de pesquisa', r.inBase ? '<span class="chip ok">na base</span>' : '<span class="chip warn">fora da base</span>'], ['Roteirização', r.fase !== 'aberto' || r.rz.st === 'nd' ? '' : `<span class="chip ${r.rz.st === 'ap' ? (r.rz.f ? 'ok' : 'info') : r.rz.st === 'red' ? 'warn' : 'crit'}">${rzTxt(r)}</span>${r.rz.st === 'ap' ? `<br><span class="muted">${apTxt(r.rz)}${r.rz.antes ? '. A rota é de antes do início do contrato: confira a data da pesquisa no iRED360' : ''}</span>` : naFila(r) ? `<br><span class="muted">${esc(rzNao(r) || rzPq(r))}</span><br><button class="btn sm" type="button" data-rzgo="" data-q="${esc(r.pdv)}" style="margin-top:6px">Ver na Roteirização</button>` : ''}`], ['Quem tem na rota', r.rotAt.length ? r.rotAt.map(x => `${esc(firstName(x.n))} <span class="muted">(${esc(x.r)}: ${esc(rotMods(x, fD))})</span>`).join('<br>') : '<span class="chip crit">sem rota no iRED360</span>'], ['Pedido de rota', r.prog ? fD(r.prog.d) + ' por ' + esc(firstName(r.prog.sol)) : ''], ['Consultor', esc(firstName(r.cons))], ['Supervisão', esc([r.sup, firstName(r.supN)].filter(Boolean).join(', '))], ['Gerente', esc(firstName(r.gcN))], ['Segmento', esc(r.seg)], ['Rede', esc(r.ka && r.ka !== 'INDETERMINADO' ? r.ka : '')], ['Endereço', esc([r.bairro, r.cid].filter(Boolean).join(', '))]])}</div>
       ${r.ctl || r.val ? `<div class="box"><h4>Planilha de controle</h4>${kv([['Seu status', esc(r.ctl?.status)], ['Observação', esc(r.ctl?.obs)], ['Avisado', esc(r.ctl?.avisado)], ['Validação', r.val ? `${esc(r.val.st)}${r.val.dv ? ' em ' + fD(r.val.dv) : ''}${r.val.aud ? ' por ' + esc(r.val.aud) : ''}` : ''], ['Ponto validado', esc(r.val?.v)], ['Pesquisado por', esc(firstName(r.val?.nome))]])}</div>` : ''}
     </div>
     ${ap.length ? `<div class="box"><h4>Respostas da ação pontual</h4><dl class="kv">${ap.map(x => `<dt>${fDs(x.d)}</dt><dd>${esc(x.q)}: <b style="color:${x.ok ? 'var(--phos)' : 'var(--ember)'}">${x.ok ? 'sim' : 'não'}</b></dd>`).join('')}</dl></div>` : ''}
@@ -2591,7 +3121,7 @@ function apvTry() {
   if (!ok.includes(lc)) { renderApv(`Não valida: contrato de ${lab} só vale em local de ${catsTxt(ok)}, e “${S.loc}” é ${LOCC[lc] || 'outra categoria'}.`); return; }
   const rec = { cat: S.cat || opCat(S.op), op: S.op, local: S.loc, em: HOJE, at: Date.now() };
   if (PORTAL) { apvGrava(r, rec); return; } // no portal a aprovação vale depois que o banco grava
-  APV[r.c] = rec; lsSet('rc-aprov', APV);
+  APV[r.c] = rec; lsSet(APVK(), APV);
   analisar(); const y = $('main').scrollTop; render(); $('main').scrollTop = y;
   okApv(r.c, true);
 }
@@ -2618,7 +3148,7 @@ function openJ(p) {
   const codes = uniq([...((R.jbpMet || DEF_JBP_MET)[can] || []), ...xs.flatMap(x => x ? [...x.det.keys()] : [])]);
   const qOf = c => { for (const x of xs) { const d = x?.det.get(c); if (d) return qDescOf(d.q); } return ''; };
   const cel = (x, c) => { if (!x) return '<td class="n"><span class="dim">–</span></td>'; const d = x.det.get(c); if (!d) return '<td class="n"><span class="dim" title="A pergunta não veio na pesquisa desse mês">n/a</span></td>'; const v = d.poss ? d.feito / d.poss : 0; return `<td class="n"><span class="jm ${v >= .995 ? 'ok' : v > 0 ? 'mid' : 'no'}" title="${fP(d.feito)} de ${fP(d.poss)} pontos">${v >= .995 ? '✓' : v > 0 ? jPct(v) : '✗'}</span></td>`; };
-  const rot = (DS.rot?.[p] || []).filter(x => x.at);
+  const rot = rotPdv(DS.rot?.[p], 'RED');
   $('dlg').innerHTML = `<header><div><p><span class="chip info plain">${esc(o.ka)}</span></p><h2 id="dlgT">${esc(inf.f)}</h2><p>PDV <b class="num">${esc(p)}</b>, ${esc(inf.ger || 'gerência não encontrada')}${inf.rota ? ', rota ' + esc(inf.rota) : ''}${inf.cid ? ', ' + esc(inf.cid) : ''}, ${esc(CANL[can] || can)}</p></div><button class="btn x" type="button" data-act="close" aria-label="Fechar">Fechar</button></header>
   <div class="body">
     <div class="box"><h4>Métricas JBP mês a mês</h4><div class="tw free"><table class="jtab"><thead><tr><th scope="col">Métrica</th>${ms.map(ym => `<th scope="col" class="n">${esc(ymTxt(ym))}</th>`).join('')}</tr></thead><tbody>
@@ -2626,14 +3156,14 @@ function openJ(p) {
       <tr class="tot"><td><b>Aderência</b></td>${xs.map(x => `<td class="n">${jCell(x ? x.v : null, x ? fP(x.feito) + ' de ' + fP(x.poss) + ' pontos' : 'sem pesquisa')}</td>`).join('')}</tr>
       <tr><td><span class="muted">Pesquisas</span></td>${xs.map(x => `<td class="n"><small class="num">${x ? [...x.days].sort((a, b) => a - b).map(fDs).join(' ') : '–'}</small></td>`).join('')}</tr>
     </tbody></table></div><p class="note">✓ fez a métrica, ✗ não fez, n/a a pergunta não veio na pesquisa. Com mais de uma pesquisa no mês, os pontos se somam.</p></div>
-    <div class="box"><h4>Rota no iRED360</h4>${rot.length ? rot.map(x => `<p style="margin:0 0 4px"><b>${esc(firstName(x.n))}</b> <span class="muted">(${esc(x.r)}${x.mod ? ', ' + esc(x.mod) : ''}${x.dr ? ', desde ' + fD(x.dr) : ''})</span></p>`).join('') : '<span class="chip crit">sem rota no iRED360</span>'}</div>
+    <div class="box"><h4>Rota no iRED360</h4>${rot.length ? rot.map(x => `<p style="margin:0 0 4px"><b>${esc(firstName(x.n))}</b> <span class="muted">(${esc(x.r)}: ${esc(rotMods(x, fD))})</span></p>`).join('') : '<span class="chip crit">sem rota no iRED360</span>'}</div>
   </div>`;
   $('ov').hidden = false; $('dlg').dataset.c = ''; setTimeout(() => $('dlg').querySelector('.x')?.focus(), 0);
 }
 const toLojas = () => setTimeout(() => $('jbpLojas')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 40);
 const prodTxt = r => { const m = r.mr; if (m.marcas?.length) return 'produto ' + m.marcas.join(' ou ').toLowerCase(); if (m.cats?.length) return m.cats.map(x => x.toLowerCase()).join(', ') + ' do portfólio'; return 'qualquer produto do portfólio'; };
 function closeC() { $('ov').hidden = true; }
-const resumo = r => `Contrato ${r.c} | PDV ${r.pdv} ${r.fant} | ${r.ger} rota ${r.rota}\n${r.tipo} ${r.marca}${r.emb ? ' (' + r.emb + ')' : ''} | vigência ${fD(r.ini)} a ${fD(r.fim)} (${duTxt(r.du)})\nSituação: ${VER[r.ver]?.l}${r.jbp?.avg != null ? ` | aderência JBP da rede ${jPct(r.jbp.avg)}` : ''}${r.ev?.best ? ` | pesquisa ${fD(r.ev.best.day)}: ${r.ev.best.k} de ${r.ev.best.tot} frentes do contrato` : ''}\nSAP: ${r.lot ? 'lote ' + r.lot.lote + ' ' + r.lot.st : 'sem lote'} | ${r.stAud || 'sem resultado'}\nO que fazer: ${r.acao}${r.apv ? `\nAprovado aqui em ${fD(r.apv.em)}: ${APVC[r.apv.cat] || ''} | ${r.apv.op} | ${r.apv.local}` : ''}`;
+const resumo = r => `Contrato ${r.c} | PDV ${r.pdv} ${r.fant} | ${r.ger} rota ${r.rota}\n${r.tipo} ${r.marca}${r.emb ? ' (' + r.emb + ')' : ''} | vigência ${fD(r.ini)} a ${fD(r.fim)} (${duTxt(r.du)})\nSituação: ${VER[r.ver]?.l}${r.jbp?.avg != null ? ` | aderência JBP da rede ${jPct(r.jbp.avg)}` : ''}${r.ev?.best ? ` | pesquisa ${fD(r.ev.best.day)}: ${r.ev.best.k} de ${r.ev.best.tot} frentes do contrato` : ''}\nSAP: ${r.lot ? 'lote ' + r.lot.lote + ' ' + r.lot.st : 'sem lote'} | ${r.stAud || 'sem resultado'}${rzTxt(r) ? `\nRoteirização: ${rzTxt(r)}${r.rz.st === 'ap' ? ', ' + apTxt(r.rz) + ' (' + r.rz.L.map(x => firstName(x.n)).join(', ') + ')' : ''}` : ''}\nO que fazer: ${r.acao}${r.apv ? `\nAprovado aqui em ${fD(r.apv.em)}: ${APVC[r.apv.cat] || ''} | ${r.apv.op} | ${r.apv.local}` : ''}`;
 
 // ---------------------------------------------------------------- eventos
 let qT = 0;
@@ -2653,6 +3183,11 @@ document.addEventListener('click', async e => {
   const tsc = t.closest('[data-tsapc]'); if (tsc) { UI.tsapCmd = tsc.dataset.tsapc; const y = $('main').scrollTop; render(); $('main').scrollTop = y; return; }
   const ger = t.closest('[data-ger]'); if (ger) { UI.f = { q: '', ger: ger.dataset.ger, ver: '', tipo: '', conta: '', fase: 'aberto', vig: '', tsap: UI.view === 'cmd' ? UI.tsapCmd : '' }; go('ctr'); return; }
   const bf = t.closest('[data-bf]'); if (bf) { UI.baseF = bf.dataset.bf; render(); return; }
+  const zg = t.closest('[data-rzgo]'); if (zg) { closeC(); UI.rz = { q: zg.dataset.q || '', ger: '', quem: '', st: zg.dataset.rzgo, vig: 'viva', tsap: zg.dataset.q ? '' : 'ZPO' }; go('rz'); return; }
+  const zp = t.closest('[data-rzgrp]'); if (zp) { rzFila().filter(o => o.tp === zp.dataset.rzgrp).forEach(o => { UI.rzs.on[o.pdv] = zp.dataset.on === '1'; }); rzRe(); return; }
+  if (t.closest('.rzq')) return; // escolher a pessoa não abre o contrato
+  const zk = t.closest('#main td')?.querySelector('.rzck'); if (zk) { if (t !== zk) { zk.checked = !zk.checked; rzMarca(zk); } return; } // o quadradinho e o espaço em volta dele
+  const zs = t.closest('[data-rzst]'); if (zs) { UI.rz.st = UI.rz.st === zs.dataset.rzst ? '' : zs.dataset.rzst; const y = $('main').scrollTop; render(); $('main').scrollTop = y; return; }
   const mt = t.closest('[data-mt]'); if (mt) { UI.mailT = mt.dataset.mt; render(); return; }
   const mg = t.closest('[data-mg]'); if (mg) { UI.mailG = mg.dataset.mg; render(); return; }
   const rm = t.closest('[data-rm]'); if (rm) { const [k, em] = rm.dataset.rm.split('|'); const gg = UI.mailG; const x = MAILX[gg] || (MAILX[gg] = {}); x[k] = (k === 'to' ? mailTo(gg) : (x.cc || (R.meuEmail ? [R.meuEmail] : []))).filter(y => y !== em); lsSet('rc-mail', MAILX); render(); return; }
@@ -2668,6 +3203,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset.fm === 'q') { UI.fm.q = el.value; clearTimeout(qT); qT = setTimeout(() => { const y = $('main').scrollTop; render(); $('main').scrollTop = y; const n = document.querySelector('[data-fm=q]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 260); return; }
+  if (el.dataset.frz === 'q') { UI.rz.q = el.value; clearTimeout(qT); qT = setTimeout(() => { const y = $('main').scrollTop; render(); $('main').scrollTop = y; const n = document.querySelector('[data-frz=q]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 260); return; }
   if (el.dataset.f === 'q') { UI.f.q = el.value; clearTimeout(qT); qT = setTimeout(() => { render(); const n = document.querySelector('[data-f=q]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 260); }
 });
 document.addEventListener('change', e => {
@@ -2683,6 +3219,12 @@ document.addEventListener('change', e => {
     }
     return;
   }
+  if (el.dataset.rzon) { rzMarca(el); return; }
+  if (el.dataset.rzq) { if (el.value === 'outra') { UI.rzs.outra = el.dataset.rzq; rzRe(); document.querySelector('[data-rzout]')?.focus(); } else { UI.rzs.m[el.dataset.rzq] = el.value; rzBarRe(); } return; }
+  if (el.dataset.rzout) { rzOutra(el); return; }
+  if (el.id === 'rzDia') { UI.rzs.dia = el.value; rzBarRe(); return; }
+  if (el.id === 'rzModo') { UI.rzs.modo = el.value; UI.rzs.m = {}; UI.rzs.outra = ''; rzRe(); return; }
+  if (el.dataset.frz) { if (el.dataset.frz !== 'q') { UI.rz[el.dataset.frz] = el.value; if (el.dataset.frz === 'ger') UI.rz.quem = ''; const y = $('main').scrollTop; render(); $('main').scrollTop = y; } return; }
   if (el.dataset.fm && el.dataset.fm !== 'q') { UI.fm[el.dataset.fm] = el.value; const y = $('main').scrollTop; render(); $('main').scrollTop = y; return; }
   if (f && f !== 'q') { if (f === 'critG') UI.critG = el.value; else if (f === 'valAno') UI.valAno = el.value; else if (f === 'jbpR' || f === 'jbpG') { UI[f] = el.value; const y = $('main').scrollTop; render(); $('main').scrollTop = y; return; } else UI.f[f] = el.value; render(); return; }
   let changed = false;
@@ -2713,10 +3255,30 @@ async function act(k, el) {
   switch (k) {
     case 'pick': $('fin').click(); break;
     case 'plancheck': planCarrega(false); break;
+    case 'entrar': try { sessionStorage.removeItem(SEM_PORTAL); } catch (e) { } location.reload(); break;
+    case 'sairlocal': await saiLocal(); location.reload(); break;
     case 'close': closeC(); break;
     case 'clearf': UI.f = { q: '', ger: '', ver: '', tipo: '', conta: '', fase: '', vig: '' }; render(); break;
-    case 'csv': { const m = { crit: A.filter(r => r.crit), ctr: filtCtr(), pronto: motorL().filter(r => r.pronto) }[el.dataset.k] || A; download(`contratos-${el.dataset.k}-${fDs(HOJE).replace('/', '-')}.csv`, csvOf(m)); toast('Planilha baixada.'); break; }
-    case 'copycrit': { const rs = A.filter(r => r.crit && (!UI.critG || r.ger === UI.critG)).sort((a, b) => a.du - b.du); const ok = await copy(csv([['Vence', 'Dias úteis', 'Contrato', 'PDV', 'Cliente', 'Gerência', 'Rota', 'Tipo', 'Produto', 'Situação', 'O que fazer', 'Valor'], ...rs.map(r => [fD(r.fim), r.du, r.c, r.pdv, r.fant, r.ger, r.rota, r.tipo, r.marca, VER[r.ver]?.l, r.acao, r.valor ?? ''])]).replace(/;/g, '\t')); toast(ok ? `${rs.length} contratos copiados. Cole no Excel.` : 'Não deu para copiar neste navegador.'); break; }
+    case 'csv': { const m = { crit: A.filter(r => r.crit), ctr: filtCtr(), roteirizacao: rzLista(), pronto: motorL().filter(r => r.pronto) }[el.dataset.k] || A; download(`contratos-${el.dataset.k}-${fDs(HOJE).replace('/', '-')}.csv`, csvOf(m)); toast('Planilha baixada.'); break; }
+    case 'copycrit': { const rs = A.filter(r => r.crit && (!UI.critG || r.ger === UI.critG)).sort((a, b) => a.du - b.du); const ok = await copy(csv([['Vence', 'Dias úteis', 'Contrato', 'PDV', 'Cliente', 'Gerência', 'Rota', 'Tipo', 'Produto', 'Situação', 'O que fazer', 'Valor', 'Roteirização'], ...rs.map(r => [fD(r.fim), r.du, r.c, r.pdv, r.fant, r.ger, r.rota, r.tipo, r.marca, VER[r.ver]?.l, r.acao, r.valor ?? '', rzTxt(r) + (r.rz.st === 'ap' ? ', ' + apTxt(r.rz) : '')])]).replace(/;/g, '\t')); toast(ok ? `${rs.length} contratos copiados. Cole no Excel.` : 'Não deu para copiar neste navegador.'); break; }
+    case 'rzclear': UI.rz = { q: '', ger: '', quem: '', st: '', vig: 'viva', tsap: 'ZPO' }; render(); break;
+    case 'rznenhum': rzFila().forEach(o => { UI.rzs.on[o.pdv] = false; }); rzRe(); break;
+    case 'rzcopy': { const g = gente(), mk = rzMarcados(), L = (mk.length ? mk : rzFila()).sort((a, b) => (a.du ?? 999) - (b.du ?? 999)); const ok = await copy([['PDV', 'Matrícula', 'Quem vai', 'Cliente', 'Cidade', 'Gerência', 'Rota', 'Contratos', 'Tipos', 'Vence', 'Por que'].join('\t'), ...L.map(o => [o.pdv, rzQuem(o), g[rzQuem(o)] || '', o.fant, o.cid, o.ger, o.rota, o.rs.map(r => r.c).join(' '), uniq(o.rs.map(r => r.tipo)).join(', '), fD(o.fim), uniq(o.rs.map(rzPq)).join('; ')].map(v => String(v ?? '').replace(/[\t\r\n]+/g, ' ')).join('\t'))].join('\n')); toast(ok ? `${L.length} ${pl(L.length, 'PDV copiado', 'PDVs copiados')}. Cole no Excel.` : 'Não deu para copiar neste navegador.'); break; }
+    case 'rzxlsx': rzBaixa(el.dataset.dlg ? RT.sobe : rzMarcados().map(o => rzItem(o, rzQuem(o)))); break;
+    case 'rzatual': el.disabled = true; await rotaAtualiza(); if (el.isConnected) el.disabled = !!RT.cur; break;
+    case 'rzir': case 'indok': { // confere antes se outro ADM já mandou
+      el.disabled = true; await rotaPedidos(); await gerBusca(); if (RT.semSql) { toast(RT_SQL, 7000); rzRe(); break; }
+      const p = RT.peds.find(rtViva); if (p) { toast('Já tem um pedido em andamento. Espere ele terminar.', 5000); rotaAcompanha(p); break; }
+      const L = k === 'rzir' ? rzMarcados().map(o => rzItem(o, rzQuem(o))) : rzInds().filter(x => el.dataset.id ? x.id === el.dataset.id : apLinhas(x.pdv) <= (x.k || 0)).map(indItem);
+      rzRe(); if (L.length) rzDlg(L); else toast('Essa lista mudou agora mesmo. Confira de novo.'); break;
+    }
+    case 'gerpede': el.disabled = true; await gerBusca(); if (RT.semSql) { toast(RT_SQL, 7000); rzRe(); break; } rzRe(); if (rzMarcados().length) gerDlg(); break;
+    case 'gerenvia': await gerEnvia(); break;
+    case 'geraviso': { const ok = await copy(gerAviso(el.dataset.gs.split('|').filter(Boolean))); toast(ok ? 'Aviso copiado. Cole no WhatsApp ou no e-mail da gerência.' : 'Não deu para copiar neste navegador.'); break; }
+    case 'gertira': el.disabled = true; await gerTira(el.dataset.id); break;
+    case 'indnao': indNaoDlg(el.dataset.id); break;
+    case 'indnaook': el.disabled = true; await indNao(el.dataset.id); if (el.isConnected) el.disabled = false; break;
+    case 'rzsobe': await rotaPede(); break;
     case 'mailcrit': UI.mailT = 'crit'; go('mail'); break;
     case 'mailrota': UI.mailT = 'rota'; go('mail'); break;
     case 'mailger': UI.mailG = el.dataset.g; UI.mailT = 'aberto'; closeC(); go('mail'); break;
@@ -2732,7 +3294,7 @@ async function act(k, el) {
       break;
     }
     case 'rulesreset': if (confirmInline(el, 'Clique de novo para voltar todas as regras ao padrão')) { R = cloneDef(); saveRules(); applyRules(); if (IX) buildJBP(); analisar(); render(); toast('Regras de volta ao padrão.'); } break;
-    case 'wipe': if (confirmInline(el, 'Clique de novo para apagar os dados deste computador')) { await IDB.del(); DS = null; IX = null; A = []; render(); toast('Dados apagados deste computador.'); } break;
+    case 'wipe': if (confirmInline(el, 'Clique de novo para apagar os dados deste computador')) { await IDB.del(); try { [PLAN_LIDO, ROBO_LIDO].forEach(k => localStorage.removeItem(k)); } catch (e) { } DS = null; IX = null; A = []; render(); toast('Dados apagados deste computador.' + (PORTAL ? ' Ao abrir de novo, eles voltam do portal.' : '')); } break;
     case 'mark': { const c = el.dataset.c2; MARK[c] = MARK[c]?.lancado ? undefined : { lancado: true, em: HOJE }; if (!MARK[c]) delete MARK[c]; lsSet('rc-mark', MARK); analisar(); render(); openC(c); toast(MARK[c] ? 'Marcado como lançado. Some dos críticos.' : 'Marcação desfeita.'); break; }
     case 'copysum': { const r = A.find(x => x.c === el.dataset.c2); const ok = await copy(resumo(r)); toast(ok ? 'Resumo copiado.' : 'Não deu para copiar.'); break; }
     case 'jbpcsv': { const J = IX?.jbp; if (!J?.lojas.size) { toast('Ainda não há lojas JBP carregadas.'); break; } const ms = J.months, pc = v => v == null ? '' : String(Math.round(v * 1000) / 10).replace('.', ','); const L = jbpLojas().sort((a, b) => a.rede.localeCompare(b.rede, 'pt-BR') || a.f.localeCompare(b.f, 'pt-BR')); download(`jbp-lojas-${fDs(HOJE).replace('/', '-')}.csv`, csv([['Rede', 'PDV', 'Loja', 'Gerência', 'Rota', 'Canal', ...ms.map(ym => ymTxt(ym) + ' (%)'), 'Média (%)', 'Roteirizado'], ...L.map(r => [r.rede, r.p, r.f, r.ger, r.rota, CANL[r.can] || r.can, ...ms.map(ym => pc(r.m[ym]?.v)), pc(r.avg), r.rotAt.length ? r.rotAt.map(x => firstName(x.n)).join(', ') : 'sem rota'])])); toast('Planilha baixada.'); break; }
@@ -2743,7 +3305,7 @@ async function act(k, el) {
     case 'apvback': openC($('dlg').dataset.c); break;
     case 'apvzfi': okApv(el.dataset.c2, false); break;
     case 'apvcopy': { const r = A.find(x => x.c === el.dataset.c2); if (!r?.apv) break; const ok = await copy(zfiTxt(r)); toast(ok ? 'Dados da aprovação copiados.' : 'Não deu para copiar.'); break; }
-    case 'apvundo': { const c = el.dataset.c2; if (PORTAL) { el.disabled = true; try { const { error } = await SB.from('contratos_aprov').delete().eq('contrato', c); if (error) throw error; } catch (e) { el.disabled = false; toast('Não consegui desfazer no portal: ' + sbErr(e), 6500); break; } } delete APV[c]; lsSet('rc-aprov', APV); analisar(); const y = $('main').scrollTop; render(); $('main').scrollTop = y; openC(c); toast('Aprovação desfeita: o contrato voltou a ficar em aberto.'); break; }
+    case 'apvundo': { const c = el.dataset.c2; if (PORTAL) { el.disabled = true; try { const { error } = await SB.from('contratos_aprov').delete().eq('contrato', c); if (error) throw error; } catch (e) { el.disabled = false; toast('Não consegui desfazer no portal: ' + sbErr(e), 6500); break; } } delete APV[c]; lsSet(APVK(), APV); analisar(); const y = $('main').scrollTop; render(); $('main').scrollTop = y; openC(c); toast('Aprovação desfeita: o contrato voltou a ficar em aberto.'); break; }
     case 'pubnow': { const m = await publicar(true); if (m != null) await snapSalva(true); break; }
     case 'apvcopyall': { const rs = motorL().filter(r => r.apvPend); const ok = await copy([['Lote', 'Contrato', 'PDV', 'Cliente', 'Tipo do contrato', 'O que ele é', 'Onde deve estar', 'Aprovado em'].join('\t'), ...rs.map(r => [r.lot?.lote || '', r.c, r.pdv, r.fant, APVC[r.apv.cat] || '', r.apv.op, r.apv.local, fD(r.apv.em)].join('\t'))].join('\n')); toast(ok ? `${rs.length} ${pl(rs.length, 'aprovação copiada', 'aprovações copiadas')}. Cole no Excel.` : 'Não deu para copiar.'); break; }
   }
@@ -2754,9 +3316,17 @@ function confirmInline(el, msg) { if (el.dataset.armed) { delete el.dataset.arme
 document.addEventListener('mousemove', e => { const h = e.target.closest?.('[data-tt]'); const tip = $('tip'); if (!h || !h.dataset.tt || (h.closest('#map') && !matchMedia('(hover:hover)').matches)) { tip.classList.remove('on'); return; } tip.innerHTML = h.dataset.tt; const w = tip.offsetWidth, hh = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + hh > innerHeight - 8) y = e.clientY - hh - 14; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.classList.add('on'); });
 
 // ---------------------------------------------------------------- leitura dos arquivos
-let WK = null;
-function worker() { if (WK) return WK; const url = URL.createObjectURL(new Blob([$('wk').textContent], { type: 'text/javascript' })); WK = new Worker(url); return WK; }
+let WK = null, FILA = Promise.resolve();
+// uma leitura por vez: se chegarem juntas (planilhas do portal, arquivos do robô, arquivos soltos), as outras esperam a vez
 function processFiles(list, fim) {
+  const l = [...list];
+  FILA = FILA.then(() => new Promise(pronto => {
+    const acabou = ok => { pronto(); if (fim) fim(ok); };
+    try { leArquivos(l, acabou); } catch (e) { console.error(e); $('proc').hidden = true; toast('Não consegui ler os arquivos: ' + (e.message || e), 6000); acabou(false); }
+  }));
+}
+function worker() { if (WK) return WK; const url = URL.createObjectURL(new Blob([$('wk').textContent], { type: 'text/javascript' })); WK = new Worker(url); return WK; }
+function leArquivos(list, fim) {
   const acaba = ok => { try { if (fim) fim(ok); } catch (e) { console.error(e); } };
   const all = [...list]; const files = all.filter(f => /\.(xlsx|xlsm)$/i.test(f.name)); const bad = all.filter(f => !/\.(xlsx|xlsm)$/i.test(f.name));
   if (bad.length) toast(`${bad.map(f => f.name).join(', ')}: só leio .xlsx e .xlsm. Abra no Excel e salve como .xlsx.`, 5000);
@@ -2767,7 +3337,8 @@ function processFiles(list, fim) {
   const want = DS ? uniq([...(DS.c004 || []), ...(DS.ctl || [])].map(c => c.pdv).filter(Boolean)) : null;
   const w = worker(); const t0 = Date.now();
   const line = (m, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = m; L.appendChild(d); L.scrollTop = L.scrollHeight; };
-  w.onmessage = async ev => {
+  w.onmessage = ev => trata(ev).catch(e => { console.error(e); P.hidden = true; toast('Não consegui usar os arquivos lidos: ' + (e.message || e), 6500); acaba(false); });
+  const trata = async ev => {
     const m = ev.data;
     if (m.t === 'msg') { line(m.m); }
     else if (m.t === 'warn') { line(m.m, 'w'); }
@@ -2782,11 +3353,12 @@ function processFiles(list, fim) {
       if (!kinds.length) { line('Não reconheci nenhuma aba conhecida nesses arquivos. Nada foi alterado.', 'w'); B.style.width = '100%'; setTimeout(() => P.hidden = true, 4500); toast('Arquivo não reconhecido: nada foi alterado.', 5000); acaba(false); return; }
       B.style.width = '100%'; PP.textContent = '100%'; line(`Pronto em ${((Date.now() - t0) / 1000).toFixed(1)} s. Conferindo contratos...`);
       DS = mergeDS(DS, m.data, m.report); DS.lastReport = m.report; IX = null; buildIX(); analisar();
+      const rv = DS.rotVelha && !files.some(f => / \(portal\) - /.test(f.name)) ? ` A rota desse arquivo é mais antiga${DS.rotVelha > 1 ? ' (última roteirização em ' + fDH(DS.rotVelha) + ')' : ''}: fiquei com a que o Radar já tinha.` : '';
       for (const k in DS.files) { const f = DS.files[k]; if (f.at === DS.at) f.mod = files.find(x => x.name === f.file)?.lastModified || f.at; } // data de cada arquivo (para não publicar dado velho por cima de novo)
       const ok = await IDB.put(DS);
       render(); setTimeout(() => { P.hidden = true; }, 600);
       const ab = A.filter(r => r.fase === 'aberto').length, cr = A.filter(r => r.crit).length;
-      toast(`${fmtN(A.length)} contratos lidos: ${fmtN(ab)} em aberto, ${fmtN(cr)} críticos.${ok ? '' : ' (não consegui guardar neste navegador: vai precisar carregar de novo)'}`, 5200);
+      toast(`${fmtN(A.length)} contratos lidos: ${fmtN(ab)} em aberto, ${fmtN(cr)} críticos.${ok ? '' : ' (não consegui guardar neste navegador: vai precisar carregar de novo)'}${rv}`, rv ? 9000 : 5200);
       if (PORTAL && kinds.some(k => PUB_KINDS.includes(k))) pubAuto();
       acaba(true);
     }
@@ -2851,7 +3423,7 @@ function boot(force) {
 }
 
 // ---------------------------------------------------------------- portal RED 360º: acesso, aprovações no banco e publicação para as gerências
-// Aberto como arquivo no computador (file://), o Radar funciona sozinho, como antes. No portal, só ADM Master e Administrador entram.
+// Aberto do site ou como arquivo no computador (file://, com o login do painel). Só ADM Master e Administrador entram.
 const SB_URL = 'https://yvweqpydwxhtziepemhi.supabase.co', SB_KEY = 'sb_publishable_I1Pnft0na_kVQ4-3N1DM-g_vBwG3yAd'; // chave pública (nunca a service_role)
 const SB_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js';
 const PERFIL_ROT = { master: 'ADM Master', admin: 'Administrador' };
@@ -2869,7 +3441,7 @@ const sbErr = e => {
   const m = String(e?.message || e?.details || e || '');
   if (/contratos_(radar|aprov|pub)|relation .* does not exist|schema cache|Could not find the table|42P01|PGRST20[45]/i.test(m)) return 'falta rodar no Supabase o arquivo 1_supabase_contratos.sql.';
   if (/row-level security|violates|permission denied|42501|not allowed|403/i.test(m)) return 'o portal recusou a gravação (só ADM Master e Administrador gravam aqui).';
-  if (/JWT|token|session|401/i.test(m)) return 'a sessão do portal expirou: entre de novo no painel.';
+  if (/JWT|token|session|401/i.test(m)) return LOCAL ? 'a sessão expirou: aperte F5 e entre de novo.' : 'a sessão do portal expirou: entre de novo no painel.';
   if (/Failed to fetch|NetworkError|network|Load failed/i.test(m)) return 'sem internet: não consegui falar com o portal.';
   return m;
 };
@@ -2880,30 +3452,90 @@ async function sbAll(q) { // lê tudo, de 1000 em 1000 linhas (o Supabase devolv
 }
 const loadJS = src => new Promise((ok, er) => { if (window.supabase) return ok(); const t = document.createElement('script'); t.src = src; t.onload = () => ok(); t.onerror = () => er(new Error('Não consegui carregar a conexão com o portal. Confira a internet e recarregue a página.')); document.head.appendChild(t); });
 function gateMsg(t, p, link) { $('gate').hidden = false; $('gateT').textContent = t; $('gateP').textContent = p || ''; $('gateA').innerHTML = link ? `<a class="btn pri" href="${link[0]}">${esc(link[1])}</a>` : ''; }
+// Arquivo aberto do computador: o login do site não vale aqui, então o próprio Radar pede o mesmo e-mail e senha do painel.
+// A sessão fica só nesta aba (sessionStorage): fechou a aba, saiu. Assim nenhum outro .html do computador usa este acesso.
+const SEM_PORTAL = 'rc-sem-portal'; // a pessoa escolheu usar sem entrar (vale para esta aba)
+const saiLocal = async () => { try { await SB.auth.signOut({ scope: 'local' }); } catch (e) { } }; // só esta sessão: o site e o Excel continuam ligados
+function loginErr(e) {
+  const m = String(e?.message || '');
+  if (/invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos. Confira e tente de novo.';
+  if (/email not confirmed/i.test(m)) return 'Este e-mail ainda não foi confirmado no painel.';
+  if (/rate limit|too many/i.test(m)) return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
+  if (/Failed to fetch|NetworkError|network|Load failed/i.test(m)) return 'Sem conexão com o portal. Confira a internet e tente de novo.';
+  return m || 'Não consegui entrar. Tente de novo.';
+}
+function gateLogin(aviso) { // devolve a sessão, ou null se a pessoa quiser usar sem entrar
+  return new Promise(ok => {
+    gateMsg('Entrar no Radar', 'O arquivo está aberto do seu computador. Entre com o mesmo login do painel RED 360º e os dados vêm sozinhos.');
+    $('gateA').innerHTML = `<form class="gform" id="gateF" novalidate>
+      <label>E-mail<input class="inp" type="email" id="gEmail" autocomplete="username" value="${esc(lsGet('rc-login-email', ''))}"></label>
+      <label>Senha<input class="inp" type="password" id="gSenha" autocomplete="current-password"></label>
+      <p class="gerr" id="gErr" role="alert"${aviso ? '' : ' hidden'}>${esc(aviso || '')}</p>
+      <button class="btn pri" type="submit">Entrar</button>
+      <div class="gou"><button class="btn sm" type="button" id="gOff">Usar sem entrar</button><a class="btn sm" href="${SITE}contratos.html">Abrir pelo site</a></div></form>`;
+    const er = t => { $('gErr').textContent = t; $('gErr').hidden = !t; };
+    $('gOff').onclick = () => ok(null);
+    $('gateF').onsubmit = async ev => {
+      ev.preventDefault();
+      const email = $('gEmail').value.trim().toLowerCase(), password = $('gSenha').value;
+      if (!email || !password) { er('Preencha o e-mail e a senha.'); return; }
+      const cs = [...$('gateF').querySelectorAll('input,button')]; cs.forEach(x => { x.disabled = true; }); er('');
+      let r; try { r = await SB.auth.signInWithPassword({ email, password }); } catch (e) { r = { error: e }; }
+      cs.forEach(x => { x.disabled = false; });
+      if (r.error || !r.data?.session) { er(loginErr(r.error)); $('gSenha').select(); return; }
+      lsSet('rc-login-email', email); ok(r.data.session); // guarda só o e-mail, nunca a senha
+    };
+    setTimeout(() => ($('gEmail').value ? $('gSenha') : $('gEmail'))?.focus(), 60);
+  });
+}
+function semPortal(msg) { // no computador, sem entrar: funciona como antes, só com os arquivos soltos aqui
+  SB = null; PORTAL = false; $('gate').hidden = true;
+  document.querySelector('.top').classList.add('portal'); const w = $('who'); w.hidden = false;
+  w.innerHTML = '<button class="btn sm" type="button" data-act="entrar">Entrar no portal</button>';
+  if (msg) setTimeout(() => toast(msg, 7000), 500);
+  return true;
+}
 async function portalGate() {
-  if (!PORTAL) return true;
   gateMsg('Conferindo o seu acesso…', '');
-  try { await loadJS(SB_JS); } catch (e) { gateMsg('Sem conexão com o portal', e.message, ['./', '← Voltar ao painel']); return false; }
-  try {
-    SB = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
-    const ss = (await SB.auth.getSession())?.data?.session || null;
-    if (!ss) { gateMsg('Indo para o login do painel…', 'Depois de entrar, a Ação pontual abre sozinha.', ['./?abrir=acao', 'Entrar no painel']); location.replace('./?abrir=acao'); return false; } // entra e volta sozinho
-    EU.email = String(ss.user?.email || '').toLowerCase();
-    const { data: pf, error } = await SB.from('perfis').select('perfil,nome').eq('email', EU.email).maybeSingle();
-    if (error) throw error;
-    EU.perfil = String(pf?.perfil || '').toLowerCase(); EU.nome = String(pf?.nome || '').trim();
-  } catch (e) { gateMsg('Não consegui conferir o seu acesso', sbErr(e), ['./', '← Voltar ao painel']); return false; }
-  if (!PERFIL_ROT[EU.perfil]) { location.replace('acao.html'); return false; } // Gerente e Analista veem a página de visualização
+  try { await loadJS(SB_JS); } catch (e) {
+    if (LOCAL) return semPortal('Sem internet: abri o Radar só com os dados que já estão neste computador.');
+    gateMsg('Sem conexão com o portal', e.message, ['./', '← Voltar ao painel']); return false;
+  }
+  SB = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, ...(LOCAL ? { storage: window.sessionStorage } : {}) } });
+  for (let aviso = ''; ;) {
+    try {
+      let ss = (await SB.auth.getSession())?.data?.session || null;
+      if (!ss && LOCAL) {
+        if (!aviso && sessionStorage.getItem(SEM_PORTAL)) return semPortal();
+        ss = await gateLogin(aviso);
+        if (!ss) { sessionStorage.setItem(SEM_PORTAL, '1'); return semPortal(); }
+        gateMsg('Conferindo o seu acesso…', '');
+      }
+      if (!ss) { gateMsg('Indo para o login do painel…', 'Depois de entrar, a Ação pontual abre sozinha.', ['./?abrir=acao', 'Entrar no painel']); location.replace('./?abrir=acao'); return false; } // entra e volta sozinho
+      EU.email = String(ss.user?.email || '').toLowerCase();
+      if (LOCAL && ss.user?.user_metadata?.trocar_senha) { await saiLocal(); aviso = 'Primeiro acesso: entre uma vez pelo site para criar a sua senha e depois volte aqui.'; continue; }
+      const { data: pf, error } = await SB.from('perfis').select('perfil,nome').eq('email', EU.email).maybeSingle();
+      if (error) throw error;
+      EU.perfil = String(pf?.perfil || '').toLowerCase(); EU.nome = String(pf?.nome || '').trim();
+    } catch (e) {
+      if (LOCAL) { await saiLocal(); aviso = 'Não consegui conferir o seu acesso: ' + sbErr(e); continue; }
+      gateMsg('Não consegui conferir o seu acesso', sbErr(e), ['./', '← Voltar ao painel']); return false;
+    }
+    if (PERFIL_ROT[EU.perfil]) break;
+    if (!LOCAL) { location.replace('acao.html'); return false; } // Gerente e Analista veem a página de visualização
+    await saiLocal(); aviso = 'Este login não é de ADM Master nem de Administrador. Gerente e Analista veem a Ação pontual pelo site.';
+  }
+  if (LOCAL) { PORTAL = true; APV = lsGet(APVK(), {}); }
   $('gate').hidden = true;
   document.querySelector('.top').classList.add('portal');
   const w = $('who'); w.hidden = false;
-  w.innerHTML = `<a class="btn sm" href="./" title="Voltar ao painel RED 360º">← Painel</a><span class="me" title="${esc(EU.email)}"><b>${esc(EU.nome || EU.email.split('@')[0])}</b> · ${esc(PERFIL_ROT[EU.perfil])}</span>`;
+  w.innerHTML = `<a class="btn sm" href="${irPara('')}" title="Voltar ao painel RED 360º">← Painel</a><span class="me" title="${esc(EU.email)}"><b>${esc(EU.nome || EU.email.split('@')[0])}</b> · ${esc(PERFIL_ROT[EU.perfil])}</span>${LOCAL ? '<button class="btn sm" type="button" data-act="sairlocal">Sair</button>' : ''}`;
   return true;
 }
 async function portalInicio() {
   await Promise.all([syncApv(true), pubMeta()]);
   await snapCarrega(); // dados publicados por outro ADM (ou de outro computador)
-  snapSalva(); // este navegador tem dados mais novos que o portal: guarda
+  if (!LOCAL) snapSalva(); // este navegador tem dados mais novos que o portal: guarda
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - APVSYNC > 60000) syncApv(false); });
 }
 // aprovações: o banco é quem manda (vale para todos os ADM, em qualquer computador)
@@ -2914,7 +3546,7 @@ async function syncApv(first) {
     rows.forEach(x => { novo[String(x.contrato)] = { cat: x.cat || '', op: x.op || '', local: x.local || '', em: isoDay(x.dia) ?? isoDay(x.em) ?? HOJE, at: Date.parse(x.em) || 0, por: x.por_nome || x.por_email || '' }; });
     APVSYNC = Date.now(); PUB.apvErr = '';
     const mudou = JSON.stringify(novo) !== JSON.stringify(APV);
-    APV = novo; lsSet('rc-aprov', APV);
+    APV = novo; lsSet(APVK(), APV);
     if (mudou && DS) { analisar(); const y = $('main').scrollTop; render(); $('main').scrollTop = y; }
   } catch (e) { PUB.apvErr = sbErr(e); if (first) toast('Não consegui ler as aprovações do portal: ' + PUB.apvErr, 6500); if (UI.view === 'arq') render(); }
 }
@@ -2928,7 +3560,7 @@ async function apvGrava(r, rec) {
     const { error } = await SB.from('contratos_aprov').upsert({ contrato: r.c, cat: rec.cat, op: rec.op, local: rec.local, dia: dayISO(rec.em), em: new Date(rec.at).toISOString(), por_email: EU.email, por_nome: EU.nome || '' }, { onConflict: 'contrato' });
     if (error) throw error;
   } catch (e) { S.busy = false; if (APVS === S && !$('ov').hidden) renderApv('Não consegui gravar a aprovação no portal: ' + sbErr(e) + ' O contrato continua em aberto.'); else toast('Não consegui gravar a aprovação no portal: ' + sbErr(e), 6500); return; }
-  S.busy = false; APV[r.c] = rec; lsSet('rc-aprov', APV);
+  S.busy = false; APV[r.c] = rec; lsSet(APVK(), APV);
   analisar(); const y = $('main').scrollTop; render(); $('main').scrollTop = y;
   if (APVS === S && !$('ov').hidden) okApv(r.c, true); else toast(`Contrato ${r.c} aprovado.`);
 }
@@ -2993,6 +3625,7 @@ async function publicar(force) {
   finally { PUB.busy = false; if (UI.view === 'arq') render(); }
 }
 async function pubAuto() {
+  if (LOCAL) return; // aberto do computador (pode ser uma versão antiga do arquivo): só publica se clicar em Publicar agora
   const t0 = Date.now(), msg = await publicar(false), txt = msg || PUB.aviso || PUB.err;
   if (msg != null && !PUB.aviso) snapSalva();
   if (txt) setTimeout(() => toast(txt, 6500), Math.max(0, 3200 - (Date.now() - t0))); // deixa o aviso da leitura aparecer antes
@@ -3005,12 +3638,13 @@ function pubBox() {
   const erro = [PUB.err, PUB.apvErr ? 'Aprovações: ' + PUB.apvErr : ''].filter(Boolean);
   return `<section class="hud pubbox" style="margin-bottom:16px"><div class="hh"><h3>Portal: o que as gerências veem</h3><span class="sub">Gerente e Analista veem só os contratos da gerência deles</span></div>
     <div class="pubst">${st}</div>
+    ${LOCAL ? '<p class="note">O Radar está aberto do seu computador: ele lê tudo do portal, mas não publica sozinho. Quem publica sozinho é o Radar do site. Para publicar daqui, clique em Publicar agora.</p>' : ''}
     ${erro.map(x => `<p class="pubwarn" style="color:var(--ember);border-color:rgba(255,59,84,.45);background:var(--crit-bg)">${esc(x)}</p>`).join('')}
     ${PUB.aviso ? `<p class="pubwarn">${esc(PUB.aviso)}</p>` : ''}
     ${PUB.sqlFalta ? '<p class="pubwarn">Publiquei sem a pesquisa e sem o status do SAP (Criado), porque falta rodar no Supabase o arquivo 4_supabase_acao_campos.sql. Depois de rodar, clique em Publicar agora.</p>' : ''}
     ${(() => { const sn = snapInfo(); return SNAP.busy ? '<p class="note">Guardando os dados no portal…</p>' : SNAP.carregando ? '<p class="note">Baixando os dados do portal…</p>' : SNAP.err ? `<p class="pubwarn" style="color:var(--ember);border-color:rgba(255,59,84,.45);background:var(--crit-bg)">${esc(SNAP.err)}</p>` : sn ? `<p class="note">Dados guardados no portal em ${esc(quando(sn.em))}${sn.por ? ' por ' + esc(sn.por) : ''} (${(sn.bytes / 1048576).toFixed(1).replace('.', ',')} MB): qualquer ADM Master ou Administrador que abrir o Radar recebe tudo sozinho.</p>` : ''; })()}
-    <div class="acts"><button class="btn ${PUB.aviso ? '' : 'pri'}" type="button" data-act="pubnow" ${PUB.busy || !A.length ? 'disabled' : ''}>${PUB.aviso ? 'Publicar mesmo assim' : 'Publicar agora'}</button><a class="btn" href="acao.html?visao=ger" target="_blank" rel="noopener">Ver como a gerência vê</a></div>
-    <p class="note">Ao carregar arquivos de contratos ou de base, o Radar publica sozinho. Vai para o portal: gerência, supervisão, rota, PDV, cliente, cidade, tipo, tipo SAP (ZPO/ZPR), conta, status do documento (Criado), produto, vigência, valor, pagamento (SOPAG), resultado no SAP, a situação da pesquisa e as aprovações feitas aqui. O que o Radar leu da planilha de controle e da base também fica guardado no portal (cerca de 1 MB) para os outros ADM. As anotações feitas aqui no Radar, as regras e o motor ficam só neste computador.</p></section>`;
+    <div class="acts"><button class="btn ${PUB.aviso ? '' : 'pri'}" type="button" data-act="pubnow" ${PUB.busy || !A.length ? 'disabled' : ''}>${PUB.aviso ? 'Publicar mesmo assim' : 'Publicar agora'}</button><a class="btn" href="${irPara('acao.html?visao=ger')}" target="_blank" rel="noopener">Ver como a gerência vê</a></div>
+    <p class="note">${LOCAL ? '' : 'Ao carregar arquivos de contratos ou de base, o Radar publica sozinho. '}Vai para o portal: gerência, supervisão, rota, PDV, cliente, cidade, tipo, tipo SAP (ZPO/ZPR), conta, status do documento (Criado), produto, vigência, valor, pagamento (SOPAG), resultado no SAP, a situação da pesquisa e as aprovações feitas aqui. O que o Radar leu da planilha de controle e da base também fica guardado no portal (cerca de 1 MB) para os outros ADM. As anotações feitas aqui no Radar, as regras e o motor ficam só neste computador.</p></section>`;
 }
 
 // ---------------------------------------------------------------- dados do Radar no portal (banco)
@@ -3031,7 +3665,7 @@ async function snapSalva(force) {
   if (!force && sn && Date.parse(sn.base_em) >= base - 60000) return; // o portal já tem estes dados
   SNAP.busy = true; SNAP.err = ''; if (UI.view === 'arq') render();
   try {
-    const ds = {}; SNAP_KINDS.forEach(k => { if (DS[k] != null) ds[k] = DS[k]; });
+    const ds = {}; [...SNAP_KINDS, 'rotInfo', 'rotMem'].forEach(k => { if (DS[k] != null) ds[k] = DS[k]; });
     const files = {}; Object.entries(DS.files || {}).forEach(([k, f]) => { if (SNAP_KINDS.includes(f.kind)) files[k] = f; });
     const blob = await gzBlob(JSON.stringify({ v: 1, em: Date.now(), por: EU.nome || EU.email, base_em: base, ds, files }));
     const up = t => SB.storage.from('dados').upload(SNAP_PATH, blob, { upsert: true, contentType: t, cacheControl: '0' });
@@ -3050,7 +3684,7 @@ async function snapSalva(force) {
 // A planilha de controle e a base de pesquisa mandam para o portal, ao salvar, só as abas que o Radar lê
 // (dados/acao/planilhas/<controle|base>/<aba>.xlsx). O Radar aberto pelo portal pega sozinho as abas novas:
 // ao abrir, a cada 5 minutos e quando a aba do navegador volta a ficar visível.
-const PLAN_DIRS = { controle: 'Planilha de controle', base: 'Base de pesquisa' };
+const PLAN_DIRS = { controle: 'Planilha de controle', base: 'Base de pesquisa', ired: 'iRED360' }; // ired: Clientes Associados que o robô baixa direto do iRED360 (r360-rota.yml)
 const PLAN_LIDO = 'rc-plan-lido'; // { caminho: data } das abas já lidas neste navegador
 const PLAN = { busy: false, err: '', ult: 0, lista: [] };
 const planAba = n => n.replace(/\.xlsx$/i, '').replace(/_/g, ' ');
@@ -3059,14 +3693,14 @@ async function planCarrega(quieto) {
   if (!PORTAL || !SB || PLAN.busy || ROBO.carregando || SNAP.carregando || !$('proc').hidden) return;
   PLAN.busy = true; PLAN.err = ''; if (UI.view === 'arq') render();
   try {
-    const lido = lsGet(PLAN_LIDO, {}), lista = [], novos = [];
+    const lido = lsGet(PLAN_LIDO, {}), lista = [], novos = [], relerRota = !!DS?.rot && !rotNova(); // a versão antiga leu a rota sem o módulo
     for (const tipo of Object.keys(PLAN_DIRS)) {
       const { data, error } = await SB.storage.from('dados').list('acao/planilhas/' + tipo, { limit: 100 });
       if (error) throw error;
       (data || []).filter(o => /\.xlsx$/i.test(o.name || '')).forEach(o => {
         const em = Date.parse(o.updated_at || o.created_at || '') || 0, path = `acao/planilhas/${tipo}/${o.name}`, nome = planNome(tipo, o.name);
         // já lida neste navegador, ou já veio nos dados publicados por outro ADM
-        const ja = (lido[path] || 0) >= em || Object.values(DS?.files || {}).some(f => f.file === nome && (f.mod || 0) >= em);
+        const ja = !(relerRota && /clientes.associados/i.test(o.name)) && ((lido[path] || 0) >= em || Object.values(DS?.files || {}).some(f => f.file === nome && (f.mod || 0) >= em));
         const x = { tipo, path, nome, em, ja }; lista.push(x); if (!ja) novos.push(x);
       });
     }
@@ -3079,7 +3713,7 @@ async function planCarrega(quieto) {
       if (error || !data) throw new Error('não consegui baixar ' + a.nome + (error ? ' (' + sbErr(error) + ')' : ''));
       files.push(new File([data], a.nome, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', lastModified: a.em }));
     }
-    toast(`Atualizando com o que foi salvo nas planilhas: ${novos.map(a => planAba(a.path.split('/').pop())).join(', ')}…`, 3500);
+    toast(novos.every(a => a.tipo === 'ired') ? 'Atualizando a rota do iRED360…' : `Atualizando com o que foi salvo nas planilhas: ${novos.map(a => planAba(a.path.split('/').pop())).join(', ')}…`, 3500);
     const ok = await new Promise(res => processFiles(files, res));
     if (ok) { const l = lsGet(PLAN_LIDO, {}); novos.forEach(a => { l[a.path] = a.em; a.ja = true; }); lsSet(PLAN_LIDO, l); }
   } catch (e) {
@@ -3087,7 +3721,7 @@ async function planCarrega(quieto) {
     PLAN.err = /row-level|policy|permission|unauthorized|403/i.test(m) ? 'O portal não deixou ler as planilhas: falta rodar no Supabase o arquivo 6_supabase_base.sql.' : 'Não consegui pegar as planilhas do portal: ' + m;
     if (!quieto) toast(PLAN.err, 6500);
   }
-  finally { PLAN.busy = false; if (UI.view === 'arq') render(); }
+  finally { PLAN.busy = false; TRAZ = false; if (UI.view === 'arq' || !A.length) render(); }
 }
 function planInicio() {
   planCarrega(true);
@@ -3097,8 +3731,8 @@ function planInicio() {
 function planBox() {
   const L = [...(PLAN.lista || [])].sort((a, b) => a.tipo.localeCompare(b.tipo) || a.path.localeCompare(b.path));
   const linhas = L.map(x => `<tr><td>${esc(PLAN_DIRS[x.tipo])}</td><td>${esc(planAba(x.path.split('/').pop()))}</td><td>${esc(fDH(x.em))} <span class="muted">(${esc(haQuanto(x.em))})</span></td><td>${x.ja ? '<span class="chip ok">no Radar</span>' : '<span class="chip info">chegando</span>'}</td></tr>`).join('');
-  return `<section class="hud quiet" style="margin-bottom:16px"><div class="hh"><h3>Planilhas salvas no Excel</h3><span class="sub">${PLAN.busy ? 'conferindo…' : PLAN.ult ? 'conferido ' + esc(haQuanto(PLAN.ult)) : ''}</span></div>
-  <p class="muted" style="margin:0 0 10px">A planilha de controle e a base de pesquisa mandam para o portal, quando são salvas, as abas que o Radar usa. O Radar pega sozinho: ao abrir e a cada 5 minutos.</p>
+  return `<section class="hud quiet" style="margin-bottom:16px"><div class="hh"><h3>Planilhas salvas no Excel e rota do iRED360</h3><span class="sub">${PLAN.busy ? 'conferindo…' : PLAN.ult ? 'conferido ' + esc(haQuanto(PLAN.ult)) : ''}</span></div>
+  <p class="muted" style="margin:0 0 10px">A planilha de controle e a base de pesquisa mandam para o portal, quando são salvas, as abas que o Radar usa. A rota do iRED360 o robô baixa às 6h, 12h e 16h e sempre que alguém roteiriza por aqui. O Radar pega sozinho: ao abrir e a cada 5 minutos.</p>
   ${PLAN.err ? `<p class="pubwarn">${esc(PLAN.err)}</p>` : ''}
   ${linhas ? `<div class="tw free"><table><thead><tr><th>Planilha</th><th>Aba</th><th>Salva em</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table></div>` : `<p class="muted" style="margin:0">${PLAN.ult ? 'Ainda não chegou nenhuma aba: salve no Excel a planilha de controle ou a base (as que têm a macro do portal).' : 'Conferindo…'}</p>`}
   <div class="acts" style="margin-top:10px"><button class="btn sm" type="button" data-act="plancheck"${PLAN.busy ? ' disabled' : ''}>Conferir agora</button></div></section>`;
@@ -3115,10 +3749,11 @@ async function snapCarrega() {
     if (error || !data) throw error || new Error('arquivo não encontrado');
     const j = JSON.parse(await gunzTxt(data));
     if (!j || !j.ds || !j.ds.c004) throw new Error('arquivo do portal sem contratos');
-    const d = Object.assign({}, DS || {});
-    SNAP_KINDS.forEach(k => { if (j.ds[k] != null) d[k] = j.ds[k]; else delete d[k]; });
-    delete d.mailctl;
+    const d = Object.assign({}, DS || {}), minha = rotRef(DS) > rotRef({ ...j.ds, files: j.files }) ? { rot: DS.rot, inf: DS.rotInfo, f: DS.files.rot } : null; // a rota daqui pode ser mais nova que a publicada
+    [...SNAP_KINDS, 'rotInfo'].forEach(k => { if (j.ds[k] != null) d[k] = j.ds[k]; else delete d[k]; });
     d.files = Object.assign(Object.fromEntries(Object.entries(d.files || {}).filter(([, f]) => !SNAP_KINDS.includes(f.kind) && f.kind !== 'mailctl')), j.files || {});
+    if (minha) { d.rot = minha.rot; d.rotInfo = minha.inf; d.files = { ...d.files, rot: minha.f }; }
+    d.rotMem = memJunta(DS?.rotMem, j.ds.rotMem);
     d.at = Date.now();
     DS = d; buildIX(); analisar(); await IDB.put(DS); render();
     toast(`Dados do portal carregados (publicados por ${j.por || 'ADM'} em ${quando(sn.em)}): ${fmtN(A.length)} contratos.`, 5500);
@@ -3134,7 +3769,7 @@ async function snapCarrega() {
   render(); boot(false);
   const d = await IDB.get();
   if (d) { DS = d; try { buildIX(); analisar(); } catch (e) { console.error(e); toast('Os dados guardados estão num formato antigo. Carregue os arquivos de novo.'); DS = null; A = []; } render(); }
-  if (PORTAL) { await portalInicio(); roboInicio(); planInicio(); }
+  if (PORTAL) { TRAZ = !A.length; if (TRAZ) render(); await portalInicio(); roboInicio(); planInicio(); rotaInicio(); }
 })();
 
 </script>

@@ -264,6 +264,25 @@ small.okc{color:var(--phos)!important}
 .fa:hover,.fa.on{background:color-mix(in srgb,var(--c) 24%,transparent);border-color:var(--c)}
 .okt{color:var(--phos);font-size:12.5px;font-weight:600}
 
+/* roteirização */
+.rtl{list-style:none;margin:0;padding:0}
+.rti{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) minmax(0,.8fr) 150px;gap:10px 20px;align-items:start;padding:16px 0;border-top:1px solid var(--line)}
+.rti:first-child{border-top:0;padding-top:2px}.rti:last-child{padding-bottom:2px}
+.rtc b{display:block;font-size:15px;line-height:1.3}.rtc small,.rto small,.rtq small{display:block;font-size:12.5px;color:var(--txt2);line-height:1.5}
+.rtq label,.rto label,.rtq .muted{display:block;margin-bottom:5px;font-size:12px;font-weight:700;color:var(--txt3)}
+.rtq .inp,.rto .inp{width:100%;min-height:42px;font-size:15px}
+.rtq .rtp{border-color:rgba(53,224,240,.55);background:rgba(53,224,240,.07);font-weight:600}
+.rtq .rtp.bad{border-color:var(--ember);background:var(--crit-bg)}
+.rtd{min-height:18px;margin:5px 0 0;font-size:12.5px;color:var(--txt3)}.rtd.bad{color:var(--ember);font-weight:600}
+.rts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rtb{display:flex;flex-direction:column;gap:6px;padding-top:23px}.rtb .btn{justify-content:center;min-height:42px}.rtb .btn.sm{min-height:0}
+.rti.ro{align-items:center}.ro .rtb{padding-top:0}.ro .rtq b{display:block;font-size:14px}.ro .rto small{margin-top:4px}
+.rth{margin:24px 0 10px;font-size:17px;font-weight:700}
+.rtav{border-color:rgba(53,224,240,.4);background:linear-gradient(90deg,rgba(53,224,240,.15),rgba(53,224,240,.03))}.rtav .alri{background:rgba(53,224,240,.16);color:var(--cy)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+@media (max-width:1100px){.rti{grid-template-columns:1fr 1fr}.rtb{padding-top:0;grid-column:2;flex-direction:row}.rtb .btn{flex:1}}
+@media (max-width:700px){.rti,.rti.ro{grid-template-columns:1fr;gap:10px}.rtb{grid-column:1}.rtq .inp,.rto .inp{font-size:16px}.rtav .btn{width:100%;justify-content:center}}
+
 /* mês fechado */
 .mchips{display:flex;flex-wrap:wrap;gap:6px}
 .mc{display:flex;flex-direction:column;align-items:center;min-width:56px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(10,14,40,.5);color:var(--txt2);cursor:pointer;font-weight:700;font-size:13.5px;line-height:1.25}
@@ -400,7 +419,7 @@ main.vin{animation:vin .34s cubic-bezier(.2,.7,.2,1) both}
 <script>
 (function(){
 'use strict';
-// Ação pontual · visão da gerência (Gerente e Analista): só leitura, no visual do Radar.
+// Ação pontual · visão da gerência (Gerente e Analista), no visual do Radar. Só leitura, menos a Roteirização: ali a gerência diz quem vai pesquisar.
 // O banco (Supabase) só entrega os contratos da gerência da pessoa. ADM usa o Radar; com ?visao=ger vê esta tela como a gerência.
 const SB_URL='https://yvweqpydwxhtziepemhi.supabase.co',SB_KEY='sb_publishable_I1Pnft0na_kVQ4-3N1DM-g_vBwG3yAd';
 const $=id=>document.getElementById(id);
@@ -418,7 +437,7 @@ const fD=d=>{if(d==null)return'–';const x=dObj(d);return String(x.getUTCDate()
 const fDs=d=>{if(d==null)return'–';const x=dObj(d);return String(x.getUTCDate()).padStart(2,'0')+'/'+String(x.getUTCMonth()+1).padStart(2,'0')};
 const fDH=t=>{const d=t?new Date(t):null;return d&&!isNaN(d)?d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'–'};
 const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
-const IC={radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/>',alert:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',coin:'<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.6-.8-1.6-1.2-2.8-1.2-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.2 0-2.3-.5-2.9-1.3M12 6.5v1.5M12 16v1.5"/>',down:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',funnel:'<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.5h3"/>',bell:'<path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.6 2.1H4.4z"/><path d="M10 20.6a2.1 2.1 0 0 0 4 0"/>',filt:'<path d="M4 6.5h16M7 12h10M10 17.5h4"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.3v2.6"/>'};
+const IC={pin:'<path d="M12 21.5c4.4-4.6 7-8.2 7-11.8A7 7 0 005 9.7c0 3.6 2.6 7.2 7 11.8z"/><path d="M8.9 9.8l2.2 2.2 4-4.2"/>',radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/>',alert:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',coin:'<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.6-.8-1.6-1.2-2.8-1.2-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.2 0-2.3-.5-2.9-1.3M12 6.5v1.5M12 16v1.5"/>',down:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',funnel:'<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.5h3"/>',bell:'<path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.6 2.1H4.4z"/><path d="M10 20.6a2.1 2.1 0 0 0 4 0"/>',filt:'<path d="M4 6.5h16M7 12h10M10 17.5h4"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.3v2.6"/>'};
 const ico=(k,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const ring=(p,color,size=54)=>{const r=size/2-5,c=2*Math.PI*r,v=Math.max(0,Math.min(1,p||0));return`<svg class="rg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(79,227,255,.12)" stroke-width="5"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" class="rgv" data-c="${c}" data-v="${c*v}" stroke-dasharray="${(c*v).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`};
 const toast=(m,ms=3500)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),ms)};
@@ -496,8 +515,9 @@ async function inicia(){
     ROWS=rows.map(x=>monta(x,AP.get(String(x.contrato))||null));
     TEM_PQ=ROWS.some(x=>x.pq);TEM_SAP=ROWS.some(x=>x.sd||x.tsap||x.conta);
   }catch(e){gate('Não consegui baixar os contratos',semSQL(e)?'Falta rodar no Supabase o arquivo 1_supabase_contratos.sql. Fale com o administrador.':String(e.message||e),['./','← Voltar ao painel']);return}
+  await rotaBusca();if(ROTA.ok&&new URLSearchParams(location.search).get('tela')==='rota')UI.view='rota';
   $('gate').hidden=true;
-  railDesenha();render();vin()}
+  railDesenha();render();vin();rotaLiga()}
 
 // ---------- cada contrato ----------
 function situacao(x,a){const r=String(x.resultado||'').toUpperCase();
@@ -557,7 +577,7 @@ function oQueFazer(x){
   if(x.sit==='cancelado')return'Cancelado no SAP';return'Encerrado no SAP'}
 
 // ---------- telas ----------
-const NAV=[['Painel',[['cmd','Visão geral','grid'],['mes','Mensal','cal'],['fun','Funil','funnel'],['prazo','Prazos','alert']]],['Contratos',[['ctr','Contratos','doc'],['pag','Pagamentos','coin']]]];
+const NAV=[['Painel',[['cmd','Visão geral','grid'],['mes','Mensal','cal'],['fun','Funil','funnel'],['prazo','Prazos','alert']]],['Contratos',[['ctr','Contratos','doc'],['pag','Pagamentos','coin'],['rota','Roteirização','pin']]]];
 const prazoL=()=>base().filter(x=>x.sit==='analise'&&x.dias!=null&&x.dias<=AVISO&&x.dias>=-30).sort((a,b)=>a.dias-b.dias);
 const nPrazo=()=>prazoL().length;
 function railDesenha(){
@@ -565,7 +585,7 @@ function railDesenha(){
   const pTx=vivos.length?ap.length/vivos.length:0;
   const pm=pagoMes(B,8),mx=Math.max(1,...pm.map(o=>o.v)),vPg=sum(B.filter(x=>x.jaPago),x=>x.pago);
   $('rail').innerHTML=`<div class="ws"><span class="wsi">${ico('radar',18)}</span><div><b>${esc(gv.length?lista(gv):'Todas as gerências')}</b><small><i class="dot ${META?'on':''}"></i>${META?'atualizado '+esc(fDH(META.em)):'sem publicação'}</small></div></div>`+
-    NAV.map(([g,it])=>`<p class="ng">${g}</p>`+it.map(([k,l,i])=>`<button type="button" data-go="${k}" class="nv${UI.view===k?' on':''}" ${UI.view===k?'aria-current="page"':''}>${ico(i,18)}<span>${l}</span>${k==='prazo'&&nPrazo()?`<i class="badge">${nPrazo()}</i>`:''}</button>`).join('')).join('')+
+    NAV.map(([g,it])=>`<p class="ng">${g}</p>`+it.filter(([k])=>k!=='rota'||ROTA.ok).map(([k,l,i])=>`<button type="button" data-go="${k}" class="nv${UI.view===k?' on':''}" ${UI.view===k?'aria-current="page"':''}>${ico(i,18)}<span>${l}</span>${k==='prazo'&&nPrazo()?`<i class="badge">${nPrazo()}</i>`:k==='rota'&&rotaAb().length?`<i class="badge">${rotaAb().length}</i>`:''}</button>`).join('')).join('')+
     (TEM_SAP?(()=>{const B0=base0(),tc=k=>k?B0.filter(x=>x.tsap===k).length:B0.length;
       return`<p class="ng">Tipo de contrato no SAP</p>`+[''].concat(TSAPS,tsOutros()).map(k=>`<button type="button" data-tsap="${k}" class="nv tsv${UI.tsap===k?' on':''}" aria-pressed="${UI.tsap===k}">${k?tsTag(k):ico('doc',18)}<span>${k?'Contratos '+esc(k):'Todos os tipos'}</span><em class="num tsn">${fmtN(tc(k))}</em></button>`).join('')})():'');
   const sf=$('sfoot'),sa=!SIDE_OK&&!!B.length&&!quieto();sf.classList.toggle('anim',sa);
@@ -575,18 +595,19 @@ function railDesenha(){
   if(sa)entrada(sf);if(B.length)SIDE_OK=true;
   $('who').innerHTML=EU.email?`<span class="av">${esc((EU.nome||EU.email)[0].toUpperCase())}</span><span class="me"><b>${esc(EU.nome||EU.email.split('@')[0])}</b><small>${esc(PERF[EU.perfil]||'')}</small></span><a class="btn sm" href="${ADM?'contratos.html':'./'}" title="${ADM?'Voltar ao Radar':'Voltar ao painel RED 360º'}">${ADM?'← Radar':'← Painel'}</a>`:''}
 function go(v){UI.view=v;if(v!=='mes')UI.det=null;railDesenha();render();$('main').scrollTop=0;window.scrollTo(0,0);vin()}
-const TIT={cmd:'Visão geral',mes:'Mensal',fun:'Funil',prazo:'Prazos',ctr:'Contratos',pag:'Pagamentos'};
+const TIT={cmd:'Visão geral',mes:'Mensal',fun:'Funil',prazo:'Prazos',ctr:'Contratos',pag:'Pagamentos',rota:'Roteirização'};
 function render(){
   globoPara();funilPara();topDesenha();
   const gv=gersVis();
   $('crumb').innerHTML=`<span>Ação pontual</span><i>/</i><span>${esc(gv.length?lista(gv):'Todas as gerências')}</span>${UI.tsap?`<i>/</i>${tsTag(UI.tsap)}`:''}<i>/</i><b>${TIT[UI.view]||''}</b>`;
   const prev=PREVIA?`<div class="pubwarn"><span><b>Você está vendo como a gerência vê</b> (só leitura).</span><label>Ver como <select class="inp" id="pVer"><option value="">Todas as gerências</option>${[...new Set(ROWS.map(x=>x.ger))].sort().map(g=>`<option${UI.ver===g?' selected':''}>${esc(g)}</option>`).join('')}</select></label></div>`:'';
   let h='';
-  if(!ROWS.length)h=`<div class="vh"><div><h1>Ação pontual</h1><p>Contratos de ponto de venda da ${esc(lista(gv)||'gerência')}.</p></div></div><div class="hud"><p class="empty">${META?`Nenhum contrato da sua gerência na última publicação (${fDH(META.em)}).`:'O Radar ainda não publicou contratos. Assim que o ADM carregar os arquivos, eles aparecem aqui.'}</p></div>`;
+  if(UI.view==='rota')h=vRota();
+  else if(!ROWS.length)h=`<div class="vh"><div><h1>Ação pontual</h1><p>Contratos de ponto de venda da ${esc(lista(gv)||'gerência')}.</p></div></div><div class="hud"><p class="empty">${META?`Nenhum contrato da sua gerência na última publicação (${fDH(META.em)}).`:'O Radar ainda não publicou contratos. Assim que o ADM carregar os arquivos, eles aparecem aqui.'}</p></div>`;
   else if(!base().length)h=`<div class="vh"><div><h1>${TIT[UI.view]||''}</h1><p>Contratos ${esc(UI.tsap)} da ${esc(lista(gv)||'gerência')}.</p></div></div><div class="hud"><p class="empty">Nenhum contrato ${esc(UI.tsap)} na última publicação do Radar. <button class="btn sm" type="button" data-tsap="">Ver todos os tipos</button></p></div>`;
   else h=({cmd:vCmd,mes:vMes,fun:vFun,prazo:vPrazo,ctr:vCtr,pag:vPag}[UI.view]||vCmd)();
   const m=$('main'),an=!!ROWS.length&&!quieto()&&!VISTO.has(UI.view);if(ROWS.length)VISTO.add(UI.view);
-  m.classList.toggle('anim',an);m.innerHTML=prev+h;
+  m.classList.toggle('anim',an);m.innerHTML=prev+(UI.view==='rota'?'':rotaAviso())+h;
   if($('pVer'))$('pVer').onchange=e=>{UI.ver=e.target.value;UI.f=FV();railDesenha();render()};
   if($('globo'))globoInicia($('globo'),an);
   {const f=m.querySelector('.fst');if(f)funilInicia(f,an)}
@@ -884,20 +905,92 @@ function detDesenha(){const w=$('drw'),ov=$('drwov');if(!w||!ov)return;const d=U
     </div>
     <footer class="dwf"><button class="btn sm" type="button" data-goto="${esc(JSON.stringify(detGoto(d)))}">Abrir em Contratos</button><button class="btn sm" type="button" data-csv="det">${ico('down',15)} Excel</button></footer>`}
 
+// ---------- roteirização: a gerência diz quem vai pesquisar cada PDV que está sem rota de Ação pontual ----------
+// O ADM manda os PDVs pelo Radar (r360_ger_pedir) já com sugestão. Aqui a pessoa confirma ou troca e envia (r360_ger_indicar);
+// o ADM recebe no Telegram e no Radar e decide se roteiriza. O banco só entrega e só aceita os PDVs da gerência da pessoa.
+const ROTA={ok:false,rows:[],gente:{},em:0,env:false},RTX={}; // RTX: o que a pessoa já digitou em cada PDV
+const soN=m=>String(m==null?'':m).replace(/\D/g,'').replace(/^0+/,'');
+const nomeP=n=>String(n||'').trim().toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\s(De|Da|Do|Dos|Das|E)\s/g,c=>c.toLowerCase());
+const primNome=n=>{const p=nomeP(n).split(' ');return p.length>1?p[0]+' '+p[p.length-1]:p[0]||''};
+const rotaVis=()=>ROTA.rows.filter(x=>x.status!=='cancelado'&&(!PREVIA||!UI.ver||x.ger===UI.ver));
+const rotaAb=()=>ROTA.ok?rotaVis().filter(x=>x.status==='aberto'):[];
+const rtSug=x=>(Array.isArray(x.sug)?x.sug:[]).filter(o=>soN(o.m));
+const rtCod=(m,n)=>[soN(m),nomeP(n)].filter(Boolean).join(' ');
+const rtIni=x=>{if(x.status!=='aberto')return'';const s=rtSug(x)[0];return s?rtCod(s.m,s.n):''};
+const rtV=x=>RTX[x.id]&&RTX[x.id].v!=null?RTX[x.id].v:rtIni(x);
+const rtGente=x=>{const g={};(ROTA.gente[x.ger]||[]).forEach(([m,n])=>{g[soN(m)]=n});rtSug(x).forEach(o=>{if(o.n)g[soN(o.m)]=o.n});return g};
+function rtAcha(x){ // o que foi digitado vira {m,n} ou o motivo de não servir
+  const v=rtV(x).trim(),g=rtGente(x);if(!v)return{e:'Diga quem vai pesquisar.'};
+  const d=/(?:^|\D)(\d{2,8})(?:\D|$)/.exec(v);if(d){const m=soN(d[1]);return{m,n:g[m]||v.replace(d[1],'').replace(/[^\p{L}\s]/gu,' ').trim()}}
+  const q=norm(v),a=Object.keys(g).filter(m=>norm(g[m]).includes(q));if(a.length===1)return{m:a[0],n:g[a[0]]};
+  return{e:a.length?'Tem mais de uma pessoa com esse nome. Escolha na lista ou digite a matrícula.':'Não achei essa pessoa. Digite a matrícula.'}}
+async function rotaBusca(){
+  const h=new Date(),mes=`${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-01`;
+  try{const r=await sb.from('acao_rota_ger').select('*').eq('mes',mes);if(r.error)throw r.error;
+    const antes=JSON.stringify(ROTA.rows.map(x=>x.id+x.atualizado_em).sort());
+    ROTA.rows=(r.data||[]).map(x=>Object.assign(x,{ger:gNorm(x.ger),fim:dayOf(x.prazo),ct:Array.isArray(x.contratos)?x.contratos:[]})).sort((a,b)=>(a.fim==null?1e9:a.fim)-(b.fim==null?1e9:b.fim)||String(a.cliente).localeCompare(String(b.cliente),'pt-BR'));
+    if(!ROTA.em||ROTA.rows.some(x=>!ROTA.gente[x.ger])){const p=await sb.from('acao_rota_gente').select('*');if(!p.error)(p.data||[]).forEach(o=>{ROTA.gente[gNorm(o.ger)]=Array.isArray(o.lista)?o.lista:[]})}
+    ROTA.ok=true;ROTA.em=Date.now();return antes!==JSON.stringify(ROTA.rows.map(x=>x.id+x.atualizado_em).sort())
+  }catch(e){return false}} // sem o SQL 7 no Supabase o menu nem aparece
+function rotaLiga(){if(!ROTA.ok)return;const olha=async()=>{if(document.hidden||ROTA.env||!await rotaBusca())return;const a=document.activeElement;
+    if(a&&a.closest&&a.closest('.rti')){railDesenha();topDesenha();return} // está digitando: não mexe na tela
+    railDesenha();if(UI.view==='rota'){const y=window.scrollY;render();window.scrollTo(0,y)}else render()};
+  setInterval(olha,60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-ROTA.em>20e3)olha()})}
+const rtPrazo=x=>{if(x.fim==null)return'';const d=x.fim-HOJE;return`vence em ${fDs(x.fim)}${d>=0&&d<=PERTO?` (${d===0?'hoje':d+' '+pl(d,'dia','dias')})`:''}`};
+const rtCts=x=>{const g=new Map();x.ct.forEach(c=>g.set(c.t||'Contrato',(g.get(c.t||'Contrato')||0)+1));return[...g].map(([k,n])=>n>1?`${n} de ${k}`:k).join(', ')||'Contrato'};
+const rtPdv=x=>`<div class="rtc"><b>${esc(x.cliente||'PDV '+x.pdv)}</b><small>PDV <span class="num">${esc(x.pdv)}</span>${x.cidade?', '+esc(x.cidade):''}${x.rota?', rota '+esc(x.rota):''}</small><small>${esc([rtCts(x),rtPrazo(x)].filter(Boolean).join(', '))}</small></div>`;
+function rotaAviso(){const n=rotaAb().length;return n?`<div class="alrt rtav" role="status"><span class="alri">${ico('pin',20)}</span><div><b>${fmtN(n)} ${pl(n,'PDV está','PDVs estão')} esperando você dizer quem vai pesquisar</b><p>${pl(n,'Tem','Têm')} contrato e ${pl(n,'está','estão')} sem rota de Ação pontual. Já deixei uma sugestão em cada um.</p></div><button class="btn pri" type="button" data-go="rota">Indicar agora</button></div>`:''}
+function rotaSino(){const L=rotaAb();return L.length?`<div class="bg" style="--c:var(--cy)"><div class="bgh"><i class="bgi"></i><b>Dizer quem pesquisa</b><span class="num bgn">${fmtN(L.length)}</span></div><p>PDVs com contrato e sem rota de Ação pontual. O ADM espera a sua indicação.</p><button class="btn sm" type="button" data-go="rota">Indicar agora</button></div>`:''}
+function vRota(){
+  const V=rotaVis(),ed=x=>x.status==='aberto'||(RTX[x.id]&&RTX[x.id].ed&&['indicado','recusado'].includes(x.status)),A0=V.filter(ed),E=V.filter(x=>!ed(x)),dis=PREVIA||ADM?' disabled':'';
+  const cab=`<div class="vh"><div><h1>Roteirização</h1><p>Estes PDVs têm contrato e ninguém na rota de Ação pontual. Confirme a sugestão ou troque a pessoa e envie: o ADM recebe na hora e coloca na rota. Uma pesquisa vale para todos os contratos do PDV.</p></div>${A0.length>1?`<div class="acts"><button class="btn pri" type="button" data-renv="todos"${dis}>Enviar os ${fmtN(A0.length)}</button></div>`:''}</div>`;
+  const gs=[...new Set(A0.map(x=>x.ger))],dl=gs.map(g=>`<datalist id="rtg-${esc(g.replace(/\W/g,''))}">${(ROTA.gente[g]||[]).map(([m,n])=>`<option value="${esc(rtCod(m,n))}"></option>`).join('')}</datalist>`).join('');
+  const it=x=>{const S=rtSug(x),v=rtV(x),at=soN((/(\d{2,8})/.exec(v)||[])[1]),su=S.find(o=>soN(o.m)===at),er=RTX[x.id]&&RTX[x.id].e;
+    return`<li class="rti" data-rid="${esc(x.id)}">${rtPdv(x)}<div class="rtq"><label for="rq-${esc(x.id)}">Quem vai pesquisar</label><input class="inp rtp${er?' bad':''}" id="rq-${esc(x.id)}" list="rtg-${esc(x.ger.replace(/\W/g,''))}" value="${esc(v)}" placeholder="Nome ou matrícula" autocomplete="off"${dis}>
+      <p class="rtd${er?' bad':''}">${er?esc(er):su?`Sugestão: ${esc(su.de||'indicada pelo Radar')}`:x.status==='recusado'?`O ADM não roteirizou ${esc(primNome(x.nome)||x.matricula||'')}${x.motivo_nao?': '+esc(x.motivo_nao):''}`:''}</p>
+      ${S.length>1?`<div class="rts" role="group" aria-label="Outras sugestões">${S.map(o=>`<button type="button" class="fc${soN(o.m)===at?' on':''}" data-rsug="${esc(rtCod(o.m,o.n))}" title="${esc(o.de||'')}"${dis}>${esc(primNome(o.n)||o.m)}</button>`).join('')}</div>`:''}</div>
+      <div class="rto"><label for="ro-${esc(x.id)}">Observação</label><input class="inp rtn" id="ro-${esc(x.id)}" value="${esc(RTX[x.id]&&RTX[x.id].o||'')}" maxlength="200" placeholder="Opcional" autocomplete="off"${dis}></div>
+      <div class="rtb"><button class="btn${A0.length>1?'':' pri'}" type="button" data-renv="${esc(x.id)}"${dis}>Enviar</button>${x.status!=='aberto'?`<button class="btn sm" type="button" data-rvolta="${esc(x.id)}">Cancelar</button>`:''}</div></li>`};
+  const ST={indicado:['info','Esperando o ADM'],roteirizando:['info','Entrando na rota'],roteirizado:['ok','Na rota'],recusado:['crit','Não foi para a rota']};
+  const li=x=>{const c=ST[x.status]||['off',x.status],p=x.status==='recusado'||x.status==='indicado';
+    return`<li class="rti ro">${rtPdv(x)}<div class="rtq"><span class="muted">Quem vai</span><b>${esc(nomeP(x.nome)||'Matrícula '+x.matricula)}</b>${x.nome?`<small>matrícula <span class="num">${esc(x.matricula)}</span></small>`:''}</div>
+      <div class="rto"><span class="chip ${c[0]}">${c[1]}</span><small>${x.status==='recusado'?esc(x.motivo_nao||'O ADM não deu o motivo.'):x.status==='roteirizado'?`em ${esc(fDH(x.decidido_em))}`:x.indicado_por?`${esc(primNome(x.indicado_por))}, ${esc(fDH(x.indicado_em))}`:''}</small></div>
+      <div class="rtb">${p?`<button class="btn sm" type="button" data-redit="${esc(x.id)}"${dis}>${x.status==='recusado'?'Indicar outra pessoa':'Trocar'}</button>`:''}</div></li>`};
+  const ord={recusado:0,indicado:1,roteirizando:2,roteirizado:3};E.sort((a,b)=>ord[a.status]-ord[b.status]);
+  return cab+(A0.length?`<section class="hud"><ul class="rtl">${A0.map(it).join('')}</ul>${dl}</section>`:`<section class="hud"><p class="empty">${E.length?'Tudo respondido. Se o ADM precisar de mais algum PDV, ele aparece aqui.':'Nenhum PDV esperando a sua indicação agora. Quando o ADM precisar, ele aparece aqui.'}</p></section>`)+
+    (E.length?`<h2 class="rth">Já respondidos neste mês</h2><section class="hud"><ul class="rtl">${E.map(li).join('')}</ul></section>`:'')}
+const rtAcento=m=>[['matricula valida. Digite so os numeros','matrícula válida. Digite só os números'],['nao estao mais esperando indicacao. Atualize a pagina','não estão mais esperando indicação. Atualize a página'],['So Gerente ou Analista com gerencia cadastrada','Só Gerente ou Analista com gerência cadastrada'],['no maximo','no máximo']].reduce((s,[a,b])=>s.replace(a,b),String(m||''));
+async function rotaEnvia(id){
+  if(ROTA.env||PREVIA||ADM)return;const V=rotaVis(),L=id==='todos'?V.filter(x=>x.status==='aberto'||(RTX[x.id]&&RTX[x.id].ed)):V.filter(x=>x.id===id),itens=[];let ruim='';
+  L.forEach(x=>{const r=rtAcha(x),o=RTX[x.id]||(RTX[x.id]={});o.e=r.e||'';if(r.e)ruim=ruim||x.id;else itens.push({id:x.id,m:r.m,n:nomeP(r.n),o:(o.o||'').trim()})});
+  if(ruim){render();const e=$('rq-'+ruim);if(e){e.focus();e.scrollIntoView({block:'center'})}toast(L.length>1?'Falta dizer quem vai em algum PDV.':RTX[ruim].e,4500);return}
+  if(!itens.length)return;ROTA.env=true;document.querySelectorAll('[data-renv]').forEach(b=>{b.disabled=true});
+  try{const{data,error}=await sb.rpc('r360_ger_indicar',{p_itens:itens});if(error)throw error;itens.forEach(i=>{delete RTX[i.id]});await rotaBusca();ROTA.env=false;railDesenha();render();
+    toast(`${fmtN(data)} ${pl(data,'indicação enviada','indicações enviadas')}. O ADM já foi avisado.`,5000)}
+  catch(e){ROTA.env=false;document.querySelectorAll('[data-renv]').forEach(b=>{b.disabled=false});const m=String(e&&e.message||e);toast(/Failed to fetch|network|Load failed/i.test(m)?'Sem internet: não consegui enviar. Tente de novo.':rtAcento(m),6500)}}
+document.addEventListener('input',e=>{const li=e.target.closest&&e.target.closest('.rti[data-rid]');if(!li)return;const o=RTX[li.dataset.rid]||(RTX[li.dataset.rid]={});if(e.target.classList.contains('rtp')){o.v=e.target.value;if(o.e){o.e='';e.target.classList.remove('bad');const d=li.querySelector('.rtd');if(d){d.textContent='';d.classList.remove('bad')}}}else if(e.target.classList.contains('rtn'))o.o=e.target.value});
+document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('rtp'))e.target.select()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&(e.target.classList.contains('rtp')||e.target.classList.contains('rtn'))){e.preventDefault();rotaEnvia(e.target.closest('.rti').dataset.rid)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-renv],[data-rsug],[data-redit],[data-rvolta]');if(!b||b.disabled)return;
+  if(b.dataset.renv)return rotaEnvia(b.dataset.renv);
+  if(b.dataset.redit){RTX[b.dataset.redit]={ed:true,v:''};render();const i=$('rq-'+b.dataset.redit);if(i)i.focus();return}
+  if(b.dataset.rvolta){delete RTX[b.dataset.rvolta];return render()}
+  const li=b.closest('.rti'),o=RTX[li.dataset.rid]||(RTX[li.dataset.rid]={});o.v=b.dataset.rsug;o.e='';const y=window.scrollY;render();window.scrollTo(0,y)});
+
 // ---------- sininho: o que a gerência precisa fazer ----------
 function bellHtml(){const G={};base().forEach(x=>{const k=acaoK(x);if(k)(G[k]=G[k]||[]).push(x)});
   const ks=Object.keys(ACOES).filter(k=>G[k]),tot=ks.reduce((a,k)=>a+G[k].length,0);
-  return`<div class="bph"><b>O que fazer agora</b><small>${tot?`${fmtN(tot)} ${pl(tot,'contrato pede','contratos pedem')} uma ação`:'Nada pendente nos seus contratos'}</small></div>`+
+  return`<div class="bph"><b>O que fazer agora</b><small>${tot?`${fmtN(tot)} ${pl(tot,'contrato pede','contratos pedem')} uma ação`:'Nada pendente nos seus contratos'}</small></div>`+rotaSino()+
     (ks.length?ks.map(k=>{const L=G[k].slice().sort((a,b)=>(a.dias==null?1e9:a.dias)-(b.dias==null?1e9:b.dias)),o=ACOES[k];
       return`<div class="bg" style="--c:${o.c}"><div class="bgh"><i class="bgi"></i><b>${o.l}</b><span class="num bgn">${fmtN(L.length)}</span></div><p>${o.d}</p>
         <ul>${L.slice(0,3).map(x=>`<li><button type="button" data-c="${esc(x.c)}">${tsTag(x.tsap,1)}<span>${esc(x.cli||'PDV '+x.pdv)}</span><em>${esc(x.tipo||'')}</em><b class="num">${x.dias==null?'–':x.dias<0?'venceu':x.dias===0?'hoje':x.dias+' d'}</b></button></li>`).join('')}</ul>
-        <button class="btn sm" type="button" data-acao="${k}">Ver ${L.length>1?'os '+fmtN(L.length):'o contrato'}</button></div>`}).join(''):'<p class="empty">Nenhum contrato pedindo ação agora. 👏</p>')+
+        <button class="btn sm" type="button" data-acao="${k}">Ver ${L.length>1?'os '+fmtN(L.length):'o contrato'}</button></div>`}).join(''):rotaAb().length?'':'<p class="empty">Nenhum contrato pedindo ação agora. 👏</p>')+
     (TEM_PQ&&TEM_SAP?'':'<p class="bpn">Os avisos de “Criado” e de pesquisa aparecem quando o ADM publicar o Radar atualizado.</p>')+
     (TEM_PQ&&!PQON?'<p class="bpn">As pesquisas estão desligadas. Ligue em “Pesquisas” para ver também os avisos de pesquisa.</p>':'')}
-function topDesenha(){const t=$('tact');if(!t)return;if(!ROWS.length){t.innerHTML='';return}
-  const n=base().filter(x=>acaoK(x)).length,pulsa=n&&!BELL_PULSOU&&!quieto();if(n)BELL_PULSOU=true;
+function topDesenha(){const t=$('tact');if(!t)return;if(!ROWS.length&&!rotaAb().length){t.innerHTML='';return}
+  const n=base().filter(x=>acaoK(x)).length+rotaAb().length,pulsa=n&&!BELL_PULSOU&&!quieto();if(n)BELL_PULSOU=true;
   t.innerHTML=(TEM_PQ?`<label class="sw" title="Mostrar a pesquisa RED nos contratos"><input type="checkbox" id="swP"${PQON?' checked':''}><span class="swt" aria-hidden="true"></span><span class="swl">Pesquisas</span></label>`:'')+
-    `<button class="bell${pulsa?' pulsa':''}" type="button" id="bell" aria-expanded="${BELL_ON}" aria-controls="bpan" aria-label="${n?`Avisos: ${n} ${pl(n,'contrato pede','contratos pedem')} uma ação`:'Avisos: nada pendente'}">${ico('bell',19)}${n?`<i class="bdot">${n>99?'99+':n}</i>`:''}</button>
+    `<button class="bell${pulsa?' pulsa':''}" type="button" id="bell" aria-expanded="${BELL_ON}" aria-controls="bpan" aria-label="${n?`Avisos: ${n} ${pl(n,'item pede','itens pedem')} uma ação`:'Avisos: nada pendente'}">${ico('bell',19)}${n?`<i class="bdot">${n>99?'99+':n}</i>`:''}</button>
     <div class="bpan" id="bpan"${BELL_ON?'':' hidden'} role="region" aria-label="O que fazer agora">${bellHtml()}</div>`}
 const bellFecha=()=>{if(!BELL_ON)return;BELL_ON=false;const p=$('bpan'),b=$('bell');if(p)p.hidden=true;if(b)b.setAttribute('aria-expanded','false')};
 
