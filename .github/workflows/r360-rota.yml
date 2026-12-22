@@ -1,0 +1,313 @@
+# Robo da ROTEIRIZACAO (Radar de contratos).
+# 1) Botao "Roteirizar" do Radar ou do Telegram (so ADM Master, pelo Supabase): sobe o xlsx PDV / MATRICULA em
+#    Compartilhar Base, modulo ACOES_PONTUAL, uma linha por PDV, e confere se a rota entrou.
+# 2) Tres vezes por dia (e no botao Atualizar rota): baixa Clientes Associados para o Radar saber quem esta na rota.
+#    No comeco do mes, se a rota de Acao pontual estiver vazia, avisa no Telegram uma vez.
+# NAO mexe nos outros robos (r360-telegram.yml e r360-acao.yml).
+# Nao tem nenhum segredo aqui: usa os mesmos Secrets (Settings > Secrets and variables > Actions).
+name: Robo Roteirizacao (Radar de contratos)
+
+on:
+  repository_dispatch:
+    types: [r360-rota]
+  schedule:
+    - cron: '24 9 * * *'    # 06:24 de Brasilia
+    - cron: '24 15 * * *'   # 12:24
+    - cron: '24 19 * * *'   # 16:24
+  workflow_dispatch:        # botao "Run workflow" em Actions = so atualizar a rota (nao roteiriza nada)
+
+# um de cada vez: dois pedidos seguidos nao se atropelam
+concurrency:
+  group: r360-rota
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  robo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Preparar o Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar o leitor de Excel
+        run: npm install --no-save --no-audit --no-fund xlsx@0.18.5 undici@6.21.0
+
+      - name: Rodar o robo da Roteirizacao
+        env:
+          TZ: America/Sao_Paulo
+          SUPABASE_URL: https://yvweqpydwxhtziepemhi.supabase.co
+          SUPABASE_KEY: ${{ secrets.R360_SUPABASE_SECRET }}
+          IRED_USER: ${{ secrets.R360_IRED_USUARIO }}
+          IRED_PASS: ${{ secrets.R360_IRED_SENHA }}
+          TELEGRAM_TOKEN: ${{ secrets.R360_TELEGRAM_TOKEN }}
+        run: |
+          cat > bot-rota.js <<'R360_ROTA_FIM'
+          // Robo da ROTEIRIZACAO (Radar de contratos) - roda numa GitHub Action.
+          // 1) Botao "Roteirizar no iRED360" (Radar ou Telegram): sobe o xlsx PDV / MATRICULA em Compartilhar Base (modulo ACOES_PONTUAL),
+          //    igual na tela do portal. Uma linha por PDV: uma pesquisa com o ponto vale para todos os contratos do PDV.
+          // 2) Tres vezes por dia (e no botao Atualizar rota): baixa Clientes Associados e guarda para o Radar saber quem esta na rota.
+          // Nada de segredo aqui: login e chaves chegam pelos Secrets do GitHub (variaveis de ambiente).
+          'use strict';
+          const fs = require('fs');
+          const path = require('path');
+          const NM = process.env.NODE_MODULES || path.join(process.cwd(), 'node_modules');
+          const XLSX = require(path.join(NM, 'xlsx'));
+          const { Agent } = require(path.join(NM, 'undici'));
+
+          const SB = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
+          const KEY = process.env.SUPABASE_KEY || '';
+          const BUCKET = 'dados', PASTA = 'acao/planilhas/ired/';
+          const IRED = (process.env.IRED_API || 'https://portal-api.ired360.com').replace(/\/$/, '');
+          const IRED_USER = process.env.IRED_USER || '', IRED_PASS = process.env.IRED_PASS || '';
+          const TG = (process.env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/$/, '');
+          const TOKEN = process.env.TELEGRAM_TOKEN || '';
+          const EVENTO = process.env.GITHUB_EVENT_NAME || '';
+          const PAUSA = +(process.env.PAUSA_MS || 6000);
+          const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+          const log = (...a) => console.log('[rota]', ...a);
+          const espera = ms => new Promise(r => setTimeout(r, ms));
+          const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase().replace(/[_\s]+/g, ' ');
+          const so = v => String(v == null ? '' : v).trim().replace(/\.0+$/, '').replace(/^0+(?=\d)/, ''); // 24744, "24744" e 24744.0 sao a mesma matricula
+          const br = iso => iso ? iso.split('-').reverse().join('/') : '';
+          const pl = (n, a, b) => n === 1 ? a : b;
+
+          // ---------------- rede ----------------
+          const LENTO = new Agent({ headersTimeout: 10 * 60e3, bodyTimeout: 10 * 60e3, connectTimeout: 60e3 });
+          async function rede(url, opt, umaVez) { // umaVez: nao tenta de novo (para o pedido que cria a rota nunca sair duas vezes)
+            for (let i = 0; ; i++) {
+              try { return await fetch(url, opt); }
+              catch (e) {
+                const c = String((e.cause && (e.cause.code || e.cause.message)) || e.message || '');
+                if (umaVez || i >= 3 || !/UND_ERR_SOCKET|EPIPE|ECONNRESET|UND_ERR_CLOSED|ETIMEDOUT|EAI_AGAIN|other side closed/i.test(c)) throw new Error('a conexão caiu (' + c + ')');
+                log('nova tentativa de rede (' + c + ')'); await espera(1500 * (i + 1));
+              }
+            }
+          }
+
+          // ---------------- Supabase ----------------
+          function sbHeaders(extra = {}) { const h = Object.assign({ apikey: KEY }, extra); if (KEY.startsWith('eyJ')) h.Authorization = 'Bearer ' + KEY; return h; }
+          async function sbFetch(url, opt = {}) {
+            const r = await rede(SB + url, Object.assign({}, opt, { headers: sbHeaders(opt.headers || {}) }));
+            if (!r.ok && r.status !== 404) { const t = await r.text().catch(() => ''); const e = new Error(`Supabase ${r.status} em ${url.split('?')[0]}: ${t.slice(0, 200)}`); e.status = r.status; e.corpo = t; throw e; }
+            return r;
+          }
+          const rest = {
+            async get(tab, q) { const r = await sbFetch(`/rest/v1/${tab}?${q}`); return r.status === 404 ? null : r.json(); },
+            async patch(tab, q, body) { await sbFetch(`/rest/v1/${tab}?${q}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(body) }); },
+            async pega(tab, q, body) { const r = await sbFetch(`/rest/v1/${tab}?${q}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify(body) }); return r.status === 404 ? [] : r.json(); }, // devolve as linhas que mudaram
+          };
+          const store = {
+            async baixar(p) { try { const r = await sbFetch(`/storage/v1/object/${BUCKET}/${p}`); return r.status === 404 ? null : Buffer.from(await r.arrayBuffer()); } catch (e) { if (e.status === 400) return null; throw e; } },
+            async gravar(p, corpo, tipo) {
+              const vai = t => sbFetch(`/storage/v1/object/${BUCKET}/${p}`, { method: 'POST', headers: { 'Content-Type': t, 'x-upsert': 'true', 'cache-control': 'max-age=0' }, body: corpo });
+              try { await vai(tipo); } catch (e) { if (tipo !== 'application/json' && /mime|content.?type|415|422/i.test(String(e.corpo || e.message))) await vai('application/octet-stream'); else throw e; }
+            },
+          };
+          async function responder(chat, texto) { // resposta no Telegram para quem apertou Roteirizar
+            if (!TOKEN || !chat) return;
+            try { await rede(`${TG}/bot${TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: String(chat), text: texto.slice(0, 4000), disable_web_page_preview: true }) }); } catch (e) { log('telegram:', e.message); }
+          }
+          async function avisarAdmins(texto) {
+            if (!TOKEN) return;
+            try {
+              const chats = (await rest.get('aviso_telegram_destinos', 'ativo=eq.true&select=chat_id')) || [];
+              for (const c of [...new Set(chats.map(x => String(x.chat_id)))]) await rede(`${TG}/bot${TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: c, text: texto.slice(0, 4000), disable_web_page_preview: true }) });
+            } catch (e) { log('telegram:', e.message); }
+          }
+
+          // ---------------- iRED360 (os mesmos pedidos que a tela Programacao de Rota faz) ----------------
+          async function iredLogin() {
+            if (!IRED_USER || !IRED_PASS) throw new Error('faltam os Secrets R360_IRED_USUARIO e R360_IRED_SENHA no GitHub');
+            const r = await rede(IRED + '/auth/signin.json', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ username: IRED_USER, password: IRED_PASS }) });
+            if (r.status === 403 || r.status === 401) throw new Error('o iRED360 recusou o usuário/senha do robô (a senha mudou? atualize o Secret R360_IRED_SENHA)');
+            if (!r.ok) throw new Error('o iRED360 não respondeu ao login (' + r.status + ')');
+            const j = await r.json().catch(() => ({}));
+            if (!j.token) throw new Error('o iRED360 não devolveu o acesso (token) no login');
+            return j.token;
+          }
+          async function ired(tok, metodo, p, op = {}) {
+            const h = { Authorization: tok, Accept: op.bin ? '*/*' : 'application/json' }; if (op.tipo) h['Content-Type'] = op.tipo;
+            const r = await rede(IRED + p, { method: metodo, headers: h, body: op.corpo, dispatcher: LENTO }, op.umaVez);
+            if (!r.ok) { const t = await r.text().catch(() => ''); throw new Error(`o iRED360 respondeu ${r.status} em ${p.split('?')[0]}${t && t.length < 200 ? ' (' + t.trim() + ')' : ''}`); }
+            if (op.bin) return new Uint8Array(await r.arrayBuffer());
+            const t = await r.text(); try { return JSON.parse(t); } catch (e) { return t; }
+          }
+          const sim = j => j === true || j === 'true' || (j && (j.success === true || String(j.success) === 'true'));
+
+          // relatorio Clientes Associados: linhas da rota do mes
+          async function lerRota(tok) {
+            const b = await ired(tok, 'GET', '/programming-route/report/router-stores.json', { bin: true });
+            if (!(b[0] === 0x50 && b[1] === 0x4b)) throw new Error('o iRED360 não devolveu a planilha Clientes Associados (respondeu: ' + Buffer.from(b.slice(0, 120)).toString('utf8').replace(/\s+/g, ' ') + ')');
+            const wb = XLSX.read(b, { type: 'array', dense: true, cellDates: true });
+            for (const nome of wb.SheetNames) {
+              const L = XLSX.utils.sheet_to_json(wb.Sheets[nome], { header: 1, raw: true, defval: null });
+              for (let h = 0; h < Math.min(L.length, 10); h++) {
+                const H = (L[h] || []).map(norm); if (!['PDV', 'COLABORADOR', 'CANAL', 'ATIVO'].every(c => H.includes(c))) continue;
+                const I = { p: H.indexOf('PDV'), m: H.indexOf('MATRICULA'), c: H.indexOf('CANAL'), d: H.indexOf('DATA'), a: H.indexOf('ATIVO') };
+                const linhas = [];
+                for (let i = h + 1; i < L.length; i++) { const r = L[i]; if (!r || r[I.p] == null || r[I.p] === '') continue; linhas.push({ p: so(r[I.p]), m: so(r[I.m]), ap: /PONTUA/.test(norm(r[I.c])), at: /^S/.test(norm(r[I.a])), d: dataDe(r[I.d]) }); }
+                return { bytes: b, linhas };
+              }
+            }
+            throw new Error('a planilha Clientes Associados do iRED360 veio sem as colunas pdv, colaborador, canal e ativo');
+          }
+          function dataDe(v) { // sempre AAAA-MM-DD
+            if (v instanceof Date && !isNaN(v)) { const d = new Date(v.getTime() + 12 * 36e5); return d.toISOString().slice(0, 10); }
+            if (typeof v === 'number' && v > 20000 && v < 80000) return new Date(Math.round((Math.floor(v) - 25569) * 864e5)).toISOString().slice(0, 10);
+            const s = String(v || ''); let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+            m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : '';
+          }
+          const apDoMes = (rota, dia) => { const c = {}; rota.linhas.forEach(x => { if (x.ap && x.at && (!x.d || x.d.slice(0, 7) >= dia.slice(0, 7))) c[x.p] = (c[x.p] || 0) + 1; }); return c; }; // linhas de Acao pontual por PDV
+          const contaAP = (rota, dia) => { const c = {}; rota.linhas.forEach(x => { if (x.ap && x.at && x.d === dia) c[x.p + '|' + x.m] = (c[x.p + '|' + x.m] || 0) + 1; }); return c; };
+          const guardaRota = async rota => { await store.gravar(PASTA + 'Clientes_Associados.xlsx', Buffer.from(rota.bytes), XLSX_MIME); await fechaIndicacoes(rota); };
+          const mesDe = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          const agora = () => process.env.HOJE ? new Date(process.env.HOJE) : new Date();
+          // PDV que estava esperando a gerencia e ja ganhou linha nova na rota (alguem roteirizou direto no iRED360): encerra a indicacao
+          async function fechaIndicacoes(rota) {
+            try {
+              const mes = mesDe(agora()), L = await rest.get('acao_rota_ger', `mes=eq.${mes}-01&status=in.(aberto,indicado)&select=id,pdv,k`); if (!L || !L.length) return;
+              const tem = apDoMes(rota, mes), ids = L.filter(x => (tem[so(x.pdv)] || 0) > (x.k || 0)).map(x => x.id);
+              for (let i = 0; i < ids.length; i += 50) await rest.patch('acao_rota_ger', `id=in.(${ids.slice(i, i + 50).join(',')})&status=in.(aberto,indicado)`, { status: 'roteirizado', decidido_por: 'iRED360', decidido_em: new Date().toISOString(), atualizado_em: new Date().toISOString() });
+              if (ids.length) log('indicações encerradas (já estão na rota):', ids.length);
+            } catch (e) { log('indicações:', e.message); }
+          }
+
+          // xlsx igual ao template do portal: aba Sheet1, PDV na coluna A e MATRICULA na B, numeros
+          function montaXlsx(itens) {
+            const ws = XLSX.utils.aoa_to_sheet([['PDV', 'MATRICULA'], ...itens.map(x => [Number(x.p), Number(x.m)])]); ws['!cols'] = [{ wch: 12 }, { wch: 14 }];
+            const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+            return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+          }
+
+          async function roteirizar(tok, ped, passo) {
+            const dia = String(ped.dia || '').slice(0, 10), todos = (ped.itens || []).map(x => ({ p: so(x.p), m: so(x.m), n: x.n || '', k: Number.isInteger(x.k) ? x.k : null }));
+            if (!todos.length) throw new Error('o pedido veio sem PDVs');
+            // dia e modulo saem do proprio iRED360, como nas listas da tela
+            const cal = await ired(tok, 'GET', '/programming-route/calendar.json');
+            const D = (Array.isArray(cal) ? cal : []).find(x => String(x.dayYear || '').slice(0, 10) === dia);
+            if (!D) throw new Error(`o calendário do iRED360 ainda não tem o dia ${br(dia)}`);
+            const mods = await ired(tok, 'GET', '/point-of-sales-session/distributions.json?success=true');
+            const M = (Array.isArray(mods) ? mods : []).find(x => /^ACOES PONTUA(L|IS)$/.test(norm(x.name)));
+            if (!M || M.id == null) throw new Error('não achei o módulo AÇÕES_PONTUAL no iRED360 (vieram: ' + (Array.isArray(mods) ? mods.map(x => x.name).join(', ') : 'nada') + ')');
+            await passo(25, 'Conferindo a rota que já existe');
+            const atual = await lerRota(tok), antes = contaAP(atual, dia), jaTem = apDoMes(atual, dia);
+
+            // alguem roteirizou este PDV no iRED360 depois da ultima atualizacao do Radar: nao manda, senao a rota sai em dobro
+            const novo = todos.filter(x => x.k != null && (jaTem[x.p] || 0) > x.k), jaP = [...new Set(novo.map(x => x.p))];
+            const txtJa = () => `${pl(jaP.length, 'o PDV', 'os PDVs')} ${jaP.slice(0, 8).join(', ')}${jaP.length > 8 ? '…' : ''} ${pl(jaP.length, 'ganhou', 'ganharam')} rota nova no iRED360 depois da última atualização do Radar`;
+            let itens = todos.filter(x => !novo.includes(x)), faltaP = [], faltaM = [];
+            if (!itens.length) { await guardaRota(atual); throw Object.assign(new Error(`não mandei nada para não roteirizar em dobro: ${txtJa()}. Já atualizei a rota aqui`), { res: { modulo: M.name, dia, mandou: todos.length, subiu: 0, entrou: 0, fora: todos.map(x => x.p), pdvs: [], matriculas: [], ja: jaP } }); }
+            for (let volta = 0; ; volta++) {
+              await passo(40 + volta * 5, `Subindo a planilha (${itens.length} ${pl(itens.length, 'linha', 'linhas')})`);
+              const fd = new FormData(); fd.append('file', new Blob([montaXlsx(itens)], { type: XLSX_MIME }), 'iRED360-template-compartilhar-base.xlsx');
+              const up = await ired(tok, 'POST', '/programming-route/import/upload-file.json', { corpo: fd });
+              if (!up || !up.url) throw new Error('o iRED360 não aceitou o arquivo');
+              await passo(52 + volta * 5, 'O iRED360 está conferindo os PDVs e as matrículas');
+              const st = await ired(tok, 'POST', '/programming-route/import/base-stage.json', { corpo: String(up.url), tipo: 'text/plain' });
+              if (!sim(st)) throw new Error('o iRED360 não aceitou a planilha' + (st && st.message ? ': ' + st.message : ''));
+              if (Number(st.count) !== itens.length) throw new Error(`o iRED360 leu ${st.count} de ${itens.length} linhas, então não confirmei nada`);
+              const v = await ired(tok, 'GET', '/programming-route/import/validade-data.json') || {};
+              const lista = a => (Array.isArray(a) ? a : []).map(x => so(x && typeof x === 'object' ? (x.registration ?? x.matricula ?? x.code ?? x.codigo ?? x.pdv ?? x.id) : x)).filter(Boolean);
+              const u = lista(v.users), p = lista(v.pointOfSales);
+              if (!u.length && !p.length) break;
+              faltaM = [...new Set([...faltaM, ...u])]; faltaP = [...new Set([...faltaP, ...p])];
+              const resto = itens.filter(x => !u.includes(x.m) && !p.includes(x.p));
+              if (!resto.length) throw new Error(`o iRED360 não conhece ${p.length ? pl(p.length, 'o PDV ', 'os PDVs ') + p.slice(0, 8).join(', ') : ''}${p.length && u.length ? ' nem ' : ''}${u.length ? pl(u.length, 'a matrícula ', 'as matrículas ') + u.slice(0, 8).join(', ') : ''}`);
+              if (resto.length === itens.length || volta >= 2) throw new Error('o iRED360 recusou parte da lista e não consegui separar quem. Nada foi criado');
+              itens = resto; // tira quem o iRED360 nao conhece e sobe de novo so o resto
+            }
+            const fora = todos.filter(x => !itens.includes(x));
+
+            await passo(68, 'Preparando as rotas');
+            if (!sim(await ired(tok, 'POST', '/programming-route/import/create-route.json'))) throw new Error('o iRED360 não conseguiu preparar as rotas');
+            const q = `month=${D.month}&week=${D.week}&day=${D.day}&year=${D.year}`;
+            const c = await ired(tok, 'GET', '/programming-route/import/count-share-base.json?' + q);
+            const share = Number(c && c.share);
+            if (!(share > 0)) throw new Error('o iRED360 disse que nenhuma pesquisa seria criada, então não confirmei');
+            if (share > itens.length) throw new Error(`o iRED360 ia criar ${share} pesquisas, mais do que as ${itens.length} que mandei, então não confirmei`);
+
+            await passo(78, `Criando a rota de ${br(dia)} em ${M.name}`);
+            let caiu = '';
+            try { const s = await ired(tok, 'POST', `/programming-route/import/share-base.json?${q}&distributionId=${M.id}`, { umaVez: true }); if (!sim(s)) throw new Error('o iRED360 não confirmou a criação da rota' + (s && s.message ? ': ' + s.message : '')); }
+            catch (e) { caiu = e.message; log('criar a rota:', caiu); } // pode ter entrado mesmo assim: a conferencia abaixo e que diz
+
+            await passo(88, 'Conferindo se entrou');
+            const quer = {}; itens.forEach(x => { quer[x.p + '|' + x.m] = (quer[x.p + '|' + x.m] || 0) + 1; });
+            let rota = null, entrou = 0;
+            for (let i = 0; i < 6; i++) {
+              if (i || !caiu) await espera(PAUSA);
+              try { rota = await lerRota(tok); } catch (e) { log('conferir:', e.message); continue; }
+              const dep = contaAP(rota, dia); entrou = Object.entries(quer).reduce((s, [k, n]) => s + Math.max(0, Math.min(n, (dep[k] || 0) - (antes[k] || 0))), 0);
+              if (entrou >= itens.length) break;
+            }
+            if (rota) await guardaRota(rota);
+            const res = { modulo: M.name, dia, mandou: todos.length, subiu: itens.length, entrou, fora: fora.map(x => x.p), pdvs: faltaP, matriculas: faltaM, ja: jaP };
+            if (caiu && !entrou) throw Object.assign(new Error(caiu + (rota ? '. Conferi e a rota não entrou' : '. Não consegui conferir se entrou: olhe no iRED360 antes de mandar de novo')), { res });
+            const av = [];
+            if (novo.length) av.push(`${novo.length} ${pl(novo.length, 'PDV ficou', 'PDVs ficaram')} de fora para não sair em dobro: ${txtJa()}`);
+            const nc = fora.length - novo.length;
+            if (nc) av.push(`${nc} ${pl(nc, 'PDV ficou', 'PDVs ficaram')} de fora: o iRED360 não conhece ${[faltaP.length ? 'PDV ' + faltaP.slice(0, 8).join(', ') : '', faltaM.length ? 'matrícula ' + faltaM.slice(0, 8).join(', ') : ''].filter(Boolean).join(' e ')}`);
+            if (entrou < itens.length) av.push(entrou ? `o relatório do iRED360 mostrou ${entrou} de ${itens.length} linhas. Confira no portal` : 'o iRED360 confirmou, mas o relatório ainda não mostrou a rota. Atualize daqui a pouco antes de mandar de novo');
+            return { res, txt: `${itens.length} ${pl(itens.length, 'PDV roteirizado', 'PDVs roteirizados')} em ${M.name} para ${br(dia)}`, msg: av.join('. ') || null };
+          }
+
+          async function main() {
+            if (!SB || !KEY) throw new Error('falta o Secret R360_SUPABASE_SECRET');
+            const ev = process.env.GITHUB_EVENT_PATH ? JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')) : {};
+            let ped = null;
+            if (EVENTO === 'repository_dispatch') {
+              const id = String((ev.client_payload || {}).pedido || '');
+              if (!/^[0-9a-f-]{36}$/i.test(id)) { log('pedido inválido'); return; }
+              ped = ((await rest.get('acao_rota', `id=eq.${id}&select=*`)) || [])[0];
+              if (!ped) { log('pedido não encontrado'); return; }
+              if (ped.status !== 'pedido') { log('pedido já atendido:', ped.status); return; }
+              if (ped.acao === 'roteirizar') { // confere de novo no banco: so ADM Master roteiriza
+                const pf = ped.por_email ? await rest.get('perfis', `email=eq.${encodeURIComponent(String(ped.por_email).toLowerCase())}&select=perfil`) : null;
+                if (!(pf && pf[0] && pf[0].perfil === 'master')) { await rest.patch('acao_rota', `id=eq.${id}`, { status: 'erro', msg: 'Só o ADM Master pode roteirizar no iRED360.', pct: null, fim_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }); return; }
+              }
+              // pega o pedido para si: se outro robo ja pegou, ou se o pedido foi encerrado por demora, nao faz nada
+              const meu = await rest.pega('acao_rota', `id=eq.${id}&status=eq.pedido`, { status: 'andamento', pct: 8, txt: 'Robô ligado', atualizado_em: new Date().toISOString() });
+              if (!meu || !meu.length) { log('pedido já atendido ou encerrado'); return; }
+            }
+            const id = ped && ped.id;
+            const passo = async (pct, txt) => { log(pct + '%', txt); if (id) try { await rest.patch('acao_rota', `id=eq.${id}`, { status: 'andamento', pct, txt, atualizado_em: new Date().toISOString() }); } catch (e) { log('passo:', e.message); } };
+            const fim = async o => { if (id) await rest.patch('acao_rota', `id=eq.${id}`, Object.assign({ pct: 100, fim_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }, o)); };
+            try {
+              await passo(12, 'Robô ligado, entrando no iRED360');
+              const tok = await iredLogin();
+              if (ped && ped.acao === 'roteirizar') {
+                const r = await roteirizar(tok, ped, passo);
+                await fim({ status: 'ok', txt: r.txt, msg: r.msg, resultado: r.res }); log('pronto:', r.txt, r.msg || '');
+                await responder(ped.chat_id, `✅ ${r.txt}.${r.res.entrou >= r.res.subiu ? ' Conferi no iRED360: entrou tudo.' : ''}${r.msg ? '\n⚠️ ' + r.msg + '.' : ''}`);
+                return;
+              }
+              await passo(45, 'Baixando a rota do iRED360');
+              const rota = await lerRota(tok); await guardaRota(rota);
+              const hoje = agora(), mes = mesDe(hoje);
+              const ap = rota.linhas.filter(x => x.ap && x.at && x.d.slice(0, 7) === mes).length;
+              await fim({ status: 'ok', txt: `Rota atualizada: ${ap} ${pl(ap, 'linha', 'linhas')} de Ação pontual`, resultado: { linhas: rota.linhas.length, ap } });
+              log('rota guardada:', rota.linhas.length, 'linhas,', ap, 'de Ação pontual');
+              // virou o mes e a rota de Acao pontual zerou: avisa uma vez no Telegram
+              if (!ap && hoje.getDate() <= 10) {
+                let est = {}; try { const b = await store.baixar(PASTA + 'estado.json'); if (b) est = JSON.parse(b.toString('utf8')); } catch (e) { log('estado:', e.message); }
+                if (est.avisou !== mes) {
+                  await avisarAdmins('📅 Virou o mês e a rota de Ação pontual do iRED360 está vazia.\n\nOs contratos que continuam na vigência precisam ser roteirizados de novo.\nAbra o Radar de contratos → Roteirização e clique em Roteirizar no iRED360.');
+                  await store.gravar(PASTA + 'estado.json', JSON.stringify({ avisou: mes, em: Date.now() }), 'application/json');
+                }
+              }
+            } catch (e) {
+              const m = e.message || String(e); log('erro:', m);
+              try { await fim({ status: 'erro', pct: null, txt: 'Não deu certo', msg: m, resultado: e.res || null }); } catch (e2) { log('status:', e2.message); }
+              if (ped && ped.acao === 'roteirizar') await responder(ped.chat_id, `❌ Não consegui roteirizar: ${m}.\nAs indicações voltaram para o Radar, em Roteirização.`);
+              process.exitCode = 1;
+            }
+          }
+          main().catch(e => { console.error(e); process.exitCode = 1; });
+          R360_ROTA_FIM
+          node bot-rota.js
