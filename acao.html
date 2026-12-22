@@ -266,22 +266,23 @@ small.okc{color:var(--phos)!important}
 
 /* roteirização */
 .rtl{list-style:none;margin:0;padding:0}
-.rti{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) minmax(0,.8fr) 150px;gap:10px 20px;align-items:start;padding:16px 0;border-top:1px solid var(--line)}
+.rti{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 120px;gap:8px 20px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.rti.ro{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr) 150px}
 .rti:first-child{border-top:0;padding-top:2px}.rti:last-child{padding-bottom:2px}
-.rtc b{display:block;font-size:15px;line-height:1.3}.rtc small,.rto small,.rtq small{display:block;font-size:12.5px;color:var(--txt2);line-height:1.5}
-.rtq label,.rto label,.rtq .muted{display:block;margin-bottom:5px;font-size:12px;font-weight:700;color:var(--txt3)}
+.rtc p{margin:0;line-height:1.4}.rtc b{margin-right:6px;font-size:15.5px}.rtc p>span{font-size:13px;color:var(--txt2)}.rtc small,.rto small,.rtq small{display:block;font-size:12.5px;color:var(--txt2);line-height:1.5}
+.rtq .rtl2{display:none!important}.rtq label,.rto label,.rtq .muted{display:block;margin-bottom:5px;font-size:12px;font-weight:700;color:var(--txt3)}
 .rtq .inp,.rto .inp{width:100%;min-height:42px;font-size:15px}
 .rtq .rtp{border-color:rgba(53,224,240,.55);background:rgba(53,224,240,.07);font-weight:600}
 .rtq .rtp.bad{border-color:var(--ember);background:var(--crit-bg)}
-.rtd{min-height:18px;margin:5px 0 0;font-size:12.5px;color:var(--txt3)}.rtd.bad{color:var(--ember);font-weight:600}
-.rts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.rtb{display:flex;flex-direction:column;gap:6px;padding-top:23px}.rtb .btn{justify-content:center;min-height:42px}.rtb .btn.sm{min-height:0}
+.rtlk{padding:0;margin-top:6px;border:0;background:none;color:var(--txt2);font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.rtlk:hover{color:var(--txt)}.rtlk+.rtlk{margin-left:14px}.rtq .rtn{margin-top:8px}.rtfim{display:flex;justify-content:flex-end;padding-top:14px;border-top:1px solid var(--line)}
+.rtd{margin:5px 0 0;font-size:12.5px;color:var(--txt3)}.rtd.bad{color:var(--ember);font-weight:600}
+.rtb{display:flex;flex-direction:column;gap:6px}.rtb .btn{justify-content:center;min-height:42px}.rtb .btn.sm{min-height:0}
 .rti.ro{align-items:center}.ro .rtb{padding-top:0}.ro .rtq b{display:block;font-size:14px}.ro .rto small{margin-top:4px}
 .rth{margin:24px 0 10px;font-size:17px;font-weight:700}
 .rtav{border-color:rgba(53,224,240,.4);background:linear-gradient(90deg,rgba(53,224,240,.15),rgba(53,224,240,.03))}.rtav .alri{background:rgba(53,224,240,.16);color:var(--cy)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
-@media (max-width:1100px){.rti{grid-template-columns:1fr 1fr}.rtb{padding-top:0;grid-column:2;flex-direction:row}.rtb .btn{flex:1}}
-@media (max-width:700px){.rti,.rti.ro{grid-template-columns:1fr;gap:10px}.rtb{grid-column:1}.rtq .inp,.rto .inp{font-size:16px}.rtav .btn{width:100%;justify-content:center}}
+@media (max-width:1100px){.rti{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 100px;gap:8px 14px}.rti.ro{grid-template-columns:1fr 1fr}.ro .rtb{grid-column:2;flex-direction:row}}
+@media (max-width:700px){.rti,.rti.ro{grid-template-columns:1fr;gap:10px}.rtb,.ro .rtb{grid-column:1;flex-direction:row}.rtb .btn{flex:1}.rtfim .btn{width:100%;justify-content:center}.rtq .inp,.rto .inp{font-size:16px}.rtav .btn{width:100%;justify-content:center}}
 
 /* mês fechado */
 .mchips{display:flex;flex-wrap:wrap;gap:6px}
@@ -938,26 +939,29 @@ function rotaLiga(){if(!ROTA.ok)return;const olha=async()=>{if(document.hidden||
   setInterval(olha,60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-ROTA.em>20e3)olha()})}
 const rtPrazo=x=>{if(x.fim==null)return'';const d=x.fim-HOJE;return`vence em ${fDs(x.fim)}${d>=0&&d<=PERTO?` (${d===0?'hoje':d+' '+pl(d,'dia','dias')})`:''}`};
 const rtCts=x=>{const g=new Map();x.ct.forEach(c=>g.set(c.t||'Contrato',(g.get(c.t||'Contrato')||0)+1));return[...g].map(([k,n])=>n>1?`${n} de ${k}`:k).join(', ')||'Contrato'};
-const rtPdv=x=>`<div class="rtc"><b>${esc(x.cliente||'PDV '+x.pdv)}</b><small>PDV <span class="num">${esc(x.pdv)}</span>${x.cidade?', '+esc(x.cidade):''}${x.rota?', rota '+esc(x.rota):''}</small><small>${esc([rtCts(x),rtPrazo(x)].filter(Boolean).join(', '))}</small></div>`;
+const rtPdv=x=>`<div class="rtc"><p><b>${esc(x.cliente||'PDV '+x.pdv)}</b> <span>PDV <span class="num">${esc(x.pdv)}</span>${x.cidade?', '+esc(x.cidade):''}${x.rota?', rota '+esc(x.rota):''}</span></p><small>${esc([rtCts(x),rtPrazo(x)].filter(Boolean).join(', '))}</small></div>`;
 function rotaAviso(){const n=rotaAb().length;return n?`<div class="alrt rtav" role="status"><span class="alri">${ico('pin',20)}</span><div><b>${fmtN(n)} ${pl(n,'PDV está','PDVs estão')} esperando você dizer quem vai pesquisar</b><p>${pl(n,'Tem','Têm')} contrato e ${pl(n,'está','estão')} sem rota de Ação pontual. Já deixei uma sugestão em cada um.</p></div><button class="btn pri" type="button" data-go="rota">Indicar agora</button></div>`:''}
 function rotaSino(){const L=rotaAb();return L.length?`<div class="bg" style="--c:var(--cy)"><div class="bgh"><i class="bgi"></i><b>Dizer quem pesquisa</b><span class="num bgn">${fmtN(L.length)}</span></div><p>PDVs com contrato e sem rota de Ação pontual. O ADM espera a sua indicação.</p><button class="btn sm" type="button" data-go="rota">Indicar agora</button></div>`:''}
 function vRota(){
   const V=rotaVis(),ed=x=>x.status==='aberto'||(RTX[x.id]&&RTX[x.id].ed&&['indicado','recusado'].includes(x.status)),A0=V.filter(ed),E=V.filter(x=>!ed(x)),dis=PREVIA||ADM?' disabled':'';
-  const cab=`<div class="vh"><div><h1>Roteirização</h1><p>Estes PDVs têm contrato e ninguém na rota de Ação pontual. Confirme a sugestão ou troque a pessoa e envie: o ADM recebe na hora e coloca na rota. Uma pesquisa vale para todos os contratos do PDV.</p></div>${A0.length>1?`<div class="acts"><button class="btn pri" type="button" data-renv="todos"${dis}>Enviar os ${fmtN(A0.length)}</button></div>`:''}</div>`;
+  const cab=`<div class="vh"><div><h1>Roteirização</h1><p>${A0.length?'Confira quem vai pesquisar cada PDV, troque se precisar e envie. O ADM recebe na hora.':'Aqui aparecem os PDVs que o ADM pede para você dizer quem vai pesquisar.'}</p></div>${A0.length>1?`<div class="acts"><button class="btn pri" type="button" data-renv="todos"${dis}>Enviar os ${fmtN(A0.length)}</button></div>`:''}</div>`;
   const gs=[...new Set(A0.map(x=>x.ger))],dl=gs.map(g=>`<datalist id="rtg-${esc(g.replace(/\W/g,''))}">${(ROTA.gente[g]||[]).map(([m,n])=>`<option value="${esc(rtCod(m,n))}"></option>`).join('')}</datalist>`).join('');
-  const it=x=>{const S=rtSug(x),v=rtV(x),at=soN((/(\d{2,8})/.exec(v)||[])[1]),su=S.find(o=>soN(o.m)===at),er=RTX[x.id]&&RTX[x.id].e;
-    return`<li class="rti" data-rid="${esc(x.id)}">${rtPdv(x)}<div class="rtq"><label for="rq-${esc(x.id)}">Quem vai pesquisar</label><input class="inp rtp${er?' bad':''}" id="rq-${esc(x.id)}" list="rtg-${esc(x.ger.replace(/\W/g,''))}" value="${esc(v)}" placeholder="Nome ou matrícula" autocomplete="off"${dis}>
-      <p class="rtd${er?' bad':''}">${er?esc(er):su?`Sugestão: ${esc(su.de||'indicada pelo Radar')}`:x.status==='recusado'?`O ADM não roteirizou ${esc(primNome(x.nome)||x.matricula||'')}${x.motivo_nao?': '+esc(x.motivo_nao):''}`:''}</p>
-      ${S.length>1?`<div class="rts" role="group" aria-label="Outras sugestões">${S.map(o=>`<button type="button" class="fc${soN(o.m)===at?' on':''}" data-rsug="${esc(rtCod(o.m,o.n))}" title="${esc(o.de||'')}"${dis}>${esc(primNome(o.n)||o.m)}</button>`).join('')}</div>`:''}</div>
-      <div class="rto"><label for="ro-${esc(x.id)}">Observação</label><input class="inp rtn" id="ro-${esc(x.id)}" value="${esc(RTX[x.id]&&RTX[x.id].o||'')}" maxlength="200" placeholder="Opcional" autocomplete="off"${dis}></div>
-      <div class="rtb"><button class="btn${A0.length>1?'':' pri'}" type="button" data-renv="${esc(x.id)}"${dis}>Enviar</button>${x.status!=='aberto'?`<button class="btn sm" type="button" data-rvolta="${esc(x.id)}">Cancelar</button>`:''}</div></li>`};
+  const it=x=>{const S=rtSug(x),v=rtV(x),at=soN((/(\d{2,8})/.exec(v)||[])[1]),g=rtGente(x),o=RTX[x.id]||{},s0=S[0]&&soN(S[0].m),er=o.e,id=esc(x.id),op=(m,n)=>`<option value="${esc(rtCod(m,n))}"${m===at?' selected':''}>${esc((primNome(n)+' '+m).trim())}</option>`;
+    const T=Object.keys(g).filter(m=>!S.some(q=>soN(q.m)===m)).sort((a,b)=>String(g[a]).localeCompare(String(g[b]),'pt-BR')),fora=at&&!g[at]&&!S.some(q=>soN(q.m)===at);
+    const campo=o.dig?`<input class="inp rtp${er?' bad':''}" id="rq-${id}" list="rtg-${esc(x.ger.replace(/\W/g,''))}" value="${esc(v)}" placeholder="Nome ou matrícula" autocomplete="off"${dis}>`
+      :`<select class="inp rtp${er?' bad':''}" id="rq-${id}"${dis}>${at?'':'<option value="" selected>Escolha a pessoa</option>'}${fora?`<optgroup label="Escolhido por você">${op(at,v.replace(/\d+/g,'').trim())}</optgroup>`:''}${S.length?`<optgroup label="Sugestão">${S.map(q=>op(soN(q.m),q.n)).join('')}</optgroup>`:''}${T.length?`<optgroup label="Pessoal da ${esc(x.ger)}">${T.map(m=>op(m,g[m])).join('')}</optgroup>`:''}<option value="dig">Digitar nome ou matrícula…</option></select>`;
+    const nota=er?esc(er):x.status==='recusado'?`O ADM não roteirizou ${esc(primNome(x.nome)||x.matricula||'')}${x.motivo_nao?': '+esc(x.motivo_nao):''}.`:s0&&at&&at!==s0?`Você trocou. A sugestão era ${esc(primNome(S[0].n)||s0)}.`:!S.length&&!at?'Sem sugestão para este PDV.':'';
+    return`<li class="rti" data-rid="${id}">${rtPdv(x)}<div class="rtq"><label class="rtl2" for="rq-${id}">Quem vai pesquisar</label>${campo}
+      ${nota?`<p class="rtd${er?' bad':''}">${nota}</p>`:''}${o.dig?`<button type="button" class="rtlk" data-rlista="${id}">Voltar para a lista</button>`:''}
+      ${o.ob||o.o?`<input class="inp rtn" id="ro-${id}" value="${esc(o.o||'')}" maxlength="200" placeholder="Observação para o ADM" aria-label="Observação para o ADM" autocomplete="off"${dis}>`:`<button type="button" class="rtlk" data-robs="${id}"${dis}>Incluir observação</button>`}</div>
+      <div class="rtb"><button class="btn${A0.length>1?'':' pri'}" type="button" data-renv="${id}"${dis}>Enviar</button>${x.status!=='aberto'?`<button class="btn sm" type="button" data-rvolta="${id}">Cancelar</button>`:''}</div></li>`};
   const ST={indicado:['info','Esperando o ADM'],roteirizando:['info','Entrando na rota'],roteirizado:['ok','Na rota'],recusado:['crit','Não foi para a rota']};
   const li=x=>{const c=ST[x.status]||['off',x.status],p=x.status==='recusado'||x.status==='indicado';
     return`<li class="rti ro">${rtPdv(x)}<div class="rtq"><span class="muted">Quem vai</span><b>${esc(nomeP(x.nome)||'Matrícula '+x.matricula)}</b>${x.nome?`<small>matrícula <span class="num">${esc(x.matricula)}</span></small>`:''}</div>
       <div class="rto"><span class="chip ${c[0]}">${c[1]}</span><small>${x.status==='recusado'?esc(x.motivo_nao||'O ADM não deu o motivo.'):x.status==='roteirizado'?`em ${esc(fDH(x.decidido_em))}`:x.indicado_por?`${esc(primNome(x.indicado_por))}, ${esc(fDH(x.indicado_em))}`:''}</small></div>
       <div class="rtb">${p?`<button class="btn sm" type="button" data-redit="${esc(x.id)}"${dis}>${x.status==='recusado'?'Indicar outra pessoa':'Trocar'}</button>`:''}</div></li>`};
   const ord={recusado:0,indicado:1,roteirizando:2,roteirizado:3};E.sort((a,b)=>ord[a.status]-ord[b.status]);
-  return cab+(A0.length?`<section class="hud"><ul class="rtl">${A0.map(it).join('')}</ul>${dl}</section>`:`<section class="hud"><p class="empty">${E.length?'Tudo respondido. Se o ADM precisar de mais algum PDV, ele aparece aqui.':'Nenhum PDV esperando a sua indicação agora. Quando o ADM precisar, ele aparece aqui.'}</p></section>`)+
+  return cab+(A0.length?`<section class="hud"><ul class="rtl">${A0.map(it).join('')}</ul>${dl}${A0.length>5?`<div class="rtfim"><button class="btn pri" type="button" data-renv="todos"${dis}>Enviar os ${fmtN(A0.length)}</button></div>`:''}</section>`:`<section class="hud"><p class="empty">${E.length?'Tudo respondido. Se o ADM precisar de mais algum PDV, ele aparece aqui.':'Nenhum PDV esperando a sua indicação agora. Quando o ADM precisar, ele aparece aqui.'}</p></section>`)+
     (E.length?`<h2 class="rth">Já respondidos neste mês</h2><section class="hud"><ul class="rtl">${E.map(li).join('')}</ul></section>`:'')}
 const rtAcento=m=>[['matricula valida. Digite so os numeros','matrícula válida. Digite só os números'],['nao estao mais esperando indicacao. Atualize a pagina','não estão mais esperando indicação. Atualize a página'],['So Gerente ou Analista com gerencia cadastrada','Só Gerente ou Analista com gerência cadastrada'],['no maximo','no máximo']].reduce((s,[a,b])=>s.replace(a,b),String(m||''));
 async function rotaEnvia(id){
@@ -968,14 +972,16 @@ async function rotaEnvia(id){
   try{const{data,error}=await sb.rpc('r360_ger_indicar',{p_itens:itens});if(error)throw error;itens.forEach(i=>{delete RTX[i.id]});await rotaBusca();ROTA.env=false;railDesenha();render();
     toast(`${fmtN(data)} ${pl(data,'indicação enviada','indicações enviadas')}. O ADM já foi avisado.`,5000)}
   catch(e){ROTA.env=false;document.querySelectorAll('[data-renv]').forEach(b=>{b.disabled=false});const m=String(e&&e.message||e);toast(/Failed to fetch|network|Load failed/i.test(m)?'Sem internet: não consegui enviar. Tente de novo.':rtAcento(m),6500)}}
-document.addEventListener('input',e=>{const li=e.target.closest&&e.target.closest('.rti[data-rid]');if(!li)return;const o=RTX[li.dataset.rid]||(RTX[li.dataset.rid]={});if(e.target.classList.contains('rtp')){o.v=e.target.value;if(o.e){o.e='';e.target.classList.remove('bad');const d=li.querySelector('.rtd');if(d){d.textContent='';d.classList.remove('bad')}}}else if(e.target.classList.contains('rtn'))o.o=e.target.value});
-document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('rtp'))e.target.select()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&(e.target.classList.contains('rtp')||e.target.classList.contains('rtn'))){e.preventDefault();rotaEnvia(e.target.closest('.rti').dataset.rid)}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-renv],[data-rsug],[data-redit],[data-rvolta]');if(!b||b.disabled)return;
+document.addEventListener('input',e=>{const li=e.target.closest&&e.target.closest('.rti[data-rid]');if(!li)return;if(e.target.tagName==='SELECT')return;const o=RTX[li.dataset.rid]||(RTX[li.dataset.rid]={});if(e.target.classList.contains('rtp')){o.v=e.target.value;if(o.e){o.e='';e.target.classList.remove('bad');const d=li.querySelector('.rtd');if(d){d.textContent='';d.classList.remove('bad')}}}else if(e.target.classList.contains('rtn'))o.o=e.target.value});
+const rtRe=id=>{const y=window.scrollY;render();window.scrollTo(0,y);const i=$(id);if(i)i.focus({preventScroll:true})};
+document.addEventListener('change',e=>{const q=e.target;if(!(q.matches&&q.matches('select.rtp')))return;const id=q.closest('.rti').dataset.rid,o=RTX[id]||(RTX[id]={});o.e='';if(q.value==='dig'){o.dig=true;o.v=''}else o.v=q.value;rtRe('rq-'+id)});
+document.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT'&&e.target.classList.contains('rtp'))e.target.select()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&(e.target.classList.contains('rtp')||e.target.classList.contains('rtn'))){e.preventDefault();rotaEnvia(e.target.closest('.rti').dataset.rid)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-renv],[data-robs],[data-rlista],[data-redit],[data-rvolta]');if(!b||b.disabled)return;
   if(b.dataset.renv)return rotaEnvia(b.dataset.renv);
   if(b.dataset.redit){RTX[b.dataset.redit]={ed:true,v:''};render();const i=$('rq-'+b.dataset.redit);if(i)i.focus();return}
   if(b.dataset.rvolta){delete RTX[b.dataset.rvolta];return render()}
-  const li=b.closest('.rti'),o=RTX[li.dataset.rid]||(RTX[li.dataset.rid]={});o.v=b.dataset.rsug;o.e='';const y=window.scrollY;render();window.scrollTo(0,y)});
+  const id=b.dataset.robs||b.dataset.rlista,o=RTX[id]||(RTX[id]={});if(b.dataset.robs){o.ob=true;rtRe('ro-'+id)}else{o.dig=false;o.v=null;o.e='';rtRe('rq-'+id)}});
 
 // ---------- sininho: o que a gerência precisa fazer ----------
 function bellHtml(){const G={};base().forEach(x=>{const k=acaoK(x);if(k)(G[k]=G[k]||[]).push(x)});
